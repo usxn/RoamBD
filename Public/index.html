@@ -1291,7 +1291,7 @@
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">GEOSPATIAL DISCOVERY &amp; SAFETY</span>
           <h1 data-i18n="map_title" class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Discover around you</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Explore nearby beaches, heritage landmarks, local kitchens, and 24/7 emergency desks.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Explore nearby beaches, heritage landmarks, local kitchens, and 24/7 emergency desks across all 8 divisions.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
@@ -1300,11 +1300,16 @@
             <span>My GPS Location</span>
           </button>
           <select id="map-region-select" onchange="switchMapRegion(this.value)" class="bg-white border border-cream-300 rounded-full px-4 py-2 font-bold text-slate-800 focus:outline-none">
-            <option value="coxs">Region: Cox's Bazar</option>
-            <option value="sylhet">Region: Srimangal, Sylhet</option>
-            <option value="dhaka">Region: Old Dhaka Heritage</option>
+            <option value="coxs">Region: Cox's Bazar &amp; Saint Martin's</option>
+            <option value="sylhet">Region: Srimangal &amp; Lawachara (Sylhet)</option>
+            <option value="dhaka">Region: Old Dhaka &amp; Sonargaon</option>
             <option value="bandarban">Region: Bandarban &amp; Sajek Hills</option>
-            <option value="sundarbans">Region: Sundarbans &amp; Bagerhat</option>
+            <option value="sundarbans">Region: Sundarbans &amp; Bagerhat (Khulna)</option>
+            <option value="kuakata">Region: Kuakata &amp; Barishal Coast</option>
+            <option value="rajshahi">Region: Paharpur &amp; Rajshahi Silk City</option>
+            <option value="sunamganj">Region: Tanguar Haor &amp; Sunamganj</option>
+            <option value="rangpur">Region: Rangpur &amp; Tajhat Heritage</option>
+            <option value="mymensingh">Region: Mymensingh &amp; Birishiri Hills</option>
           </select>
           <select id="map-radius-select" onchange="updateMapRadius(this.value)" class="bg-forest-100 border border-forest-200 rounded-full px-4 py-2 font-bold text-forest-900 focus:outline-none">
             <option value="5 km">Radius: 5 km</option>
@@ -3774,7 +3779,7 @@
     // ================= 12. INTERACTIVE LEAFLET.JS GEOSPATIAL MAP =================
     const MAP_REGIONS_DATA = {
       coxs: {
-        name: "Around Cox's Bazar",
+        name: "Around Cox's Bazar & Saint Martin's",
         center: [21.4272, 91.9702],
         zoom: 12,
         pois: [
@@ -3847,7 +3852,7 @@
         ]
       },
       sylhet: {
-        name: "Around Srimangal, Sylhet",
+        name: "Around Srimangal & Lawachara (Sylhet)",
         center: [24.3065, 91.7496],
         zoom: 12,
         pois: [
@@ -3909,7 +3914,7 @@
         ]
       },
       dhaka: {
-        name: "Around Old Dhaka Heritage",
+        name: "Around Old Dhaka & Sonargaon",
         center: [23.7130, 90.4000],
         zoom: 14,
         pois: [
@@ -4022,7 +4027,7 @@
         ]
       },
       sundarbans: {
-        name: "Around Sundarbans & Bagerhat",
+        name: "Around Sundarbans & Bagerhat (Khulna)",
         center: [22.4633, 89.5960],
         zoom: 11,
         pois: [
@@ -4069,6 +4074,261 @@
             meta: "Forest Entry Pass & Marine Rescue • +880 1769-014400",
             img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
             desc: "Mandatory Forest Department permit counter and Coast Guard emergency station."
+          }
+        ]
+      },
+      kuakata: {
+        name: "Around Kuakata & Barishal Coast",
+        center: [21.8168, 90.1194],
+        zoom: 13,
+        pois: [
+          {
+            title: "Kuakata Zero Point Sea Beach",
+            badge: "BEACH • 0.5 km away",
+            type: "attraction",
+            lat: 21.8135,
+            lng: 90.1210,
+            rating: "4.8",
+            meta: "Unobstructed sunrise & sunset over the Bay of Bengal",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=400",
+            desc: "Panoramic sandy shoreline known as Sagar Kanya (Daughter of the Sea)."
+          },
+          {
+            title: "Fatrar Char Mangrove Forest",
+            badge: "WILDLIFE • 7.2 km away",
+            type: "attraction",
+            lat: 21.8420,
+            lng: 90.0680,
+            rating: "4.7",
+            meta: "25-minute trawler crossing • Eastern Sundarbans fringe",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=400",
+            desc: "Serene mangrove island across the Andharmanik estuary."
+          },
+          {
+            title: "Misripara Buddhist Temple & Rakhine Market",
+            badge: "HERITAGE & FOOD • 3.8 km away",
+            type: "stay",
+            lat: 21.8255,
+            lng: 90.1510,
+            rating: "4.7",
+            meta: "Handloom textiles & fresh coastal fish BBQ",
+            img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=200&q=80",
+            desc: "Historic Rakhine cultural settlement and evening seaside seafood stalls."
+          },
+          {
+            title: "Kuakata Tourist Police Zone & Hospital",
+            badge: "ESSENTIALS • 0.9 km away",
+            type: "emergency",
+            lat: 21.8185,
+            lng: 90.1170,
+            rating: "24/7",
+            meta: "Beach Patrol & 20-Bed Coastal Health Center • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "24/7 Tourist Police beachfront outpost and emergency medical clinic."
+          }
+        ]
+      },
+      rajshahi: {
+        name: "Around Paharpur & Rajshahi Silk City",
+        center: [24.3745, 88.6042],
+        zoom: 12,
+        pois: [
+          {
+            title: "Somapura Mahavihara (Paharpur)",
+            badge: "UNESCO HERITAGE • Naogaon",
+            type: "attraction",
+            lat: 25.0311,
+            lng: 88.9768,
+            rating: "4.9",
+            meta: "8th-Century Pala Monastery • Archaeological Museum",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=400",
+            desc: "Monumental 8th-century Buddhist terracotta monastery south of the Himalayas."
+          },
+          {
+            title: "Puthia Temple Complex",
+            badge: "HERITAGE • 28 km East",
+            type: "attraction",
+            lat: 24.3614,
+            lng: 88.8364,
+            rating: "4.8",
+            meta: "Govinda & Shiva Temples • Terracotta Architecture",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=400",
+            desc: "Lakeside cluster of ornate 18th-century terracotta Hindu temples."
+          },
+          {
+            title: "Padma Garden & Kalai Ruti Kitchens",
+            badge: "LOCAL FOOD • 1.5 km away",
+            type: "stay",
+            lat: 24.3635,
+            lng: 88.5980,
+            rating: "4.8",
+            meta: "Famous for Kalai Ruti, Duck Bhuna & Fazli Mangoes",
+            img: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=200&q=80",
+            desc: "Breezy Padma riverfront promenade lined with traditional Rajshahi eateries."
+          },
+          {
+            title: "Rajshahi Medical College & Tourist Police",
+            badge: "ESSENTIALS • 2.2 km away",
+            type: "emergency",
+            lat: 24.3718,
+            lng: 88.5842,
+            rating: "24/7",
+            meta: "24/7 Regional Medical Center & Police Control • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "Primary emergency trauma facility and Rajshahi Tourist Police desk."
+          }
+        ]
+      },
+      sunamganj: {
+        name: "Around Tanguar Haor & Sunamganj",
+        center: [25.1436, 91.0842],
+        zoom: 12,
+        pois: [
+          {
+            title: "Tanguar Haor Watchtower & Swamp Forest",
+            badge: "WETLAND • Ramsar Site",
+            type: "attraction",
+            lat: 25.1465,
+            lng: 91.0885,
+            rating: "4.9",
+            meta: "Hijol-Koroch freshwater swamp • Houseboat mooring",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=400",
+            desc: "Expansive freshwater wetland at the foothills of the Meghalaya mountains."
+          },
+          {
+            title: "Niladri Lake (Shaheed Siraj Lake)",
+            badge: "NATURE • 6.5 km away",
+            type: "attraction",
+            lat: 25.1885,
+            lng: 91.1960,
+            rating: "4.8",
+            meta: "Limestone hills & emerald quarry lagoon in Tekerghat",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=400",
+            desc: "Turquoise lagoon framed by green hillocks on the northern border."
+          },
+          {
+            title: "Tahirpur Boat Ghat & Haor Fish Kitchen",
+            badge: "STAY & FOOD • 8.0 km away",
+            type: "stay",
+            lat: 25.0910,
+            lng: 91.1695,
+            rating: "4.7",
+            meta: "Fresh Boal, Pabda & Ayr fish • Houseboat boarding pier",
+            img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=200&q=80",
+            desc: "Main eco-houseboat departure pier and local haor fish dining."
+          },
+          {
+            title: "Tahirpur Upazila Health & Police Outpost",
+            badge: "ESSENTIALS • 8.4 km away",
+            type: "emergency",
+            lat: 25.0935,
+            lng: 91.1730,
+            rating: "24/7",
+            meta: "Life-Jacket Compliance Check & Emergency Care • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "Haor safety registration desk and emergency medical support."
+          }
+        ]
+      },
+      rangpur: {
+        name: "Around Rangpur & Tajhat Heritage",
+        center: [25.7439, 89.2752],
+        zoom: 13,
+        pois: [
+          {
+            title: "Tajhat জমিদার Bari (Palace Museum)",
+            badge: "HERITAGE • 3.2 km away",
+            type: "attraction",
+            lat: 25.7226,
+            lng: 89.2812,
+            rating: "4.8",
+            meta: "Early 20th-Century Marble Staircase Palace & Museum",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ahsan_Manzil-Front_View.jpg?width=400",
+            desc: "Grand white-marbled heritage palace housing ancient terracotta and Sanskrit manuscripts."
+          },
+          {
+            title: "Vinnya Jagat Eco-Park & Observatory",
+            badge: "NATURE • 16 km away",
+            type: "attraction",
+            lat: 25.8180,
+            lng: 89.1460,
+            rating: "4.6",
+            meta: "Botanical gardens & family lakefront trails",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=400",
+            desc: "Sprawling green recreational park and planetarium in Khalashpir."
+          },
+          {
+            title: "Paryatan Motel & Shatranji Craft Bazaar",
+            badge: "STAY & FOOD • 1.8 km away",
+            type: "stay",
+            lat: 25.7495,
+            lng: 89.2610,
+            rating: "4.7",
+            meta: "GI-tagged Rangpur Shatranji rugs & Haribhanga mangoes",
+            img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=200&q=80",
+            desc: "Official Parjatan accommodation near Nishbetganj artisan weaving village."
+          },
+          {
+            title: "Rangpur Medical College & Police Control",
+            badge: "ESSENTIALS • 2.5 km away",
+            type: "emergency",
+            lat: 25.7645,
+            lng: 89.2420,
+            rating: "24/7",
+            meta: "24/7 Northern Division Trauma Hospital • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "24/7 Regional Medical College Hospital and emergency police assistance."
+          }
+        ]
+      },
+      mymensingh: {
+        name: "Around Mymensingh & Birishiri Hills",
+        center: [24.7471, 90.4203],
+        zoom: 12,
+        pois: [
+          {
+            title: "Shashi Lodge & Zainul Abedin Sangrahashala",
+            badge: "HERITAGE • 1.2 km away",
+            type: "attraction",
+            lat: 24.7568,
+            lng: 90.4065,
+            rating: "4.8",
+            meta: "Brahmaputra Riverbank • Art Gallery & Royal Estate",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ahsan_Manzil-Front_View.jpg?width=400",
+            desc: "Historic riverside estate and museum celebrating Shilpacharya Zainul Abedin."
+          },
+          {
+            title: "Birishiri Ceramic Hills & Someshwari River",
+            badge: "HILLS • Durgapur, Netrokona",
+            type: "attraction",
+            lat: 25.1255,
+            lng: 90.6680,
+            rating: "4.9",
+            meta: "White clay hills, turquoise lakes & Garo cultural villages",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=400",
+            desc: "Striking white-and-pink kaolin clay hills along the Garo foothills."
+          },
+          {
+            title: "Silver Castle & Muktagacha Monda Kitchen",
+            badge: "STAY & FOOD • 1.6 km away",
+            type: "stay",
+            lat: 24.7510,
+            lng: 90.4130,
+            rating: "4.7",
+            meta: "Authentic Muktagacha Monda sweetmeat & Brahmaputra dining",
+            img: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=200&q=80",
+            desc: "Heritage culinary stop famous for 200-year-old Muktagacha Monda."
+          },
+          {
+            title: "Mymensingh Medical College & Police Desk",
+            badge: "ESSENTIALS • 1.9 km away",
+            type: "emergency",
+            lat: 24.7420,
+            lng: 90.4090,
+            rating: "24/7",
+            meta: "24/7 Emergency Medical & Highway Patrol • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "24/7 Regional Medical Center and Tourist Police rapid response unit."
           }
         ]
       }
