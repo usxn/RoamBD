@@ -1295,15 +1295,22 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <button type="button" onclick="locateUserOnMap()" class="bg-forest-700 hover:bg-forest-800 text-white rounded-full px-4 py-2 font-bold transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span>My GPS Location</span>
+          </button>
           <select id="map-region-select" onchange="switchMapRegion(this.value)" class="bg-white border border-cream-300 rounded-full px-4 py-2 font-bold text-slate-800 focus:outline-none">
             <option value="coxs">Region: Cox's Bazar</option>
             <option value="sylhet">Region: Srimangal, Sylhet</option>
             <option value="dhaka">Region: Old Dhaka Heritage</option>
+            <option value="bandarban">Region: Bandarban &amp; Sajek Hills</option>
+            <option value="sundarbans">Region: Sundarbans &amp; Bagerhat</option>
           </select>
           <select id="map-radius-select" onchange="updateMapRadius(this.value)" class="bg-forest-100 border border-forest-200 rounded-full px-4 py-2 font-bold text-forest-900 focus:outline-none">
             <option value="5 km">Radius: 5 km</option>
             <option value="10 km" selected>Radius: 10 km</option>
             <option value="25 km">Radius: 25 km</option>
+            <option value="50 km">Radius: 50 km</option>
           </select>
         </div>
       </div>
@@ -1328,19 +1335,25 @@
               <span id="map-card-badge" class="text-[10px] font-bold uppercase tracking-wider text-forest-700 block">BEACH • 0.8 km away</span>
               <h4 id="map-card-title" class="font-extrabold text-slate-900 text-base">Sugandha Beach</h4>
               <p id="map-card-desc" class="text-xs text-slate-500 mt-0.5">Wide sands, sea breeze &amp; sunset views. Tourist Police watchtower active.</p>
+              <p id="map-card-meta" class="text-[11px] font-semibold text-forest-800 mt-1"><i class="fa-regular fa-clock mr-1"></i> Best time: 04:30 PM – 06:30 PM &bull; Lifeguard Zone B</p>
             </div>
-            <button onclick="openModal('emergency-modal')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-4 py-2 rounded-full text-xs font-bold flex-shrink-0 self-start sm:self-center">
-              <i class="fa-solid fa-shield-halved mr-1"></i> Nearby 999 Desk
-            </button>
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0 self-start sm:self-center">
+              <a id="map-card-directions" href="https://www.openstreetmap.org/?mlat=21.4225&mlon=91.9740#map=15/21.4225/91.9740" target="_blank" rel="noopener" class="bg-forest-100 hover:bg-forest-200 text-forest-900 border border-forest-200 px-3.5 py-2 rounded-full text-xs font-bold">
+                <i class="fa-solid fa-diamond-turn-right mr-1"></i> Directions
+              </a>
+              <button onclick="openModal('emergency-modal')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3.5 py-2 rounded-full text-xs font-bold">
+                <i class="fa-solid fa-shield-halved mr-1"></i> Nearby 999 Desk
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="lg:col-span-4 space-y-3">
           <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold text-slate-900">Nearby Verified Spots</span>
+            <span id="map-spots-count" class="text-xs font-extrabold text-slate-900">Nearby Verified Spots (6)</span>
             <span id="map-radius-label" class="text-[11px] font-bold text-forest-700">Within 10 km</span>
           </div>
-          <div id="map-sidebar-list" class="space-y-3 max-h-[500px] overflow-y-auto custom-scrollbar pr-1"></div>
+          <div id="map-sidebar-list" class="space-y-3 max-h-[520px] overflow-y-auto custom-scrollbar pr-1"></div>
         </div>
       </div>
     </main>
@@ -3763,7 +3776,7 @@
       coxs: {
         name: "Around Cox's Bazar",
         center: [21.4272, 91.9702],
-        zoom: 13,
+        zoom: 12,
         pois: [
           {
             title: "Sugandha Beach",
@@ -3772,8 +3785,31 @@
             lat: 21.4225,
             lng: 91.9740,
             rating: "4.8",
+            meta: "Best time: 04:30 PM – 06:30 PM • Lifeguard Zone B",
             img: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=400",
             desc: "Wide sands, sea breeze & sunset views. Tourist Police watchtower active."
+          },
+          {
+            title: "Inani Coral Beach",
+            badge: "BEACH • 24 km away",
+            type: "attraction",
+            lat: 21.2366,
+            lng: 92.0478,
+            rating: "4.9",
+            meta: "Low-tide coral boulders visible • Marine Drive Scenic Route",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=400",
+            desc: "Crystal-clear turquoise water and ancient coral stones along Marine Drive."
+          },
+          {
+            title: "Himchari National Park & Waterfall",
+            badge: "NATURE • 9.4 km away",
+            type: "attraction",
+            lat: 21.3568,
+            lng: 92.0245,
+            rating: "4.8",
+            meta: "Entry: ৳50 • Hilltop Bay of Bengal Lookout",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Himchari_National_Park_(1).jpg?width=400",
+            desc: "Coastal hills, forest paths & panoramic Bay of Bengal ocean views."
           },
           {
             title: "Poushee Restaurant",
@@ -3782,18 +3818,20 @@
             lat: 21.4340,
             lng: 91.9810,
             rating: "4.7",
+            meta: "Open 11:00 AM – 11:00 PM • Famous for 12-Item Bhorta",
             img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=200&q=80",
             desc: "Fresh seafood, coral grill & traditional 12-item Bangla bhorta platter."
           },
           {
-            title: "Himchari National Park",
-            badge: "NATURE • 9.4 km away",
-            type: "attraction",
-            lat: 21.3568,
-            lng: 92.0245,
+            title: "Sayeman Beach Heritage Resort",
+            badge: "STAY • 1.6 km away",
+            type: "stay",
+            lat: 21.4185,
+            lng: 91.9822,
             rating: "4.8",
-            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Himchari_National_Park_(1).jpg?width=400",
-            desc: "Coastal hills, forest paths & panoramic Bay of Bengal ocean views."
+            meta: "24/7 Front Desk & Medical On-Call • +880 9610-777888",
+            img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=200&q=80",
+            desc: "Oceanfront heritage stay with dedicated traveler safety desk."
           },
           {
             title: "Tourist Police & District Hospital",
@@ -3802,9 +3840,278 @@
             lat: 21.4290,
             lng: 91.9785,
             rating: "24/7",
+            meta: "24/7 Rapid Response • Hotline: +880 1320-169999",
             img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
             desc: "24/7 Tourist Police Control Room (+880 1320-169999) & Emergency Care."
           }
+        ]
+      },
+      sylhet: {
+        name: "Around Srimangal, Sylhet",
+        center: [24.3065, 91.7496],
+        zoom: 12,
+        pois: [
+          {
+            title: "Lawachara National Park",
+            badge: "NATURE • 4.2 km away",
+            type: "attraction",
+            lat: 24.3270,
+            lng: 91.7870,
+            rating: "4.9",
+            meta: "Dawn trail 06:30 AM • Hoolock Gibbon Sanctuary",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=400",
+            desc: "Tropical rainforest trail, Hoolock Gibbon sanctuary & certified eco-guides."
+          },
+          {
+            title: "Madhabpur Lake & Tea Estate",
+            badge: "NATURE • 11.5 km away",
+            type: "attraction",
+            lat: 24.2735,
+            lng: 91.8165,
+            rating: "4.8",
+            meta: "Lotus lake surrounded by emerald tea hills",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=400",
+            desc: "Serene lotus-filled hill lake nestled inside Patrokhola Tea Garden."
+          },
+          {
+            title: "Baikka Beel Wetland Sanctuary",
+            badge: "WILDLIFE • 14.0 km away",
+            type: "attraction",
+            lat: 24.3510,
+            lng: 91.6980,
+            rating: "4.8",
+            meta: "Migratory bird watchtower • Best in Winter",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=400",
+            desc: "Protected Hail Haor wetland sanctuary with wooden birdwatching towers."
+          },
+          {
+            title: "Nilkantha Seven-Layer Tea Cabin",
+            badge: "LOCAL FOOD • 1.8 km away",
+            type: "stay",
+            lat: 24.3020,
+            lng: 91.7450,
+            rating: "4.8",
+            meta: "Signature 7-layer spiced tea • Open till 09:00 PM",
+            img: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=200&q=80",
+            desc: "Home of Srimangal's iconic 7-layer spiced tea overlooking tea estates."
+          },
+          {
+            title: "Srimangal Tourist Police & Health Complex",
+            badge: "ESSENTIALS • 1.1 km away",
+            type: "emergency",
+            lat: 24.3085,
+            lng: 91.7320,
+            rating: "24/7",
+            meta: "24/7 Tourist Police Sub-Zone & Upazila Health Complex",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "Srimangal Tourist Police Sub-Zone & Upazila Health Complex."
+          }
+        ]
+      },
+      dhaka: {
+        name: "Around Old Dhaka Heritage",
+        center: [23.7130, 90.4000],
+        zoom: 14,
+        pois: [
+          {
+            title: "Lalbagh Fort",
+            badge: "HERITAGE • 1.8 km away",
+            type: "attraction",
+            lat: 23.7189,
+            lng: 90.3881,
+            rating: "4.8",
+            meta: "Closed Sundays • 17th-Century Mughal Citadel",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=400",
+            desc: "17th-century Mughal citadel with Pari Bibi's Tomb and manicured gardens."
+          },
+          {
+            title: "Ahsan Manzil (Pink Palace)",
+            badge: "HERITAGE • 0.9 km away",
+            type: "attraction",
+            lat: 23.7086,
+            lng: 90.4060,
+            rating: "4.9",
+            meta: "Buriganga Riverfront • Closed Thursdays",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ahsan_Manzil-Front_View.jpg?width=400",
+            desc: "Historic riverside Nawabi palace overlooking the Buriganga River."
+          },
+          {
+            title: "Armenian Church & Star Mosque",
+            badge: "HERITAGE • 1.2 km away",
+            type: "attraction",
+            lat: 23.7165,
+            lng: 90.4018,
+            rating: "4.8",
+            meta: "Chini Tikri porcelain mosaic architecture",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=400",
+            desc: "18th-century heritage landmarks in the heart of Armanitola."
+          },
+          {
+            title: "Haji Biriyani, Nazira Bazar",
+            badge: "LOCAL FOOD • 1.0 km away",
+            type: "stay",
+            lat: 23.7145,
+            lng: 90.4030,
+            rating: "4.8",
+            meta: "Serving since 1939 • Jackfruit leaf takeaway",
+            img: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=200&q=80",
+            desc: "Legendary Old Dhaka chevon biryani cooked in mustard oil since 1939."
+          },
+          {
+            title: "Dhaka Medical College & Tourist Police",
+            badge: "ESSENTIALS • 2.1 km away",
+            type: "emergency",
+            lat: 23.7258,
+            lng: 90.3976,
+            rating: "24/7",
+            meta: "24/7 Trauma Care & Emergency Desk • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "24/7 Emergency Trauma Center & Rapid Response Police Desk."
+          }
+        ]
+      },
+      bandarban: {
+        name: "Around Bandarban & Sajek Hills",
+        center: [22.1953, 92.2184],
+        zoom: 12,
+        pois: [
+          {
+            title: "Nilachal Tiger Hill Viewpoint",
+            badge: "HILLS • 5.0 km away",
+            type: "attraction",
+            lat: 22.1642,
+            lng: 92.2085,
+            rating: "4.9",
+            meta: "2,000 ft elevation • Sunset cloud panorama",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=400",
+            desc: "Sweeping 360-degree cloud-level views over Bandarban town and Sangu River."
+          },
+          {
+            title: "Buddha Dhatu Jadi (Golden Temple)",
+            badge: "HERITAGE • 4.2 km away",
+            type: "attraction",
+            lat: 22.2265,
+            lng: 92.2160,
+            rating: "4.8",
+            meta: "Modest attire required • Hilltop Theravada Temple",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=400",
+            desc: "Ornate golden hilltop monastery overlooking Balaghata valley."
+          },
+          {
+            title: "Sairu Hill Resort & Marma Kitchen",
+            badge: "STAY & FOOD • 12 km away",
+            type: "stay",
+            lat: 22.1280,
+            lng: 92.2380,
+            rating: "4.9",
+            meta: "Bamboo chicken & hill ridge terrace • +880 1888-000222",
+            img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=200&q=80",
+            desc: "Panoramic Chimbuk Road eco-resort with local Marma culinary specialties."
+          },
+          {
+            title: "Bandarban Sadar Hospital & Tourist Police",
+            badge: "ESSENTIALS • 1.4 km away",
+            type: "emergency",
+            lat: 22.1965,
+            lng: 92.2210,
+            rating: "24/7",
+            meta: "CHT Checkpoint & Permit Helpdesk • Dial 999",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "24/7 Hill District Medical & Tourist Police Permit Assistance."
+          }
+        ]
+      },
+      sundarbans: {
+        name: "Around Sundarbans & Bagerhat",
+        center: [22.4633, 89.5960],
+        zoom: 11,
+        pois: [
+          {
+            title: "Karamjal Mangrove Eco-Center",
+            badge: "WILDLIFE • 8.5 km away",
+            type: "attraction",
+            lat: 22.4285,
+            lng: 89.5890,
+            rating: "4.8",
+            meta: "Elevated wooden boardwalk • Deer & crocodile sanctuary",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=400",
+            desc: "Gateway mangrove trail along the Passur River accessible by boat from Mongla."
+          },
+          {
+            title: "Sixty Dome Mosque (Shat Gambuj)",
+            badge: "HERITAGE • 26 km away",
+            type: "attraction",
+            lat: 22.6744,
+            lng: 89.7419,
+            rating: "4.9",
+            meta: "UNESCO World Heritage • 15th-Century Mosque City",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=400",
+            desc: "Historic 77-domed terracotta mosque built by Khan Jahan Ali in Bagerhat."
+          },
+          {
+            title: "Mongla Parjatan Eco-Lodge & Jetty",
+            badge: "STAY & FOOD • 1.2 km away",
+            type: "stay",
+            lat: 22.4780,
+            lng: 89.6020,
+            rating: "4.6",
+            meta: "Fresh river crab & Golda Chingri • Launch terminal",
+            img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=200&q=80",
+            desc: "Riverside transit lodge and launch departure point for Sundarbans tours."
+          },
+          {
+            title: "Mongla Coast Guard & Forest Permit Office",
+            badge: "ESSENTIALS • 1.0 km away",
+            type: "emergency",
+            lat: 22.4815,
+            lng: 89.6065,
+            rating: "24/7",
+            meta: "Forest Entry Pass & Marine Rescue • +880 1769-014400",
+            img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=200&q=80",
+            desc: "Mandatory Forest Department permit counter and Coast Guard emergency station."
+          }
+        ]
+      }
+    };
+
+    let activeMapRegion = 'coxs';
+    let activeMapPinFilter = 'all';
+    let leafletMap = null;
+    let leafletMarkersLayer = null;
+    let userLocationMarker = null;
+
+    function locateUserOnMap() {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported by your browser.');
+        return;
+      }
+      showToast('Detecting your current GPS coordinates...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          initOrRefreshLeafletMap();
+          if (leafletMap && window.L) {
+            if (userLocationMarker) leafletMap.removeLayer(userLocationMarker);
+            userLocationMarker = L.circleMarker([latitude, longitude], {
+              radius: 9,
+              fillColor: '#21684C',
+              color: '#ffffff',
+              weight: 3,
+              opacity: 1,
+              fillOpacity: 0.95
+            }).addTo(leafletMap).bindPopup('<strong>Your Current GPS Location</strong>').openPopup();
+            leafletMap.setView([latitude, longitude], 14);
+          }
+          document.getElementById('map-region-heading').innerText = 'Your Current GPS Location';
+          document.getElementById('map-badge-overlay').innerText = `${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E`;
+          showToast('Centered map on your live GPS location!');
+        },
+        () => {
+          showToast('Location permission denied — showing regional map.');
+        },
+        { timeout: 6000 }
+      );
+    }
         ]
       },
       sylhet: {
@@ -3931,12 +4238,17 @@
       }
 
       const sidebar = document.getElementById('map-sidebar-list');
+      const countEl = document.getElementById('map-spots-count');
+      if (countEl) countEl.innerText = `Nearby Verified Spots (${filteredPois.length})`;
       if (sidebar) {
         sidebar.innerHTML = filteredPois.map((poi, idx) => `
           <div onclick="selectMapPoi(${idx})" class="bg-white hover:border-forest-600 border border-cream-300 rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition shadow-2xs">
             <img src="${poi.img}" referrerpolicy="no-referrer" alt="${poi.title}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/120x120/184D38/F8F7F3?text=Pin'">
             <div class="min-w-0 flex-1">
-              <span class="text-[10px] font-bold uppercase text-forest-700 block">${poi.badge}</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-forest-700 truncate">${poi.badge}</span>
+                <span class="text-[10px] font-bold text-amber-600 flex-shrink-0"><i class="fa-solid fa-star"></i> ${poi.rating}</span>
+              </div>
               <h5 class="font-extrabold text-slate-900 text-xs truncate">${poi.title}</h5>
               <p class="text-[11px] text-slate-500 truncate mt-0.5">${poi.desc}</p>
             </div>
@@ -3956,6 +4268,10 @@
       document.getElementById('map-card-badge').innerText = poi.badge;
       document.getElementById('map-card-title').innerText = poi.title;
       document.getElementById('map-card-desc').innerText = poi.desc;
+      const metaEl = document.getElementById('map-card-meta');
+      if (metaEl) metaEl.innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${poi.meta || 'Verified local landmark'}`;
+      const dirLink = document.getElementById('map-card-directions');
+      if (dirLink) dirLink.href = `https://www.openstreetmap.org/?mlat=${poi.lat}&mlon=${poi.lng}#map=15/${poi.lat}/${poi.lng}`;
       if (leafletMap) leafletMap.panTo([poi.lat, poi.lng]);
     }
 
