@@ -3896,10 +3896,9 @@
       const region = MAP_REGIONS_DATA[activeMapRegion];
       if (!leafletMap) {
         leafletMap = L.map('leaflet-map-canvas').setView(region.center, region.zoom);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd',
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+          attribution: '&copy; OpenStreetMap contributors'
         }).addTo(leafletMap);
         leafletMarkersLayer = L.layerGroup().addTo(leafletMap);
       } else {
