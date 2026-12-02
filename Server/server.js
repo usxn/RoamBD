@@ -12,10 +12,11 @@ app.use(express.json());
 // Serve your index.html frontend from ../public
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Mount CRUD API routes
+// Mount CRUD & Auth API routes
 app.use(crudRoutes);
 
-const PORT = 5000;
-app.listen(PORT, () => {
-  console.log(`RoamBD Node.js + MySQL Server running at http://localhost:5000`);
+// Render automatically injects process.env.PORT
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`RoamBD Node.js + MySQL Server running on port ${PORT}`);
 });
