@@ -1,31 +1,31 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
-const crudRoutes = require('./crud');
-
-const app = express();
-
-app.use(cors());
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
-
-// Serve static assets from ../public and project root (..)
-const publicDir = path.join(__dirname, '../public');
+// Serve static assets from ../public, ../Public, and project root (..)
+const publicDirLower = path.join(__dirname, '../public');
+const publicDirUpper = path.join(__dirname, '../Public');
 const rootDir = path.join(__dirname, '..');
-app.use(express.static(publicDir));
+app.use(express.static(publicDirLower));
+app.use(express.static(publicDirUpper));
 app.use(express.static(rootDir));
 
 // Mount CRUD & Auth API routes
 app.use(crudRoutes);
 
-// Explicit root fallback so GET / always finds index.html on Render
+// Explicit root fallback so GET / finds index.html regardless of folder capitalization on Linux
 app.get('/', (req, res) => {
-  const publicIndex = path.join(publicDir, 'index.html');
-  const rootIndex = path.join(rootDir, 'index.html');
-  if (fs.existsSync(publicIndex)) return res.sendFile(publicIndex);
-  if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex);
-  res.status(404).send('index.html not found. Ensure index.html is inside public/ or the repo root.');
+  const candidates = [
+    path.join(publicDirLower, 'index.html'),
+    path.join(publicDirUpper, 'index.html'),
+    path.join(rootDir, 'index.html'),
+    path.join(__dirname, 'public/index.html'),
+    path.join(__dirname, 'Public/index.html'),
+    path.join(__dirname, 'index.html')
+  ];
+  for (const filePath of candidates) {
+    if (fs.existsSync(filePath)) return res.sendFile(filePath);
+  }
+  res.status(404).send('index.html not found. Checked: ' + candidates.join(' | '));
 });
 
 // Render automatically injects process.env.PORT
