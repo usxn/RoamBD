@@ -47,7 +47,7 @@
     }
   </script>
 
-  <!-- Custom Styles: Low-Fi Wireframe Mode, Dark Mode & Micro-Interactions -->
+  <!-- Custom Styles: Low-Fi Wireframe Mode, Pitch Black Dark Mode & Micro-Interactions -->
   <style>
     html, body {
       max-width: 100%;
@@ -72,48 +72,69 @@
       filter: contrast(180%) grayscale(100%) opacity(0.35);
     }
 
+    /* ================= PITCH BLACK OLED DARK MODE ================= */
     body.dark-mode {
-      background-color: #0B110E !important;
-      color: #E7ECE9 !important;
+      background-color: #000000 !important;
+      color: #F5F5F5 !important;
     }
     body.dark-mode #page-auth,
     body.dark-mode #main-navbar,
     body.dark-mode #mobile-bottom-nav,
     body.dark-mode #mobile-drawer-panel,
     body.dark-mode footer {
-      background-color: #101915 !important;
-      border-color: #1E2D26 !important;
-      color: #E7ECE9 !important;
+      background-color: #000000 !important;
+      border-color: #1F1F1F !important;
+      color: #F5F5F5 !important;
     }
     body.dark-mode .bg-white,
     body.dark-mode .bg-cream-50,
     body.dark-mode .bg-cream-100 {
-      background-color: #141F1A !important;
-      color: #F2F5F3 !important;
-      border-color: #22332B !important;
+      background-color: #0A0A0A !important;
+      color: #F5F5F5 !important;
+      border-color: #1F1F1F !important;
     }
     body.dark-mode .bg-cream-200,
     body.dark-mode .bg-forest-50,
-    body.dark-mode .bg-forest-100 {
-      background-color: #1B2923 !important;
-      color: #E2ECE6 !important;
-      border-color: #2A3F35 !important;
+    body.dark-mode .bg-forest-100,
+    body.dark-mode .bg-forest-100\/70 {
+      background-color: #121212 !important;
+      color: #E5E5E5 !important;
+      border-color: #262626 !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-sky-50,
+    body.dark-mode .bg-purple-50,
+    body.dark-mode .bg-red-50,
+    body.dark-mode .bg-emerald-50 {
+      background-color: #121212 !important;
+      border-color: #2A2A2A !important;
     }
     body.dark-mode .text-forest-900,
+    body.dark-mode .text-forest-800,
     body.dark-mode .text-slate-900,
     body.dark-mode .text-slate-800 {
-      color: #F4F7F5 !important;
+      color: #FFFFFF !important;
     }
+    body.dark-mode .text-slate-700,
     body.dark-mode .text-slate-600,
     body.dark-mode .text-slate-500 {
-      color: #A3B3AC !important;
+      color: #A3A3A3 !important;
+    }
+    body.dark-mode .border-cream-200,
+    body.dark-mode .border-cream-300,
+    body.dark-mode .border-forest-200,
+    body.dark-mode .divide-cream-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1F1F1F !important;
     }
     body.dark-mode input,
     body.dark-mode select,
     body.dark-mode textarea {
-      background-color: #0E1612 !important;
-      color: #F4F7F5 !important;
-      border-color: #283B32 !important;
+      background-color: #050505 !important;
+      color: #FFFFFF !important;
+      border-color: #2A2A2A !important;
+    }
+    body.dark-mode .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);
     }
 
     .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -140,20 +161,20 @@
 <body class="bg-cream-100 text-[#17231E] antialiased selection:bg-forest-700 selection:text-white transition-colors duration-200 min-h-screen flex flex-col pb-16 md:pb-0">
 
   <!-- ================= TOP EVALUATION & UTILITY BAR ================= -->
-  <div class="bg-forest-900 text-cream-200 px-3 sm:px-6 py-1.5 text-[11px] flex items-center justify-between border-b border-forest-800 sticky top-0 z-50">
+  <div class="bg-black text-cream-200 px-3 sm:px-6 py-1.5 text-[11px] flex items-center justify-between border-b border-neutral-800 sticky top-0 z-50">
     <div class="flex items-center gap-2.5">
       <span class="inline-flex items-center gap-1.5 text-emerald-300 font-semibold tracking-wide">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
         <span>RoamBD</span>
       </span>
-      <span id="db-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-mono">
+      <span id="db-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-900 text-emerald-300 border border-neutral-700 text-[10px] font-mono">
         <i class="fa-solid fa-database text-emerald-400"></i>
         <span>Connecting MySQL...</span>
       </span>
     </div>
     
     <div class="flex items-center gap-2">
-      <div class="flex items-center bg-forest-800/80 p-0.5 rounded-full border border-forest-700">
+      <div class="flex items-center bg-neutral-900 p-0.5 rounded-full border border-neutral-700">
         <button id="btn-highfi" onclick="setFidelity('high')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-forest-600 text-white transition">
           High-Fi
         </button>
@@ -162,9 +183,9 @@
         </button>
       </div>
 
-      <button id="btn-darkmode" onclick="toggleDarkMode()" class="bg-forest-800 hover:bg-forest-700 text-cream-100 border border-forest-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition" title="Toggle Dark Mode">
+      <button id="btn-darkmode" onclick="toggleDarkMode()" class="bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition" title="Toggle Pitch Black Dark Mode">
         <i id="darkmode-icon" class="fa-solid fa-moon text-amber-300"></i>
-        <span id="darkmode-text" class="hidden sm:inline">Dark</span>
+        <span id="darkmode-text" class="hidden sm:inline">Black Dark</span>
       </button>
 
       <button onclick="openModal('emergency-modal')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition">
@@ -245,7 +266,7 @@
 
   <!-- ================= SLIDE-OUT MOBILE & TABLET DRAWER ================= -->
   <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
-    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-forest-950/50 backdrop-blur-xs"></div>
+    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
     <div id="mobile-drawer-panel" class="relative w-72 max-w-[82vw] bg-cream-100 h-full shadow-2xl border-r border-cream-300 flex flex-col justify-between p-5 overflow-y-auto">
       <div class="space-y-6">
         <div class="flex items-center justify-between border-b border-cream-300 pb-4">
@@ -317,7 +338,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 0: SIGN IN & REGISTRATION PORTAL (FEATURE 5 GUIDE INPUTS ALIGNED) -->
+  <!-- PAGE 0: SIGN IN & REGISTRATION PORTAL                                 -->
   <!-- ===================================================================== -->
   <div id="page-auth" class="app-page flex-grow flex flex-col justify-center items-center px-4 py-8 sm:p-8 bg-cream-100">
     <div class="max-w-md w-full mb-5 flex items-center justify-between px-1">
@@ -396,7 +417,7 @@
         </button>
       </form>
 
-      <!-- TAB 2: REGISTRATION FORM (TOURIST OR GUIDE WITH NID & CREDENTIAL INPUTS) -->
+      <!-- TAB 2: REGISTRATION FORM -->
       <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
         <div>
           <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
@@ -439,7 +460,6 @@
           </div>
         </div>
 
-        <!-- GUIDE CREDENTIAL INPUTS (FEATURE 5: NID, OPERATING REGION, BPC/CHT LICENSE & CERTIFICATE) -->
         <div id="guide-reg-credentials-box" class="hidden p-3.5 rounded-2xl bg-forest-50 border border-forest-200 space-y-2.5 text-xs">
           <span class="font-extrabold text-forest-900 block"><i class="fa-solid fa-shield-check mr-1 text-forest-700"></i> Guide Credential &amp; Integrity Inputs</span>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -516,14 +536,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 1: DEDICATED HOME OVERVIEW PAGE (FEATURE 3 FULL PASSPORT ALIGNED) -->
+  <!-- PAGE 1: DEDICATED HOME OVERVIEW PAGE                                  -->
   <!-- ===================================================================== -->
   <div id="page-home" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-12">
 
       <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 block mb-1">MONDAY, 23 NOVEMBER</span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 block mb-1">WEDNESDAY, 02 DECEMBER</span>
           <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight leading-tight">
             <span data-i18n="hero_greeting">Good afternoon</span>, <span id="hero-user-firstname" class="text-forest-800">Tanvir</span>.
           </h1>
@@ -649,7 +669,7 @@
         </button>
       </section>
 
-      <!-- ================= FEATURE 3 (REDETA ZAMAN): BANGLADESH 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER ================= -->
+      <!-- FEATURE 3: BANGLADESH 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER -->
       <section class="bg-white border border-cream-300/90 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-200 pb-5">
           <div>
@@ -673,7 +693,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- INPUT FORM (Matches PDF Feature 3 Inputs 1-5) -->
           <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-cream-50 border border-cream-300 rounded-2xl p-5 space-y-3 text-xs">
             <span class="font-extrabold text-slate-900 block text-sm">1. Log Visited Destination &amp; Eco-Evidence</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -698,7 +717,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Visit Date</label>
-                <input id="passport-date-input" type="date" value="2026-11-23" required class="w-full bg-white border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+                <input id="passport-date-input" type="date" value="2026-12-02" required class="w-full bg-white border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Duration (Days)</label>
@@ -734,7 +753,6 @@
             </button>
           </form>
 
-          <!-- PROCESSED OUTPUT: 8-DIVISION EXPLORATION MAP, CARBON & BADGES -->
           <div class="lg:col-span-7 space-y-4 text-xs">
             <div class="p-4 rounded-2xl bg-forest-100/70 border border-forest-200 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -983,7 +1001,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 3: TRIP PLANNER & FEATURES 1 & 2 (USHAIN MARMA ISHAN)            -->
+  <!-- PAGE 3: TRIP PLANNER & FEATURES 1 & 2                                 -->
   <!-- ===================================================================== -->
   <div id="page-planner" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-8">
@@ -1131,9 +1149,8 @@
         </div>
       </div>
 
-      <!-- ================= FEATURES 1 & 2 (USHAIN MARMA ISHAN): PERMIT CLEARANCE & MULTI-STOP TRANSIT ANALYZER ================= -->
+      <!-- FEATURES 1 & 2: PERMIT CLEARANCE & MULTI-STOP TRANSIT ANALYZER -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-        <!-- FEATURE 1: AUTOMATED PERMIT & SAFETY READINESS PASS GENERATOR (Matches PDF Inputs 1-6 & Outputs 1-6) -->
         <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 • RULE-BASED ELIGIBILITY &amp; CLEARANCE ENGINE</span>
@@ -1204,7 +1221,6 @@
           </div>
         </section>
 
-        <!-- FEATURE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER (Matches PDF Inputs 1-5 & Outputs 1-5) -->
         <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 2 • MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON ENGINE</span>
@@ -1229,7 +1245,7 @@
               </div>
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">2. Select Multiple Destinations (Hold Ctrl/Cmd or Click)</label>
+              <label class="block font-bold text-slate-700 mb-1">2. Select Multiple Destinations</label>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-white p-2.5 rounded-xl border border-cream-300">
                 <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Cox's Bazar" checked> <span>Cox's Bazar</span></label>
                 <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Saint Martin's" checked> <span>Saint Martin's</span></label>
@@ -1359,7 +1375,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 6: TOUR GUIDE PORTAL (FEATURE 4 REDETA ZAMAN + AVATAR UPLOAD)    -->
+  <!-- PAGE 6: TOUR GUIDE PORTAL                                             -->
   <!-- ===================================================================== -->
   <div id="page-guide" class="app-page hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-6">
     <div class="bg-forest-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
@@ -1477,7 +1493,6 @@
           </form>
         </div>
 
-        <!-- FEATURE 4 (REDETA ZAMAN): GUIDED EXPEDITION SAFETY & PERMIT BRIEFING GENERATOR (Matches PDF Inputs 1-5 & Outputs 1-5) -->
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900">Feature 4: Guided Expedition Safety &amp; Permit Briefing Generator</h3>
@@ -1544,7 +1559,6 @@
         </div>
       </div>
 
-      <!-- Right Column: Traveler Inquiries & Verified Reviews -->
       <div class="lg:col-span-5 space-y-6">
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-4">
           <div class="flex items-center justify-between">
@@ -1563,7 +1577,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 7: ADMIN GOVERNANCE DESK (FEATURES 5 & 6 ABDULLAH AL NAHIYAN)    -->
+  <!-- PAGE 7: ADMIN GOVERNANCE DESK                                         -->
   <!-- ===================================================================== -->
   <div id="page-admin" class="app-page hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-6">
     <div class="bg-white rounded-3xl p-6 border border-cream-300 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -1613,7 +1627,6 @@
       <button onclick="switchAdminTab('logs', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">7. Governance Log</button>
     </div>
 
-    <!-- FEATURE 5 (ABDULLAH AL NAHIYAN): MULTI-STAGE GUIDE CREDENTIAL INTEGRITY & TRUST-SCORE PIPELINE -->
     <div id="admin-panel-guides" class="admin-panel bg-white rounded-3xl border border-cream-300 overflow-hidden">
       <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -1641,7 +1654,7 @@
 
     <div id="admin-panel-destinations" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 overflow-hidden">
       <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
-        <h3 class="font-extrabold text-slate-900 text-sm">Published Destinations Directory (PostgreSQL Sync)</h3>
+        <h3 class="font-extrabold text-slate-900 text-sm">Published Destinations Directory (FreeDB MySQL Sync)</h3>
         <button onclick="openModal('add-destination-modal')" class="bg-forest-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold">+ New Spot</button>
       </div>
       <div class="overflow-x-auto">
@@ -1670,7 +1683,7 @@
 
     <div id="admin-panel-users" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 overflow-hidden">
       <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
-        <h3 class="font-extrabold text-slate-900 text-sm">Registered Users &amp; Role Access Control (Supabase Profiles)</h3>
+        <h3 class="font-extrabold text-slate-900 text-sm">Registered Users &amp; Role Access Control</h3>
         <button onclick="fetchAdminProfilesFromSupabase()" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-3.5 py-1.5 rounded-full text-xs font-bold">
           <i class="fa-solid fa-rotate mr-1"></i> Sync Profiles
         </button>
@@ -1720,14 +1733,14 @@
           <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-300 flex items-center justify-between">
             <div>
               <p class="font-bold text-slate-900">National Emergency Helpline (999)</p>
-              <p class="text-[11px] text-slate-500">Last Verified: <span class="hotline-verified-date font-mono font-bold text-forest-700">2026-11-23</span></p>
+              <p class="text-[11px] text-slate-500">Last Verified: <span class="hotline-verified-date font-mono font-bold text-forest-700">2026-12-02</span></p>
             </div>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Active</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-300 flex items-center justify-between">
             <div>
               <p class="font-bold text-slate-900">Tourist Police Control Room (+880 1320-169999)</p>
-              <p class="text-[11px] text-slate-500">Last Verified: <span class="hotline-verified-date font-mono font-bold text-forest-700">2026-11-23</span></p>
+              <p class="text-[11px] text-slate-500">Last Verified: <span class="hotline-verified-date font-mono font-bold text-forest-700">2026-12-02</span></p>
             </div>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Active</span>
           </div>
@@ -1743,7 +1756,6 @@
       <div id="admin-audit-log-list" class="divide-y divide-cream-200 text-xs"></div>
     </div>
 
-    <!-- FEATURE 6 (ABDULLAH AL NAHIYAN): NATIONAL 8-DIVISION TOURISM COVERAGE & QUALITY GAP ANALYZER -->
     <div id="admin-panel-coverage" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 p-6 space-y-5 text-xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-4">
         <div>
@@ -1809,7 +1821,7 @@
   </nav>
 
   <!-- 1. DESTINATION DETAIL MODAL -->
-  <div id="destination-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="destination-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl relative border border-cream-300 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <button onclick="closeModal('destination-modal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/55 text-white hover:bg-black/75 flex items-center justify-center text-sm">
         <i class="fa-solid fa-xmark"></i>
@@ -1855,7 +1867,7 @@
   </div>
 
   <!-- 2. ROAM-AI ROUTE BUILDER MODAL -->
-  <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('ai-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -1905,7 +1917,7 @@
   </div>
 
   <!-- 3. GUIDE CONTACT & REVIEWS MODAL -->
-  <div id="guide-contact-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="guide-contact-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('guide-contact-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -1962,7 +1974,7 @@
   </div>
 
   <!-- 4. STAY DIRECTORY MODAL -->
-  <div id="directory-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="directory-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('directory-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -1989,7 +2001,7 @@
   </div>
 
   <!-- 5. REGIONAL FOOD GUIDE MODAL -->
-  <div id="food-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="food-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('food-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2012,7 +2024,7 @@
   </div>
 
   <!-- 6. EMERGENCY SOS 999 MODAL -->
-  <div id="emergency-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="emergency-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border-t-2 sm:border-2 border-red-200">
       <button onclick="closeModal('emergency-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2030,14 +2042,14 @@
         <div class="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-between">
           <div>
             <span class="font-extrabold text-red-950 block">National Emergency (999)</span>
-            <span class="text-red-700 text-[11px]">Police, Fire &amp; Ambulance • Verified: 2026-11-23</span>
+            <span class="text-red-700 text-[11px]">Police, Fire &amp; Ambulance • Verified: 2026-12-02</span>
           </div>
           <a href="tel:999" class="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-xs">Call 999</a>
         </div>
         <div class="p-3.5 bg-cream-50 border border-cream-300 rounded-2xl flex items-center justify-between">
           <div>
             <span class="font-bold text-slate-900 block">Tourist Police HQ</span>
-            <span class="text-slate-500 text-[11px]">+880 1320-169999 • Verified: 2026-11-23</span>
+            <span class="text-slate-500 text-[11px]">+880 1320-169999 • Verified: 2026-12-02</span>
           </div>
           <a href="tel:+8801320169999" class="bg-forest-700 text-white font-bold px-4 py-2 rounded-full text-xs">Dial</a>
         </div>
@@ -2054,7 +2066,7 @@
   </div>
 
   <!-- 7. EXPLORER PROFILE MODAL -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar border border-cream-300">
       <button onclick="closeModal('profile-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2160,7 +2172,7 @@
   </div>
 
   <!-- 8. COMMUNITY FIELD NOTE MODAL -->
-  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('review-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2177,7 +2189,7 @@
   </div>
 
   <!-- 9. ADD DESTINATION MODAL (ADMIN) -->
-  <div id="add-destination-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="add-destination-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('add-destination-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2201,7 +2213,7 @@
   </div>
 
   <!-- 9B. EDIT DESTINATION MODAL (ADMIN) -->
-  <div id="edit-destination-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="edit-destination-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('edit-destination-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2229,7 +2241,7 @@
   </div>
 
   <!-- 10. FORGOT PASSWORD MODAL -->
-  <div id="forgot-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="forgot-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('forgot-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2244,7 +2256,7 @@
   </div>
 
   <!-- 11. FOOTER ABOUT / CONTACT / PRIVACY INFO MODAL -->
-  <div id="footer-info-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="footer-info-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border border-cream-300">
       <button onclick="closeModal('footer-info-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
         <i class="fa-solid fa-xmark"></i>
@@ -2267,10 +2279,10 @@
       const badge = document.getElementById('db-status-badge');
       if (!badge) return;
       if (isLive) {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-mono';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-900 text-emerald-300 border border-emerald-700 text-[10px] font-mono';
         badge.innerHTML = `<i class="fa-solid fa-database text-emerald-400"></i> <span>${label || 'Node.js + FreeDB MySQL Live'}</span>`;
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-300 border border-forest-700 text-[10px] font-mono';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-900 text-cream-300 border border-neutral-700 text-[10px] font-mono';
         badge.innerHTML = `<i class="fa-solid fa-database text-amber-300"></i> <span>${label || 'Local Cache Mode'}</span>`;
       }
     }
@@ -2745,7 +2757,7 @@
       }
     }
 
-    // ================= 6. AUTHENTICATION & FEATURE 5 GUIDE REGISTRATION =================
+    // ================= 6. AUTHENTICATION & GUIDE REGISTRATION =================
     let guideVerificationQueue = [
       {
         id: 1,
@@ -2882,7 +2894,6 @@
       const email = document.getElementById('signin-email').value.trim();
       const password = document.getElementById('signin-password').value;
 
-      // 1. Try verifying credentials against Node.js + FreeDB MySQL `/api/login` first
       try {
         const res = await withTimeout(
           fetch(`${NODE_API_BASE}/login`, {
@@ -2910,7 +2921,6 @@
         }
       } catch (err) {}
 
-      // 2. Fallback to built-in demo accounts & local cache
       const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
       if (!matchedUser || matchedUser.password !== password) {
         showAuthBanner(true, 'Authentication Failed', "That email or password isn't right.");
@@ -2939,7 +2949,6 @@
       const guideLicense = document.getElementById('reg-guide-license')?.value.trim() || 'PENDING-LICENSE';
       const certFile = document.getElementById('reg-guide-cert')?.files?.[0];
 
-      // Persist new user credentials to Node.js + FreeDB MySQL `users` table
       let savedInMySQL = false;
       try {
         const res = await withTimeout(
@@ -3367,7 +3376,7 @@
       } catch (e) {}
     }
 
-    // ================= 10. TRIP PLANNER, ROAM-AI & FEATURES 1 & 2 (USHAIN) =================
+    // ================= 10. TRIP PLANNER, ROAM-AI & FEATURES 1 & 2 =================
     let activePlannerDay = 1;
     const plannerDaysData = {
       1: {
@@ -3484,7 +3493,7 @@
       showToast('RoamAI generated a fresh route!');
     }
 
-    // FEATURE 1 (USHAIN MARMA ISHAN): AUTOMATED PERMIT & SAFETY READINESS PASS GENERATOR
+    // FEATURE 1: AUTOMATED PERMIT & SAFETY READINESS PASS GENERATOR
     function generatePermitReadinessPass(e) {
       e.preventDefault();
       const travelDate = document.getElementById('permit-date-input').value;
@@ -3568,7 +3577,7 @@
       showToast(`Issued Digital Clearance Pass ${certId}!`);
     }
 
-    // FEATURE 2 (USHAIN MARMA ISHAN): SMART ROUTE & TRANSIT FEASIBILITY ANALYZER
+    // FEATURE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER
     function analyzeRouteFeasibility(e) {
       e.preventDefault();
       const origin = document.getElementById('route-origin-input').value;
@@ -3589,7 +3598,7 @@
       const stopLegs = selectedDests.length;
       const hubFactor = origin === 'Dhaka' ? 1.0 : 0.85;
       const baseLegHours = (5.5 + (stopLegs - 1) * 3.5) * hubFactor;
-      const bufferHours = Math.round(baseLegHours * 0.2 * 10) / 10; // 20% highway/ferry congestion buffer
+      const bufferHours = Math.round(baseLegHours * 0.2 * 10) / 10;
 
       const modes = [
         { name: 'Intercity Express Rail', hours: Math.round((baseLegHours * 1.8 + bufferHours) * 10) / 10, cost: Math.round((1350 * stopLegs + 900) * hubFactor) },
@@ -3647,7 +3656,7 @@
       showToast('Multi-destination route & transport modes compared!');
     }
 
-    // ================= 11. FEATURE 3 (REDETA ZAMAN): 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER =================
+    // ================= 11. FEATURE 3: 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER =================
     const ALL_BD_DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'];
     const PASSPORT_STORAGE_KEY = 'roambd_travel_passport_v2';
 
@@ -3974,7 +3983,7 @@
       renderMapPois();
     }
 
-    // ================= 13. VERIFIED LOCAL GUIDES & FEATURE 4 (REDETA ZAMAN) =================
+    // ================= 13. VERIFIED LOCAL GUIDES & FEATURE 4 =================
     let activeGuideSpecialty = 'all';
     let selectedGuideIndex = 0;
     let guideAvailable = true;
@@ -4086,7 +4095,7 @@
 
       const author = currentUser ? currentUser.name : 'Verified Traveler';
       g.reviews = g.reviews || [];
-      g.reviews.unshift({ author, rating, date: 'Nov 2026', text: comment });
+      g.reviews.unshift({ author, rating, date: 'Dec 2026', text: comment });
 
       renderGuideModalReviews(g);
       document.getElementById('guide-review-comment').value = '';
@@ -4232,7 +4241,7 @@
       showToast('Trail & weather update published to Explore!');
     }
 
-    // FEATURE 4 (REDETA ZAMAN): GUIDED EXPEDITION SAFETY & PERMIT BRIEFING GENERATOR
+    // FEATURE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING GENERATOR
     function generateGuideExpeditionBriefing(e) {
       e.preventDefault();
       const zone = document.getElementById('guide-brief-zone').value;
@@ -4327,10 +4336,10 @@
       }
     }
 
-    // ================= 14. ADMIN GOVERNANCE DESK (FEATURES 5 & 6 ABDULLAH AL NAHIYAN) =================
+    // ================= 14. ADMIN GOVERNANCE DESK =================
     let adminAuditLogs = [
       { time: '10:15 AM', action: 'Verified 24/7 National Emergency (999) & Tourist Police directories.' },
-      { time: '09:40 AM', action: 'Synced 9 regional destinations with PostgreSQL directory.' }
+      { time: '09:40 AM', action: 'Synced 9 regional destinations with FreeDB MySQL directory.' }
     ];
 
     function logAdminAction(msg) {
@@ -4362,7 +4371,6 @@
       if (tab === 'coverage') renderAdminDivisionCoverage();
     }
 
-    // FEATURE 5 RENDER & 4-STAGE GOVERNANCE ACTIONS
     function renderAdminGuideVerificationQueue() {
       const tbody = document.getElementById('admin-guide-verification-tbody');
       if (!tbody) return;
@@ -4654,7 +4662,6 @@
       showToast(`Emergency hotlines verified for ${today}!`);
     }
 
-    // FEATURE 6 (ABDULLAH AL NAHIYAN): NATIONAL 8-DIVISION COVERAGE & QUALITY GAP ANALYZER
     function renderAdminDivisionCoverage() {
       const grid = document.getElementById('admin-division-coverage-grid');
       const indexEl = document.getElementById('admin-coverage-index');
@@ -4825,7 +4832,8 @@
       const icon = document.getElementById('darkmode-icon');
       const text = document.getElementById('darkmode-text');
       if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon text-amber-300';
-      if (text) text.innerText = isDark ? 'Light' : 'Dark';
+      if (text) text.innerText = isDark ? 'Light Mode' : 'Black Dark';
+      try { localStorage.setItem('roambd_dark_mode', isDark ? '1' : '0'); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -4833,7 +4841,7 @@
       if (!toast) {
         toast = document.createElement('div');
         toast.id = 'roambd-toast';
-        toast.className = 'fixed bottom-20 md:bottom-6 right-5 z-50 bg-forest-900 text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg border border-forest-700 transition-opacity duration-200';
+        toast.className = 'fixed bottom-20 md:bottom-6 right-5 z-50 bg-neutral-950 text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg border border-neutral-800 transition-opacity duration-200';
         document.body.appendChild(toast);
       }
       toast.innerText = msg;
@@ -4844,6 +4852,16 @@
 
     // ================= 16. INITIALIZE APPLICATION ON LOAD =================
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('roambd_dark_mode') === '1') {
+          document.body.classList.add('dark-mode');
+          const icon = document.getElementById('darkmode-icon');
+          const text = document.getElementById('darkmode-text');
+          if (icon) icon.className = 'fa-solid fa-sun text-amber-300';
+          if (text) text.innerText = 'Light Mode';
+        }
+      } catch (e) {}
+
       renderDestinations(destinations);
       renderGuidesDirectory(verifiedGuidesList);
       renderReviews();
