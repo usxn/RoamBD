@@ -2,12 +2,155 @@ const express = require('express');
 const router = express.Router();
 const db = require('./connection');
 
-// 1. READ: Fetch all active destinations
+const INITIAL_BD_DESTINATIONS = [
+  {
+    title: "Cox's Bazar Sea Beach",
+    district: "Chattogram",
+    category: "beach",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=900",
+    rating: 4.9,
+    subtitle: "Long coastlines & golden sunsets",
+    description: "The world's longest natural sandy sea beach stretching 120 km along the Bay of Bengal, framed by Marine Drive, Inani coral stones, and Himchari waterfalls."
+  },
+  {
+    title: "Sundarbans",
+    district: "Khulna",
+    category: "forest",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Mangrove waterways & wild encounters",
+    description: "UNESCO World Heritage mangrove forest home to the Royal Bengal Tiger, spotted deer, estuarine crocodiles, and tranquil tidal creeks."
+  },
+  {
+    title: "Sajek Valley",
+    district: "Rangamati, Chattogram",
+    category: "hill",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=900",
+    rating: 4.7,
+    subtitle: "Cloud-kissed hills & mountain stays",
+    description: "High-altitude ridge valley 1,800 feet above sea level surrounded by Lusai peaks, drifting morning clouds, and Konglak Hill."
+  },
+  {
+    title: "Srimangal",
+    district: "Sylhet",
+    category: "tea",
+    season: "year-round",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900",
+    rating: 4.9,
+    subtitle: "Tea trails & quiet forest walks",
+    description: "Rolling emerald tea estates, Lawachara tropical rainforest, Madhabpur Lake, and famous seven-layer spiced tea."
+  },
+  {
+    title: "Sixty Dome Mosque",
+    district: "Bagerhat, Khulna",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=900",
+    rating: 4.8,
+    subtitle: "15th-century terracotta mosque city",
+    description: "Built by Khan Jahan Ali in the 1450s, this UNESCO World Heritage monument features 60 stone pillars and 77 domes."
+  },
+  {
+    title: "Kaptai Lake & Shuvolong",
+    district: "Rangamati, Chattogram",
+    category: "hill",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=900",
+    rating: 4.8,
+    subtitle: "Lakeside mornings & boat rides",
+    description: "Serene turquoise lake channels surrounded by green hill islands, hanging bridges, and cascading Shuvolong waterfalls."
+  },
+  {
+    title: "Saint Martin's Island",
+    district: "Cox's Bazar, Chattogram",
+    category: "beach",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=900",
+    rating: 4.9,
+    subtitle: "Turquoise reefs & coconut groves",
+    description: "Bangladesh's only coral island in the northeastern Bay of Bengal, famous for Chhera Dwip tidal pools, stargazing, and slow island rhythms."
+  },
+  {
+    title: "Paharpur Buddhist Vihara",
+    district: "Naogaon, Rajshahi",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=900",
+    rating: 4.8,
+    subtitle: "8th-century Pala dynasty monastery",
+    description: "Somapura Mahavihara is one of the largest ancient Buddhist monasteries south of the Himalayas, adorned with intricate terracotta plaques."
+  },
+  {
+    title: "Kuakata Sea Beach",
+    district: "Patuakhali, Barishal",
+    category: "beach",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=900",
+    rating: 4.7,
+    subtitle: "Panoramic sunrise & sunset over the sea",
+    description: "Known as Sagar Kanya (Daughter of the Sea), Kuakata offers unobstructed views of both sunrise and sunset from the same sandy shore."
+  },
+  {
+    title: "Tanguar Haor & Niladri Lake",
+    district: "Sunamganj, Sylhet",
+    category: "tea",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Tanguar_Haor.jpg?width=900",
+    rating: 4.9,
+    subtitle: "Freshwater wetlands & Meghalaya foothills",
+    description: "A Ramsar wetland sanctuary featuring Hijol-Koroch swamp forests, migratory birds, and the turquoise limestone lagoon of Niladri Lake."
+  },
+  {
+    title: "Lalbagh Fort & Old Dhaka",
+    district: "Dhaka",
+    category: "historical",
+    season: "year-round",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=900",
+    rating: 4.8,
+    subtitle: "17th-century Mughal citadel & gardens",
+    description: "Historic Mughal fort complex along the Buriganga River featuring Pari Bibi's Tomb, Diwan-i-Aam, and timeless Old Dhaka heritage."
+  },
+  {
+    title: "Birishiri Ceramic Hills",
+    district: "Netrokona, Mymensingh",
+    category: "hill",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Birishiri,_Netrokona.jpg?width=900",
+    rating: 4.7,
+    subtitle: "White kaolin clay hills & emerald lakes",
+    description: "Striking white-and-pink ceramic clay hillocks, turquoise quarry lagoons, and Garo cultural villages along the Someshwari River."
+  }
+];
+
+// Auto-seed FreeDB MySQL if it only has the 1 initial sample row
+function ensureDestinationsSeeded(callback) {
+  db.query('SELECT COUNT(*) AS total FROM destinations WHERE is_active = 1', (err, rows) => {
+    if (err || !rows || rows[0].total > 1) return callback();
+
+    db.query('DELETE FROM destinations', () => {
+      const values = INITIAL_BD_DESTINATIONS.map(d => [
+        d.title, d.district, d.category, d.season, d.image_url, d.rating, d.subtitle, d.description, 1
+      ]);
+      const insertSql = `
+        INSERT INTO destinations (title, district, category, season, image_url, rating, subtitle, description, is_active)
+        VALUES ?
+      `;
+      db.query(insertSql, [values], () => callback());
+    });
+  });
+}
+
+// 1. READ: Fetch all active destinations (auto-seeding if needed)
 router.get('/api/destinations', (req, res) => {
-  const query = 'SELECT * FROM destinations WHERE is_active = 1 ORDER BY id DESC';
-  db.query(query, (err, results) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results);
+  ensureDestinationsSeeded(() => {
+    const query = 'SELECT * FROM destinations WHERE is_active = 1 ORDER BY id ASC';
+    db.query(query, (err, results) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json(results);
+    });
   });
 });
 
