@@ -17,5 +17,5 @@ app.use(crudRoutes);
 
 const PORT = 5000;
 app.listen(PORT, () => {
-  console.log(`RoamBD Node.js + MySQL Server running at http://localhost:3306`);
+  console.log(`RoamBD Node.js + MySQL Server running at http://localhost:5000`);
 });

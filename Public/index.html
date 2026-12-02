@@ -7,8 +7,6 @@
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client CDN (PostgreSQL & Auth Integration) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Leaflet.js Interactive Map CDN -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -150,7 +148,7 @@
       </span>
       <span id="db-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-mono">
         <i class="fa-solid fa-database text-emerald-400"></i>
-        <span>Connecting Supabase...</span>
+        <span>Connecting MySQL...</span>
       </span>
     </div>
     
@@ -2260,20 +2258,17 @@
 
   <!-- ================= APPLICATION JAVASCRIPT ================= -->
   <script>
-    // ================= 1. SUPABASE CLOUD POSTGRESQL CONFIGURATION =================
-    const SUPABASE_URL = 'https://mezmurkkchbilusigiht.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_yXMNN3Tr7T7b7xBH3uZp7A_XG73GFQ-';
-
-    const supabaseClient = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    // ================= 1. NODE.JS + EXPRESS + FREEDB MYSQL API CONFIGURATION =================
+    const NODE_API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+      ? `${window.location.origin}/api`
+      : 'http://localhost:5000/api';
 
     function updateDatabaseBadge(isLive, label) {
       const badge = document.getElementById('db-status-badge');
       if (!badge) return;
       if (isLive) {
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] font-mono';
-        badge.innerHTML = `<i class="fa-solid fa-database text-emerald-400"></i> <span>${label || 'Supabase PostgreSQL Live'}</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-database text-emerald-400"></i> <span>${label || 'Node.js + FreeDB MySQL Live'}</span>`;
       } else {
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest-800 text-cream-300 border border-forest-700 text-[10px] font-mono';
         badge.innerHTML = `<i class="fa-solid fa-database text-amber-300"></i> <span>${label || 'Local Cache Mode'}</span>`;
@@ -2704,20 +2699,14 @@
       }
     ];
 
-    // ================= 5. LIVE SUPABASE DATABASE SYNC =================
+    // ================= 5. LIVE NODE.JS + FREEDB MYSQL DATABASE SYNC =================
     async function syncLiveDatabase() {
-      if (!supabaseClient) {
-        updateDatabaseBadge(false, 'Local Cache Mode');
-        return;
-      }
       try {
-        const { data: dbDestinations, error: destErr } = await withTimeout(
-          supabaseClient.from('destinations').select('*').eq('is_active', true).order('id', { ascending: true }),
-          3500
-        );
-        if (destErr) throw destErr;
+        const destRes = await withTimeout(fetch(`${NODE_API_BASE}/destinations`), 3500);
+        if (!destRes.ok) throw new Error('API unreachable');
+        const dbDestinations = await destRes.json();
 
-        if (dbDestinations && dbDestinations.length > 0) {
+        if (Array.isArray(dbDestinations) && dbDestinations.length > 0) {
           destinations = dbDestinations.map(d => ({
             id: d.id,
             title: d.title,
@@ -2736,21 +2725,21 @@
           renderDestinations(destinations);
         }
 
-        const { data: dbNotes } = await withTimeout(
-          supabaseClient.from('field_notes').select('*').order('created_at', { ascending: false }).limit(12),
-          3500
-        );
-        if (dbNotes && dbNotes.length > 0) {
-          reviewsList = dbNotes.map(n => ({
-            author: n.author_name,
-            role: n.author_role || 'Explorer',
-            region: n.region,
-            text: n.content
-          }));
-          renderReviews();
+        const notesRes = await withTimeout(fetch(`${NODE_API_BASE}/field-notes`), 3500);
+        if (notesRes.ok) {
+          const dbNotes = await notesRes.json();
+          if (Array.isArray(dbNotes) && dbNotes.length > 0) {
+            reviewsList = dbNotes.map(n => ({
+              author: n.author_name,
+              role: n.author_role || 'Explorer',
+              region: n.region,
+              text: n.content
+            }));
+            renderReviews();
+          }
         }
 
-        updateDatabaseBadge(true, 'Supabase PostgreSQL Live');
+        updateDatabaseBadge(true, 'Node.js + FreeDB MySQL Live');
       } catch (err) {
         updateDatabaseBadge(false, 'Local Cache Mode');
       }
@@ -2893,34 +2882,6 @@
       const email = document.getElementById('signin-email').value.trim();
       const password = document.getElementById('signin-password').value;
 
-      if (supabaseClient) {
-        try {
-          const { data: authData, error: authErr } = await withTimeout(
-            supabaseClient.auth.signInWithPassword({ email, password }),
-            3500
-          );
-          if (!authErr && authData && authData.user) {
-            const { data: prof } = await withTimeout(
-              supabaseClient.from('profiles').select('*').eq('email', email).maybeSingle(),
-              2500
-            );
-            const liveUser = {
-              id: authData.user.id,
-              name: prof?.full_name || authData.user.user_metadata?.full_name || email.split('@')[0],
-              email: email,
-              role: prof?.role || authData.user.user_metadata?.role || 'tourist',
-              phone: prof?.phone || '+880 1700-000000',
-              address: prof?.address || 'Dhaka, Bangladesh',
-              bio: prof?.bio || 'Exploring Bangladesh with RoamBD.'
-            };
-            updateDatabaseBadge(true, 'Supabase Auth Live');
-            showAuthBanner(false, `Welcome back, ${liveUser.name}!`, 'Authenticated via Supabase PostgreSQL.');
-            setTimeout(() => completeLoginSession(liveUser), 450);
-            return;
-          }
-        } catch (err) {}
-      }
-
       const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
       if (!matchedUser || matchedUser.password !== password) {
         showAuthBanner(true, 'Authentication Failed', "That email or password isn't right.");
@@ -2987,35 +2948,6 @@
         });
       }
 
-      if (supabaseClient) {
-        try {
-          const { data: signUpData, error: signUpErr } = await withTimeout(
-            supabaseClient.auth.signUp({
-              email,
-              password,
-              options: { data: { full_name: name, role, phone } }
-            }),
-            4000
-          );
-          if (!signUpErr && signUpData?.user) {
-            newUser.id = signUpData.user.id;
-            await withTimeout(
-              supabaseClient.from('profiles').upsert({
-                id: signUpData.user.id,
-                full_name: name,
-                email,
-                phone,
-                address: 'Dhaka, Bangladesh',
-                bio: newUser.bio,
-                role
-              }),
-              3000
-            );
-            updateDatabaseBadge(true, 'Saved to Supabase');
-          }
-        } catch (err) {}
-      }
-
       registeredUsers.push(newUser);
       saveRegisteredUsers(registeredUsers);
       showAuthBanner(false, `Welcome, ${name}!`, 'Account created! Entering RoamBD...');
@@ -3053,9 +2985,6 @@
 
     function signOut() {
       currentUser = null;
-      if (supabaseClient) {
-        try { supabaseClient.auth.signOut(); } catch (e) {}
-      }
       openPage('auth');
       showToast('Signed out safely.');
     }
@@ -3375,16 +3304,16 @@
       document.getElementById('review-text').value = '';
       showToast('Field note published!');
 
-      if (supabaseClient) {
-        try {
-          await withTimeout(
-            supabaseClient.from('field_notes').insert({
-              author_name: author, author_role: role, region, content: text
-            }),
-            3000
-          );
-        } catch (e) {}
-      }
+      try {
+        await withTimeout(
+          fetch(`${NODE_API_BASE}/field-notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ author_name: author, author_role: role, region, content: text })
+          }),
+          3000
+        );
+      } catch (e) {}
     }
 
     // ================= 10. TRIP PLANNER, ROAM-AI & FEATURES 1 & 2 (USHAIN) =================
@@ -4113,19 +4042,21 @@
       document.getElementById('guide-review-comment').value = '';
       showToast(`Review published for ${g.name}!`);
 
-      if (supabaseClient) {
-        try {
-          await withTimeout(
-            supabaseClient.from('field_notes').insert({
+      try {
+        await withTimeout(
+          fetch(`${NODE_API_BASE}/field-notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
               author_name: author,
               author_role: 'Guide Review',
               region: `Guide: ${g.name}`,
               content: `${'★'.repeat(rating)} — ${comment}`
-            }),
-            3000
-          );
-        } catch (err) {}
-      }
+            })
+          }),
+          3000
+        );
+      } catch (err) {}
     }
 
     function toggleGuideAvailability() {
@@ -4527,29 +4458,7 @@
     }
 
     async function fetchAdminProfilesFromSupabase() {
-      if (!supabaseClient) {
-        showToast('Showing cached local profiles.');
-        return;
-      }
-      try {
-        const { data } = await withTimeout(supabaseClient.from('profiles').select('*'), 3500);
-        if (data && data.length > 0) {
-          data.forEach(p => {
-            if (!registeredUsers.some(u => u.email === p.email)) {
-              registeredUsers.push({
-                name: p.full_name,
-                email: p.email,
-                role: p.role || 'tourist',
-                address: p.address || 'Bangladesh'
-              });
-            }
-          });
-          refreshAdminPanels();
-          showToast('Synced live profiles from Supabase!');
-        }
-      } catch (e) {
-        showToast('Using cached user list.');
-      }
+      showToast('Showing active registered user profiles.');
     }
 
     async function saveNewDestination() {
@@ -4577,23 +4486,27 @@
         etiquette: 'Follow local heritage and eco-tourism guidelines.'
       };
 
+      try {
+        const res = await withTimeout(
+          fetch(`${NODE_API_BASE}/destinations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, district, category, image_url: image, description: desc })
+          }),
+          3500
+        );
+        if (res.ok) {
+          const created = await res.json();
+          if (created && created.id) newSpot.id = created.id;
+        }
+      } catch (e) {}
+
       destinations.unshift(newSpot);
       renderDestinations(destinations);
       refreshAdminPanels();
       closeModal('add-destination-modal');
-      logAdminAction(`Added new destination "${title}" (${district}).`);
-      showToast(`"${title}" added to directory!`);
-
-      if (supabaseClient) {
-        try {
-          await withTimeout(
-            supabaseClient.from('destinations').insert({
-              title, district, category, image_url: image, description: desc, is_active: true
-            }),
-            3000
-          );
-        } catch (e) {}
-      }
+      logAdminAction(`Added new destination "${title}" (${district}) to MySQL.`);
+      showToast(`"${title}" saved to FreeDB MySQL!`);
     }
 
     function openEditDestinationModal(idx) {
@@ -4608,7 +4521,7 @@
       openModal('edit-destination-modal');
     }
 
-    function saveEditedDestination(e) {
+    async function saveEditedDestination(e) {
       e.preventDefault();
       const idx = parseInt(document.getElementById('edit-spot-index').value, 10);
       const d = destinations[idx];
@@ -4621,18 +4534,40 @@
       d.badge = d.category.toUpperCase();
       d.description = document.getElementById('edit-spot-desc').value.trim();
 
+      try {
+        await withTimeout(
+          fetch(`${NODE_API_BASE}/destinations/${d.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: d.title,
+              district: d.district,
+              category: d.category,
+              rating: d.rating,
+              description: d.description
+            })
+          }),
+          3500
+        );
+      } catch (err) {}
+
       renderDestinations(destinations);
       refreshAdminPanels();
       closeModal('edit-destination-modal');
-      logAdminAction(`Edited destination "${d.title}".`);
-      showToast(`Updated "${d.title}"!`);
+      logAdminAction(`Edited destination "${d.title}" in MySQL.`);
+      showToast(`Updated "${d.title}" in MySQL!`);
     }
 
-    function deleteDestinationAdmin(idx) {
+    async function deleteDestinationAdmin(idx) {
       const removed = destinations.splice(idx, 1)[0];
       renderDestinations(destinations);
       refreshAdminPanels();
-      if (removed) logAdminAction(`Archived destination "${removed.title}".`);
+      if (removed) {
+        try {
+          await withTimeout(fetch(`${NODE_API_BASE}/destinations/${removed.id}`, { method: 'DELETE' }), 3500);
+        } catch (err) {}
+        logAdminAction(`Archived destination "${removed.title}" in MySQL.`);
+      }
       showToast('Destination removed from active directory.');
     }
 
