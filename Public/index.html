@@ -2882,6 +2882,35 @@
       const email = document.getElementById('signin-email').value.trim();
       const password = document.getElementById('signin-password').value;
 
+      // 1. Try verifying credentials against Node.js + FreeDB MySQL `/api/login` first
+      try {
+        const res = await withTimeout(
+          fetch(`${NODE_API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          }),
+          3000
+        );
+        if (res.ok) {
+          const dbUser = await res.json();
+          const loggedInUser = {
+            name: dbUser.full_name,
+            email: dbUser.email,
+            phone: dbUser.phone || '+880 1700-000000',
+            role: dbUser.role || 'tourist',
+            gender: 'Not Specified',
+            address: 'Dhaka, Bangladesh',
+            emergency: 'Not Specified',
+            bio: 'Verified RoamBD MySQL account.'
+          };
+          showAuthBanner(false, `Welcome back, ${loggedInUser.name}!`, 'Verified via FreeDB MySQL...');
+          setTimeout(() => completeLoginSession(loggedInUser), 450);
+          return;
+        }
+      } catch (err) {}
+
+      // 2. Fallback to built-in demo accounts & local cache
       const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
       if (!matchedUser || matchedUser.password !== password) {
         showAuthBanner(true, 'Authentication Failed', "That email or password isn't right.");
@@ -2909,6 +2938,24 @@
       const guideRegion = document.getElementById('reg-guide-region')?.value || 'Bangladesh Regional Trails';
       const guideLicense = document.getElementById('reg-guide-license')?.value.trim() || 'PENDING-LICENSE';
       const certFile = document.getElementById('reg-guide-cert')?.files?.[0];
+
+      // Persist new user credentials to Node.js + FreeDB MySQL `users` table
+      let savedInMySQL = false;
+      try {
+        const res = await withTimeout(
+          fetch(`${NODE_API_BASE}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ full_name: name, email, password, phone, role })
+          }),
+          3500
+        );
+        if (res.status === 409) {
+          showAuthBanner(true, 'Email Already Registered', 'An account with this email already exists in MySQL.');
+          return;
+        }
+        if (res.ok) savedInMySQL = true;
+      } catch (err) {}
 
       const newUser = {
         name,
@@ -2950,7 +2997,11 @@
 
       registeredUsers.push(newUser);
       saveRegisteredUsers(registeredUsers);
-      showAuthBanner(false, `Welcome, ${name}!`, 'Account created! Entering RoamBD...');
+      showAuthBanner(
+        false,
+        `Welcome, ${name}!`,
+        savedInMySQL ? 'Account saved in FreeDB MySQL! Entering RoamBD...' : 'Account created! Entering RoamBD...'
+      );
       setTimeout(() => completeLoginSession(newUser), 500);
     }
 

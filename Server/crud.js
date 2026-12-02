@@ -64,4 +64,33 @@ router.post('/api/field-notes', (req, res) => {
   });
 });
 
+// 6. AUTH REGISTER: Save new user account into FreeDB MySQL `users` table
+router.post('/api/register', (req, res) => {
+  const { full_name, email, password, phone, role } = req.body;
+  const safeRole = role === 'guide' ? 'guide' : 'tourist';
+  const query = 'INSERT INTO users (full_name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)';
+  db.query(query, [full_name, email, password, phone, safeRole], (err, result) => {
+    if (err) {
+      if (err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({ error: 'An account with this email already exists.' });
+      }
+      return res.status(500).json({ error: err.message });
+    }
+    res.status(201).json({ id: result.insertId, full_name, email, phone, role: safeRole });
+  });
+});
+
+// 7. AUTH LOGIN: Verify credentials against FreeDB MySQL `users` table
+router.post('/api/login', (req, res) => {
+  const { email, password } = req.body;
+  const query = 'SELECT id, full_name, email, phone, role FROM users WHERE email = ? AND password = ? LIMIT 1';
+  db.query(query, [email, password], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!results || results.length === 0) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+    res.json(results[0]);
+  });
+});
+
 module.exports = router;
