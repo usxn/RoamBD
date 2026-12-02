@@ -1,18 +1,28 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-// Serve static assets from ../public, ../Public, and project root (..)
+const fs = require('fs');
+const crudRoutes = require('./crud');
+
+const app = express();
+
+app.use(cors());
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+
+// Serve static assets from ../public, ../Public, project root (..), and current dir
 const publicDirLower = path.join(__dirname, '../public');
 const publicDirUpper = path.join(__dirname, '../Public');
 const rootDir = path.join(__dirname, '..');
 app.use(express.static(publicDirLower));
 app.use(express.static(publicDirUpper));
 app.use(express.static(rootDir));
+app.use(express.static(__dirname));
 
 // Mount CRUD & Auth API routes
 app.use(crudRoutes);
 
-// Explicit root fallback so GET / finds index.html regardless of folder capitalization on Linux
+// Explicit root fallback so GET / finds index.html regardless of folder location/case on Linux
 app.get('/', (req, res) => {
   const candidates = [
     path.join(publicDirLower, 'index.html'),
