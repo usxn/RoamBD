@@ -301,46 +301,25 @@
         </button>
       </div>
 
-      <!-- Primary Header Navigation + Role-Specific Feature Links Beside Trip Planner & Nearby Map -->
-      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-3 xl:gap-4 text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar py-0.5">
+      <!-- Unified, Clean Header Navigation Links (All buttons share the exact same clean editorial style) -->
+      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-5 xl:gap-6 text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar py-0.5">
         <button type="button" data-page="home" data-i18n="nav_home" onclick="openPage('home')" class="nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 whitespace-nowrap transition">Home</button>
         <button type="button" data-page="explore" data-i18n="nav_explore" onclick="openPage('explore')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Explore</button>
         <button type="button" data-page="planner" data-i18n="nav_planner" onclick="openPage('planner')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Trip planner</button>
         <button type="button" data-page="map" data-i18n="nav_map" onclick="openPage('map')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Nearby map</button>
 
-        <!-- Tourist / Explorer Only Features (Visible only when Tourist or Guest is active) -->
-        <button type="button" data-page="feature-permit" data-roles="tourist,guest" onclick="openPage('feature-permit')" class="nav-page-btn header-role-feature-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 hover:bg-forest-100 border border-forest-200/80 whitespace-nowrap transition">
-          <i class="fa-solid fa-passport text-[10px] text-forest-700"></i>
-          <span>Permit Pass</span>
-        </button>
-        <button type="button" data-page="feature-route" data-roles="tourist,guest" onclick="openPage('feature-route')" class="nav-page-btn header-role-feature-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 hover:bg-forest-100 border border-forest-200/80 whitespace-nowrap transition">
-          <i class="fa-solid fa-route text-[10px] text-forest-700"></i>
-          <span>Route Analyzer</span>
-        </button>
-        <button type="button" data-page="feature-passport" data-roles="tourist,guest" onclick="openPage('feature-passport')" class="nav-page-btn header-role-feature-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 hover:bg-forest-100 border border-forest-200/80 whitespace-nowrap transition">
-          <i class="fa-solid fa-earth-asia text-[10px] text-forest-700"></i>
-          <span>8-Division Passport</span>
-        </button>
+        <!-- Tourist / Explorer Navigation Items -->
+        <button type="button" data-page="feature-permit" data-roles="tourist,guest" onclick="openPage('feature-permit')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Permit pass</button>
+        <button type="button" data-page="feature-route" data-roles="tourist,guest" onclick="openPage('feature-route')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Route analyzer</button>
+        <button type="button" data-page="feature-passport" data-roles="tourist,guest" onclick="openPage('feature-passport')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">8-Division passport</button>
 
-        <!-- Tour Guide Only Features (Visible only when a Tour Guide logs in) -->
-        <button type="button" data-page="feature-briefing" data-roles="guide" onclick="openPage('feature-briefing')" class="nav-page-btn header-role-feature-btn hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200 whitespace-nowrap transition">
-          <i class="fa-solid fa-clipboard-check text-[10px] text-amber-700"></i>
-          <span>Safety Briefing</span>
-        </button>
-        <button type="button" data-page="feature-verification" data-roles="guide" onclick="openPage('feature-verification')" class="nav-page-btn header-role-feature-btn hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200 whitespace-nowrap transition">
-          <i class="fa-solid fa-id-card-clip text-[10px] text-amber-700"></i>
-          <span>Credential Status</span>
-        </button>
+        <!-- Tour Guide Navigation Items -->
+        <button type="button" data-page="feature-briefing" data-roles="guide" onclick="openPage('feature-briefing')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Safety briefing</button>
+        <button type="button" data-page="feature-verification" data-roles="guide" onclick="openPage('feature-verification')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Credential status</button>
 
-        <!-- System Admin Only Features (Visible only when System Admin logs in) -->
-        <button type="button" data-page="feature-verification" data-roles="admin" onclick="openPage('feature-verification')" class="nav-page-btn header-role-feature-btn hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-900 hover:bg-purple-100 border border-purple-200 whitespace-nowrap transition">
-          <i class="fa-solid fa-id-card-clip text-[10px] text-purple-700"></i>
-          <span>Guide Verification</span>
-        </button>
-        <button type="button" data-page="feature-coverage" data-roles="admin" onclick="openPage('feature-coverage')" class="nav-page-btn header-role-feature-btn hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-900 hover:bg-purple-100 border border-purple-200 whitespace-nowrap transition">
-          <i class="fa-solid fa-chart-pie text-[10px] text-purple-700"></i>
-          <span>Coverage Analyzer</span>
-        </button>
+        <!-- System Admin Navigation Items -->
+        <button type="button" data-page="feature-verification" data-roles="admin" onclick="openPage('feature-verification')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Guide verification</button>
+        <button type="button" data-page="feature-coverage" data-roles="admin" onclick="openPage('feature-coverage')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Coverage analyzer</button>
 
         <button type="button" data-page="guides" data-i18n="nav_guides" onclick="openPage('guides')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Local guides</button>
       </div>
@@ -367,7 +346,10 @@
         </button>
 
         <button id="nav-profile-pill" onclick="openModal('profile-modal')" class="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full bg-white border border-cream-300 hover:border-forest-600 hover:shadow-md shadow-2xs transition group" title="Open Explorer Profile">
-          <span id="nav-user-initials" class="w-7 h-7 rounded-full bg-forest-700 group-hover:scale-105 text-white text-[11px] font-bold flex items-center justify-center transition">TA</span>
+          <span id="nav-user-avatar-wrap" class="w-7 h-7 rounded-full bg-forest-700 group-hover:scale-105 text-white text-[11px] font-bold flex items-center justify-center overflow-hidden transition flex-shrink-0">
+            <img id="nav-user-avatar-img" src="" alt="Profile" class="hidden w-full h-full object-cover">
+            <span id="nav-user-initials">TA</span>
+          </span>
           <div class="text-left hidden sm:block leading-tight">
             <span id="nav-user-name" class="text-xs font-bold text-slate-900 block">Tanvir Ahmed</span>
             <span id="nav-user-role-label" class="text-[10px] text-slate-500 block">Explorer</span>
@@ -395,7 +377,10 @@
         </div>
 
         <div id="drawer-profile-card" onclick="toggleMobileDrawer(false); openModal('profile-modal');" class="p-3.5 rounded-2xl bg-white border border-cream-300 flex items-center gap-3 cursor-pointer">
-          <span id="drawer-user-initials" class="w-10 h-10 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">TA</span>
+          <span class="w-10 h-10 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img id="drawer-user-avatar-img" src="" alt="Profile" class="hidden w-full h-full object-cover">
+            <span id="drawer-user-initials">TA</span>
+          </span>
           <div class="min-w-0 flex-1">
             <p id="drawer-user-name" class="text-xs font-bold text-slate-900 truncate">Tanvir Ahmed</p>
             <p id="drawer-user-role" class="text-[11px] text-forest-700 font-medium">Explorer</p>
@@ -412,7 +397,7 @@
         </div>
 
         <div class="space-y-1 text-xs font-semibold text-slate-700">
-          <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Main Views</span>
+          <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Navigation</span>
           <button type="button" onclick="toggleMobileDrawer(false); openPage('home');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-house w-4 text-forest-700"></i> Home
           </button>
@@ -431,24 +416,24 @@
         </div>
 
         <div class="space-y-1 text-xs font-semibold text-slate-700 pt-2 border-t border-cream-300">
-          <span id="drawer-feature-role-label" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-forest-700 block">Your Role Feature Pages</span>
+          <span id="drawer-feature-role-label" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-forest-700 block">Smart Tools</span>
           <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-permit');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-passport w-4 text-forest-700"></i> 1. Permit &amp; Safety Pass
+            <i class="fa-solid fa-passport w-4 text-forest-700"></i> Permit &amp; Safety Pass
           </button>
           <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-route');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-route w-4 text-forest-700"></i> 2. Route &amp; Transit Analyzer
+            <i class="fa-solid fa-route w-4 text-forest-700"></i> Route &amp; Transit Analyzer
           </button>
           <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-passport');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-earth-asia w-4 text-forest-700"></i> 3. 8-Division Travel Passport
+            <i class="fa-solid fa-earth-asia w-4 text-forest-700"></i> 8-Division Travel Passport
           </button>
           <button type="button" data-roles="guide" onclick="toggleMobileDrawer(false); openPage('feature-briefing');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-clipboard-check w-4 text-amber-700"></i> 4. Guide Expedition Briefing
+            <i class="fa-solid fa-clipboard-check w-4 text-amber-700"></i> Expedition Safety Briefing
           </button>
           <button type="button" data-roles="guide,admin" onclick="toggleMobileDrawer(false); openPage('feature-verification');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-id-card-clip w-4 text-purple-700"></i> 5. Guide Credential Pipeline
+            <i class="fa-solid fa-id-card-clip w-4 text-purple-700"></i> Guide Credential Pipeline
           </button>
           <button type="button" data-roles="admin" onclick="toggleMobileDrawer(false); openPage('feature-coverage');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
-            <i class="fa-solid fa-chart-pie w-4 text-purple-700"></i> 6. 8-Division Coverage Analyzer
+            <i class="fa-solid fa-chart-pie w-4 text-purple-700"></i> 8-Division Coverage Analyzer
           </button>
         </div>
 
@@ -777,14 +762,14 @@
         </div>
       </section>
 
-      <!-- DEDICATED 6 FEATURE PAGES DIRECTORY SHOWCASE -->
+      <!-- ROLE-BASED SMART WORKSPACES DIRECTORY -->
       <section class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">ROLE-BASED ACCESS CONTROL</span>
-            <h3 id="home-role-features-heading" class="font-serif text-2xl font-bold text-slate-900">Your Explorer Smart Feature Workspaces</h3>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">TRAVEL &amp; SAFETY TOOLS</span>
+            <h3 id="home-role-features-heading" class="font-serif text-2xl font-bold text-slate-900">Your Explorer Travel Tools</h3>
           </div>
-          <span id="home-role-features-sub" class="text-xs text-slate-500">Showing dedicated feature pages authorized for your active role</span>
+          <span id="home-role-features-sub" class="text-xs text-slate-500">Tailored tools for your journey across Bangladesh</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -793,11 +778,11 @@
               <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-passport"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 1</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Travel Clearance</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">Automated Permit &amp; Safety Pass</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Generate printable Digital Travel Clearance Certificates and check monsoon/checkpoint rules.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Tool &rarr;</span>
           </button>
 
           <button data-roles="tourist,guest" onclick="openPage('feature-route')" class="home-feature-card editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
@@ -805,11 +790,11 @@
               <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-route"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 2</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Transit Planning</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">Smart Route &amp; Transit Analyzer</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Sequence multi-stop trips, compare Rail, Coach, Flight &amp; Launch fares, and plot on map.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Tool &rarr;</span>
           </button>
 
           <button data-roles="tourist,guest" onclick="openPage('feature-passport')" class="home-feature-card editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
@@ -817,11 +802,11 @@
               <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-earth-asia"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 3</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Eco-Passport</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">8-Division Travel Passport</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Log visited divisions, earn Eco-Steward points, track CO₂ footprint, and unlock badges.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Tool &rarr;</span>
           </button>
 
           <button data-roles="guide" onclick="openPage('feature-briefing')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
@@ -829,11 +814,11 @@
               <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-clipboard-check"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-bold">Guide Feature 4</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-bold">Guide Protocol</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">Expedition Safety Briefing</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Calculate 1:8 guide ratios, flag life-jacket shortages, and copy pre-trip group briefings.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 pt-1">Open Tool &rarr;</span>
           </button>
 
           <button data-roles="guide,admin" onclick="openPage('feature-verification')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
@@ -841,11 +826,11 @@
               <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-id-card-clip"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Guide &harr; Admin Feature 5</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Credential Audit</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">Guide Credential Pipeline</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Audit Smart NID uniqueness, BPC/CHT license validity, trust scores, and live verification.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Tool &rarr;</span>
           </button>
 
           <button data-roles="admin" onclick="openPage('feature-coverage')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
@@ -853,11 +838,11 @@
               <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
                 <i class="fa-solid fa-chart-pie"></i>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Admin Feature 6</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">National Analytics</span>
             </div>
             <h4 class="font-extrabold text-slate-900 text-base">8-Division Coverage Analyzer</h4>
             <p class="text-xs text-slate-500 leading-relaxed">Monitor national spot density, verified guide distribution, ratings, and regional gap alerts.</p>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Tool &rarr;</span>
           </button>
         </div>
       </section>
@@ -1135,7 +1120,7 @@
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">YOUR JOURNEY, YOUR WAY</span>
           <h1 data-i18n="planner_title" class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Trip planner</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Organize your day-by-day schedule and jump directly to your dedicated Permit Pass or Route Analyzer pages.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Organize your day-by-day schedule and check permits or multi-stop transit routes.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -1564,11 +1549,11 @@
       <div>
         <span class="text-[10px] font-bold text-purple-700 uppercase tracking-widest">SYSTEM GOVERNANCE &bull; ROLE: ADMIN</span>
         <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">RoamBD Administration Desk</h2>
-        <p class="text-xs text-slate-500">Manage destination directory, moderate reviews, audit hotlines, or open dedicated verification &amp; coverage pages.</p>
+        <p class="text-xs text-slate-500">Manage destination directory, moderate reviews, audit hotlines, and review guide credentials.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button onclick="openPage('feature-verification')" class="bg-purple-100 hover:bg-purple-200 text-purple-900 px-4 py-2 rounded-full text-xs font-bold transition">Guide Verification Page</button>
-        <button onclick="openPage('feature-coverage')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-4 py-2 rounded-full text-xs font-bold transition">8-Division Coverage Page</button>
+        <button onclick="openPage('feature-verification')" class="bg-purple-100 hover:bg-purple-200 text-purple-900 px-4 py-2 rounded-full text-xs font-bold transition">Guide Verification</button>
+        <button onclick="openPage('feature-coverage')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-4 py-2 rounded-full text-xs font-bold transition">8-Division Coverage</button>
         <button onclick="openModal('add-destination-modal')" class="bg-forest-700 hover:bg-forest-800 text-white px-4 py-2 rounded-full text-xs font-bold transition">+ Add Destination</button>
         <button onclick="exportAdminAuditCSV()" class="bg-white hover:bg-cream-50 text-forest-900 border border-cream-300 px-4 py-2 rounded-full text-xs font-bold transition"><i class="fa-solid fa-file-csv mr-1 text-forest-700"></i> Export CSV</button>
         <button onclick="openPage('home')" class="bg-cream-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold transition">Public Portal</button>
@@ -1713,13 +1698,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 1: AUTOMATED PERMIT & SAFETY READINESS PASS    -->
+  <!-- WORKSPACE 1: AUTOMATED PERMIT & SAFETY READINESS PASS                 -->
   <!-- ===================================================================== -->
   <div id="page-feature-permit" class="app-page hidden">
     <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 OF 6 • TOURIST TRAVEL CLEARANCE</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">TRAVEL CLEARANCE &amp; CHECKPOINT COMPLIANCE</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Automated Permit &amp; Safety Readiness Pass</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Evaluates exact travel dates, accommodation, nationality, emergency contact, and age groups to issue a printable Digital Travel Clearance Certificate.</p>
         </div>
@@ -1796,13 +1781,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER  -->
+  <!-- WORKSPACE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER               -->
   <!-- ===================================================================== -->
   <div id="page-feature-route" class="app-page hidden">
     <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 2 OF 6 • MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Smart Route &amp; Transit Feasibility Analyzer</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Geographically orders multi-destination stops, compares Bus, Train, Flight, and River Launch fares (BDT), adds +20% congestion buffer, and plots your route on the map.</p>
         </div>
@@ -1867,13 +1852,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 3: 8-DIVISION TRAVEL PASSPORT & ECO-TRACKER    -->
+  <!-- WORKSPACE 3: 8-DIVISION TRAVEL PASSPORT & ECO-TRACKER                 -->
   <!-- ===================================================================== -->
   <div id="page-feature-passport" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-300 pb-5">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 3 OF 6 • SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
         </div>
@@ -1973,13 +1958,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING  -->
+  <!-- WORKSPACE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING               -->
   <!-- ===================================================================== -->
   <div id="page-feature-briefing" class="app-page hidden">
     <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 4 OF 6 • TOUR GUIDE EXPEDITION PROTOCOL</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">TOUR GUIDE EXPEDITION PROTOCOL</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guided Expedition Safety &amp; Permit Briefing Generator</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Calculates required 1:8 co-guides, compares available safety equipment against required inventory, flags shortages, and creates a shareable traveler briefing.</p>
         </div>
@@ -2045,13 +2030,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 5: GUIDE CREDENTIAL INTEGRITY & TRUST PIPELINE -->
+  <!-- WORKSPACE 5: GUIDE CREDENTIAL INTEGRITY & TRUST PIPELINE              -->
   <!-- ===================================================================== -->
   <div id="page-feature-verification" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 5 OF 6 • GUIDE &harr; ADMIN GOVERNANCE WORKFLOW</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">GUIDE CREDENTIAL GOVERNANCE</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guide Credential Integrity &amp; Trust-Score Pipeline</h1>
           <p id="feature5-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Validates Smart NID uniqueness, BPC/CHT license format, supporting documents, trust score (%), and publishes verified guides live to the public directory.</p>
         </div>
@@ -2093,13 +2078,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- DEDICATED FEATURE PAGE 6: 8-DIVISION TOURISM COVERAGE & GAP ANALYZER  -->
+  <!-- WORKSPACE 6: 8-DIVISION TOURISM COVERAGE & GAP ANALYZER               -->
   <!-- ===================================================================== -->
   <div id="page-feature-coverage" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 6 OF 6 • NATIONAL ANALYTICS &amp; GAP DETECTION</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">NATIONAL ANALYTICS &amp; GAP DETECTION</span>
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Computes division coverage %, destination density, verified guide distribution, regional demand statistics, and flags under-served divisions.</p>
         </div>
@@ -2412,7 +2397,7 @@
     </div>
   </div>
 
-  <!-- 7. EXPLORER PROFILE MODAL -->
+  <!-- 7. EXPLORER PROFILE MODAL (WITH TOURIST & GUIDE PROFILE PICTURE UPLOAD) -->
   <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar border border-cream-300">
       <button onclick="closeModal('profile-modal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
@@ -2430,11 +2415,25 @@
       </div>
 
       <div class="flex items-center gap-3.5 my-4 p-4 bg-cream-100 rounded-2xl border border-cream-300">
-        <span id="profile-card-initials" class="w-12 h-12 rounded-full bg-forest-700 text-white font-bold text-base flex items-center justify-center flex-shrink-0">TA</span>
+        <div class="relative flex-shrink-0">
+          <span class="w-14 h-14 rounded-full bg-forest-700 text-white font-bold text-base flex items-center justify-center overflow-hidden border-2 border-white shadow-2xs">
+            <img id="profile-card-avatar-img" src="" alt="Profile Photo" class="hidden w-full h-full object-cover">
+            <span id="profile-card-initials">TA</span>
+          </span>
+          <label for="profile-avatar-upload-input" class="cursor-pointer absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-forest-700 hover:bg-forest-800 text-white flex items-center justify-center text-[10px] shadow-xs border border-white transition" title="Upload Profile Picture">
+            <i class="fa-solid fa-camera"></i>
+          </label>
+          <input id="profile-avatar-upload-input" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleUserProfilePictureUpload(event)" class="hidden">
+        </div>
         <div class="min-w-0 flex-1">
           <h4 id="profile-card-name" class="font-extrabold text-slate-900 text-base truncate">Tanvir Ahmed</h4>
           <p id="profile-card-email" class="text-xs text-slate-500 truncate">tanvir.ahmed@example.com</p>
-          <span id="profile-card-role" class="inline-block bg-forest-100 text-forest-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1">Explorer</span>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span id="profile-card-role" class="inline-block bg-forest-100 text-forest-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Explorer</span>
+            <label for="profile-avatar-upload-input" class="cursor-pointer text-[11px] font-bold text-forest-700 hover:underline">
+              Upload Photo
+            </label>
+          </div>
         </div>
       </div>
 
@@ -2471,6 +2470,15 @@
       </div>
 
       <form id="profile-edit-form" onsubmit="saveTouristProfileEdits(event)" class="hidden space-y-3 text-xs bg-cream-50 p-4 rounded-2xl border border-cream-300">
+        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-cream-300">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-image text-forest-700"></i>
+            <span class="font-bold text-slate-800">Profile Picture</span>
+          </div>
+          <label for="profile-avatar-upload-input" class="cursor-pointer bg-forest-100 hover:bg-forest-200 text-forest-900 px-3 py-1.5 rounded-full font-bold text-[11px] transition">
+            Choose Image
+          </label>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Full Name</label>
@@ -2750,15 +2758,13 @@
     function applyRoleBasedFeatureVisibility() {
       const role = getActiveUserRole();
 
-      // Show ONLY the feature pills authorized for the active user's role in the header
+      // Show ONLY the links authorized for the active user's role in the header
       document.querySelectorAll('.header-role-feature-btn').forEach(btn => {
         const allowed = (btn.getAttribute('data-roles') || '').split(',');
         if (allowed.includes(role)) {
           btn.classList.remove('hidden');
-          btn.classList.add('inline-flex');
         } else {
           btn.classList.add('hidden');
-          btn.classList.remove('inline-flex');
         }
       });
 
@@ -2784,17 +2790,17 @@
       const drawerRoleLabel = document.getElementById('drawer-feature-role-label');
 
       if (role === 'admin') {
-        if (homeHeading) homeHeading.innerText = 'System Administrator Feature Workspaces';
-        if (homeSub) homeSub.innerText = 'Restricted to System Administrator accounts (Features 5 & 6)';
-        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Admin Smart Features';
+        if (homeHeading) homeHeading.innerText = 'System Administration Workspaces';
+        if (homeSub) homeSub.innerText = 'National guide verification and regional coverage analytics';
+        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Governance Tools';
       } else if (role === 'guide') {
-        if (homeHeading) homeHeading.innerText = 'Verified Tour Guide Feature Workspaces';
-        if (homeSub) homeSub.innerText = 'Restricted to Tour Guide accounts (Features 4 & 5)';
-        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Tour Guide Smart Features';
+        if (homeHeading) homeHeading.innerText = 'Tour Guide Workspaces';
+        if (homeSub) homeSub.innerText = 'Expedition safety briefings and credential verification status';
+        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Guide Tools';
       } else {
-        if (homeHeading) homeHeading.innerText = 'Explorer Smart Feature Workspaces';
-        if (homeSub) homeSub.innerText = 'Restricted to Tourist / Explorer accounts (Features 1, 2 & 3)';
-        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Explorer Smart Features';
+        if (homeHeading) homeHeading.innerText = 'Your Explorer Travel Tools';
+        if (homeSub) homeSub.innerText = 'Tailored tools for your journey across Bangladesh';
+        if (drawerRoleLabel) drawerRoleLabel.innerText = 'Travel Tools';
       }
     }
 
@@ -2935,6 +2941,8 @@
       const email = document.getElementById('signin-email').value.trim();
       const password = document.getElementById('signin-password').value;
 
+      const localSaved = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+
       try {
         const res = await withTimeout(
           fetch(`${NODE_API_BASE}/login`, {
@@ -2947,14 +2955,15 @@
         if (res.ok) {
           const dbUser = await res.json();
           const loggedInUser = {
+            ...(localSaved || {}),
             name: dbUser.full_name,
             email: dbUser.email,
-            phone: dbUser.phone || '+880 1700-000000',
+            phone: dbUser.phone || localSaved?.phone || '+880 1700-000000',
             role: dbUser.role || 'tourist',
-            gender: 'Not Specified',
-            address: 'Dhaka, Bangladesh',
-            emergency: 'Not Specified',
-            bio: 'Verified RoamBD MySQL account.'
+            gender: localSaved?.gender || 'Not Specified',
+            address: localSaved?.address || 'Dhaka, Bangladesh',
+            emergency: localSaved?.emergency || 'Not Specified',
+            bio: localSaved?.bio || 'Verified RoamBD MySQL account.'
           };
           showAuthBanner(false, `Welcome back, ${loggedInUser.name}!`, 'Verified via FreeDB MySQL...');
           setTimeout(() => completeLoginSession(loggedInUser), 450);
@@ -2962,14 +2971,13 @@
         }
       } catch (err) {}
 
-      const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-      if (!matchedUser || matchedUser.password !== password) {
+      if (!localSaved || localSaved.password !== password) {
         showAuthBanner(true, 'Authentication Failed', "That email or password isn't right.");
         return;
       }
 
-      showAuthBanner(false, `Welcome back, ${matchedUser.name}!`, 'Opening your travel workspace...');
-      setTimeout(() => completeLoginSession(matchedUser), 450);
+      showAuthBanner(false, `Welcome back, ${localSaved.name}!`, 'Opening your travel workspace...');
+      setTimeout(() => completeLoginSession(localSaved), 450);
     }
 
     async function handleRegister(e) {
@@ -3092,9 +3100,38 @@
       showToast('Signed out safely.');
     }
 
+    function updateUserAvatarDisplays(user) {
+      if (!user) return;
+      const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+      const matchedGuide = user.role === 'guide' ? verifiedGuidesList.find(g => g.email === user.email) : null;
+      const avatarUrl = user.img || matchedGuide?.img || '';
+
+      const targets = [
+        { imgId: 'nav-user-avatar-img', initId: 'nav-user-initials' },
+        { imgId: 'drawer-user-avatar-img', initId: 'drawer-user-initials' },
+        { imgId: 'profile-card-avatar-img', initId: 'profile-card-initials' }
+      ];
+
+      targets.forEach(({ imgId, initId }) => {
+        const imgEl = document.getElementById(imgId);
+        const initEl = document.getElementById(initId);
+        if (initEl) initEl.innerText = initials;
+        if (imgEl && initEl) {
+          if (avatarUrl) {
+            imgEl.src = avatarUrl;
+            imgEl.classList.remove('hidden');
+            initEl.classList.add('hidden');
+          } else {
+            imgEl.src = '';
+            imgEl.classList.add('hidden');
+            initEl.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
     function completeLoginSession(user) {
       currentUser = user;
-      const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
       const firstName = user.name.split(' ')[0];
 
       document.getElementById('nav-guest-signin-btn').classList.add('hidden');
@@ -3104,9 +3141,8 @@
       document.getElementById('drawer-guest-card').classList.add('hidden');
       document.getElementById('drawer-signout-btn').classList.remove('hidden');
 
-      document.getElementById('nav-user-initials').innerText = initials;
+      updateUserAvatarDisplays(user);
       document.getElementById('nav-user-name').innerText = user.name;
-      document.getElementById('drawer-user-initials').innerText = initials;
       document.getElementById('drawer-user-name').innerText = user.name;
       document.getElementById('hero-user-firstname').innerText = firstName;
 
@@ -3183,27 +3219,17 @@
         if (bottomNav) bottomNav.classList.remove('hidden');
       }
 
+      // Uniform clean styling for all header navigation links
       document.querySelectorAll('.nav-page-btn').forEach(btn => {
         const isHidden = btn.classList.contains('hidden');
         const isTarget = btn.getAttribute('data-page') === pageName;
-        const isRoleFeature = btn.classList.contains('header-role-feature-btn');
+        const isRoleBtn = btn.classList.contains('header-role-feature-btn');
 
-        if (isRoleFeature) {
-          const rolesAttr = btn.getAttribute('data-roles') || '';
-          const baseColor = rolesAttr === 'guide'
-            ? (isTarget ? 'bg-amber-600 text-white border-amber-700 shadow-2xs' : 'bg-amber-50 text-amber-900 hover:bg-amber-100 border-amber-200')
-            : rolesAttr === 'admin'
-              ? (isTarget ? 'bg-purple-700 text-white border-purple-800 shadow-2xs' : 'bg-purple-50 text-purple-900 hover:bg-purple-100 border-purple-200')
-              : (isTarget ? 'bg-forest-700 text-white border-forest-800 shadow-2xs' : 'bg-forest-50 text-forest-800 hover:bg-forest-100 border-forest-200/80');
-
-          btn.className = `${isHidden ? 'hidden' : 'inline-flex'} nav-page-btn header-role-feature-btn items-center gap-1.5 px-2.5 py-1 rounded-full border font-bold whitespace-nowrap transition ${baseColor}`;
-        } else {
-          btn.className = `${isHidden ? 'hidden ' : ''}nav-page-btn ${
-            isTarget
-              ? 'text-forest-800 font-bold border-b-2 border-forest-700 pb-1 whitespace-nowrap transition'
-              : 'hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition'
-          }`;
-        }
+        btn.className = `${isHidden ? 'hidden ' : ''}nav-page-btn ${isRoleBtn ? 'header-role-feature-btn ' : ''}${
+          isTarget
+            ? 'text-forest-800 font-bold border-b-2 border-forest-700 pb-1 whitespace-nowrap transition'
+            : 'hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition'
+        }`;
       });
 
       document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
@@ -4841,23 +4867,16 @@
       renderGuideInquiries();
     }
 
-    function handleGuideAvatarUpload(e) {
-      const file = e.target?.files?.[0];
+    function compressAndReadImageFile(file, callback) {
       if (!file) return;
-
       if (!file.type.startsWith('image/')) {
         showToast('Please choose a valid image file (JPG, PNG, or WEBP).');
-        e.target.value = '';
         return;
       }
-
-      const maxBytes = 2 * 1024 * 1024;
-      if (file.size > maxBytes) {
+      if (file.size > 2 * 1024 * 1024) {
         showToast('Image must be 2 MB or smaller.');
-        e.target.value = '';
         return;
       }
-
       const reader = new FileReader();
       reader.onload = () => {
         const imgObj = new Image();
@@ -4879,21 +4898,72 @@
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(imgObj, 0, 0, width, height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-
-          const previewEl = document.getElementById('guide-edit-avatar-preview');
-          const fileLabelEl = document.getElementById('guide-avatar-filename');
-          if (previewEl) previewEl.src = compressedDataUrl;
-          if (fileLabelEl) fileLabelEl.innerText = file.name;
-          if (currentUser) {
-            currentUser.img = compressedDataUrl;
-            saveRegisteredUsers(registeredUsers);
-          }
-          showToast(`Loaded "${file.name}" — click Save & Sync to save to MySQL.`);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
         };
         imgObj.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function handleGuideAvatarUpload(e) {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      compressAndReadImageFile(file, (compressedDataUrl) => {
+        const previewEl = document.getElementById('guide-edit-avatar-preview');
+        const fileLabelEl = document.getElementById('guide-avatar-filename');
+        if (previewEl) previewEl.src = compressedDataUrl;
+        if (fileLabelEl) fileLabelEl.innerText = file.name;
+        if (currentUser) {
+          currentUser.img = compressedDataUrl;
+          saveRegisteredUsers(registeredUsers);
+          updateUserAvatarDisplays(currentUser);
+        }
+        showToast(`Loaded "${file.name}" — click Save & Sync to persist.`);
+      });
+    }
+
+    function handleUserProfilePictureUpload(e) {
+      const file = e.target?.files?.[0];
+      if (!file || !currentUser) return;
+      compressAndReadImageFile(file, async (compressedDataUrl) => {
+        currentUser.img = compressedDataUrl;
+        const idx = registeredUsers.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+        if (idx > -1) registeredUsers[idx].img = compressedDataUrl;
+        saveRegisteredUsers(registeredUsers);
+        updateUserAvatarDisplays(currentUser);
+
+        if (currentUser.role === 'guide') {
+          const previewEl = document.getElementById('guide-edit-avatar-preview');
+          if (previewEl) previewEl.src = compressedDataUrl;
+          const dirIdx = verifiedGuidesList.findIndex(g => g.email === currentUser.email);
+          if (dirIdx > -1) {
+            verifiedGuidesList[dirIdx].img = compressedDataUrl;
+            renderGuidesDirectory(verifiedGuidesList);
+          }
+          try {
+            await withTimeout(
+              fetch(`${NODE_API_BASE}/guides/sync`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  email: currentUser.email,
+                  full_name: currentUser.name,
+                  region: currentUser.region || 'Bangladesh',
+                  specialty: 'wildlife',
+                  phone: currentUser.phone || '',
+                  languages: currentUser.languages || 'Bangla, English',
+                  license_id: currentUser.license || '',
+                  bio: currentUser.bio || '',
+                  avatar_url: compressedDataUrl
+                })
+              }),
+              3500
+            );
+          } catch (err) {}
+        }
+
+        showToast('Profile picture updated!');
+      });
     }
 
     async function saveGuideProfileDetails(e) {
@@ -4912,6 +4982,7 @@
       if (previewSrc) currentUser.img = previewSrc;
 
       saveRegisteredUsers(registeredUsers);
+      updateUserAvatarDisplays(currentUser);
       document.getElementById('guide-portal-name').innerText = currentUser.name;
       document.getElementById('guide-portal-region').innerText = `Primary Region: ${currentUser.region}`;
 
@@ -5528,8 +5599,7 @@
     // ================= 15. PROFILE MODAL, MODALS, THEME & TOAST =================
     function syncProfileModalUI() {
       if (!currentUser) return;
-      const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-      document.getElementById('profile-card-initials').innerText = initials;
+      updateUserAvatarDisplays(currentUser);
       document.getElementById('profile-card-name').innerText = currentUser.name;
       document.getElementById('profile-card-email').innerText = currentUser.email;
       document.getElementById('profile-card-role').innerText = currentUser.role.toUpperCase();
@@ -5568,6 +5638,7 @@
       saveRegisteredUsers(registeredUsers);
       syncProfileModalUI();
       document.getElementById('nav-user-name').innerText = currentUser.name;
+      document.getElementById('drawer-user-name').innerText = currentUser.name;
       document.getElementById('hero-user-firstname').innerText = currentUser.name.split(' ')[0];
       toggleProfileEditMode();
       showToast('Explorer profile updated!');
