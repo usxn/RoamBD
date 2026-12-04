@@ -15,9 +15,226 @@
   <!-- Google Fonts: Plus Jakarta Sans, Playfair Display & Space Mono -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
-  <!-- Shared Config, Session/RBAC Helpers & Styles -->
-  <script src="js/roambd-shared.js"></script>
-  <link rel="stylesheet" href="css/roambd.css">
+  <!-- Tailwind Custom Palette & Typography Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+          colors: {
+            cream: {
+              50: '#FCFBF9',
+              100: '#F8F7F3',
+              200: '#F3EFE6',
+              300: '#E8E3D8',
+            },
+            forest: {
+              50: '#F2F7F4',
+              100: '#EBF2EE',
+              200: '#D4E4DC',
+              600: '#21684C',
+              700: '#184D38',
+              800: '#133E2D',
+              900: '#0E2E22',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles: Low-Fi Wireframe Mode, Pitch Black Dark Mode & Micro-Interactions -->
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #F8F7F3;
+      color: #17231E;
+    }
+
+    body.low-fi {
+      filter: grayscale(100%);
+      font-family: 'Space Mono', monospace !important;
+      background: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    body.low-fi * {
+      box-shadow: none !important;
+      border-color: #475569 !important;
+      border-radius: 6px !important;
+    }
+    body.low-fi img {
+      filter: contrast(180%) grayscale(100%) opacity(0.35);
+    }
+
+    /* ================= PITCH BLACK OLED DARK MODE ================= */
+    body.dark-mode {
+      background-color: #000000 !important;
+      color: #F5F5F5 !important;
+    }
+    body.dark-mode #page-auth,
+    body.dark-mode #main-navbar,
+    body.dark-mode #feature-subnav,
+    body.dark-mode #mobile-bottom-nav,
+    body.dark-mode #mobile-drawer-panel,
+    body.dark-mode footer {
+      background-color: #000000 !important;
+      border-color: #1F1F1F !important;
+      color: #F5F5F5 !important;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-cream-50,
+    body.dark-mode .bg-cream-100 {
+      background-color: #0A0A0A !important;
+      color: #F5F5F5 !important;
+      border-color: #1F1F1F !important;
+    }
+    body.dark-mode .bg-cream-200,
+    body.dark-mode .bg-forest-50,
+    body.dark-mode .bg-forest-100,
+    body.dark-mode .bg-forest-100\/70 {
+      background-color: #121212 !important;
+      color: #E5E5E5 !important;
+      border-color: #262626 !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-sky-50,
+    body.dark-mode .bg-purple-50,
+    body.dark-mode .bg-red-50,
+    body.dark-mode .bg-emerald-50 {
+      background-color: #121212 !important;
+      border-color: #2A2A2A !important;
+    }
+    body.dark-mode .text-forest-900,
+    body.dark-mode .text-forest-800,
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #FFFFFF !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #A3A3A3 !important;
+    }
+    body.dark-mode .border-cream-200,
+    body.dark-mode .border-cream-300,
+    body.dark-mode .border-forest-200,
+    body.dark-mode .divide-cream-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1F1F1F !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #050505 !important;
+      color: #FFFFFF !important;
+      border-color: #2A2A2A !important;
+    }
+    body.dark-mode .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5CE; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #leaflet-map-canvas { z-index: 10; }
+
+    /* ================= ANIMATIONS & HOVER MICRO-INTERACTIONS ================= */
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .fixed.z-50:not(.hidden) > div:last-child {
+      animation: modalSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes pageFadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-page:not(.hidden) {
+      animation: pageFadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slowKenBurns {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.055); }
+      100% { transform: scale(1); }
+    }
+    .hero-ken-burns {
+      animation: slowKenBurns 22s ease-in-out infinite;
+    }
+
+    @keyframes cardCascadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: cardCascadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .editorial-card {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .editorial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px -10px rgba(24, 77, 56, 0.14);
+      border-color: #21684C !important;
+    }
+    body.dark-mode .editorial-card:hover {
+      box-shadow: 0 14px 30px -8px rgba(33, 104, 76, 0.35);
+      border-color: #21684C !important;
+    }
+
+    button, a[class*="rounded-full"] {
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:active:not(:disabled), a[class*="rounded-full"]:active {
+      transform: scale(0.97);
+    }
+
+    .nav-page-btn {
+      position: relative;
+    }
+    .nav-page-btn::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 2px;
+      background-color: #184D38;
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-page-btn:hover::after {
+      width: 100%;
+    }
+    body.dark-mode .nav-page-btn::after {
+      background-color: #34D399;
+    }
+
+    .hover-slide-row {
+      transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .hover-slide-row:hover {
+      transform: translateX(4px);
+      border-color: #21684C !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-cream-100 text-[#17231E] antialiased selection:bg-forest-700 selection:text-white transition-colors duration-200 min-h-screen flex flex-col pb-16 md:pb-0">
 
@@ -124,8 +341,28 @@
       </div>
     </div>
 
-    <!-- ROLE-SCOPED DEDICATED FEATURE PAGE LAUNCHER BAR -->
-    <div id="feature-subnav" class="hidden max-w-7xl mx-auto mt-3 pt-2.5 border-t border-cream-300/70 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px]"></div>
+    <!-- DEDICATED 6-FEATURE QUICK PAGE LAUNCHER BAR -->
+    <div id="feature-subnav" class="max-w-7xl mx-auto mt-3 pt-2.5 border-t border-cream-300/70 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px]">
+      <span id="feature-subnav-label" class="text-[10px] font-extrabold uppercase tracking-wider text-forest-800 flex-shrink-0 mr-1"><i class="fa-solid fa-layer-group mr-1"></i>Role Tools:</span>
+      <button type="button" data-page="feature-permit" data-roles="tourist,guest" onclick="openPage('feature-permit')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        1. Permit &amp; Safety Pass
+      </button>
+      <button type="button" data-page="feature-route" data-roles="tourist,guest" onclick="openPage('feature-route')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        2. Route &amp; Transit Analyzer
+      </button>
+      <button type="button" data-page="feature-passport" data-roles="tourist,guest" onclick="openPage('feature-passport')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        3. 8-Division Passport
+      </button>
+      <button type="button" data-page="feature-briefing" data-roles="guide" onclick="openPage('feature-briefing')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        4. Guide Expedition Briefing
+      </button>
+      <button type="button" data-page="feature-verification" data-roles="guide,admin" onclick="openPage('feature-verification')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        5. Guide Credential Pipeline
+      </button>
+      <button type="button" data-page="feature-coverage" data-roles="admin" onclick="openPage('feature-coverage')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        6. 8-Division Coverage Analyzer
+      </button>
+    </div>
   </nav>
 
   <!-- ================= SLIDE-OUT MOBILE & TABLET DRAWER ================= -->
@@ -181,7 +418,27 @@
           </button>
         </div>
 
-        <div id="drawer-role-features" class="hidden space-y-1 text-xs font-semibold text-slate-700 pt-2 border-t border-cream-300"></div>
+        <div class="space-y-1 text-xs font-semibold text-slate-700 pt-2 border-t border-cream-300">
+          <span id="drawer-feature-role-label" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-forest-700 block">Your Role Feature Pages</span>
+          <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-permit');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-passport w-4 text-forest-700"></i> 1. Permit &amp; Safety Pass
+          </button>
+          <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-route');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-route w-4 text-forest-700"></i> 2. Route &amp; Transit Analyzer
+          </button>
+          <button type="button" data-roles="tourist,guest" onclick="toggleMobileDrawer(false); openPage('feature-passport');" class="drawer-feature-btn w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-earth-asia w-4 text-forest-700"></i> 3. 8-Division Travel Passport
+          </button>
+          <button type="button" data-roles="guide" onclick="toggleMobileDrawer(false); openPage('feature-briefing');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-clipboard-check w-4 text-amber-700"></i> 4. Guide Expedition Briefing
+          </button>
+          <button type="button" data-roles="guide,admin" onclick="toggleMobileDrawer(false); openPage('feature-verification');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-id-card-clip w-4 text-purple-700"></i> 5. Guide Credential Pipeline
+          </button>
+          <button type="button" data-roles="admin" onclick="toggleMobileDrawer(false); openPage('feature-coverage');" class="drawer-feature-btn hidden w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-chart-pie w-4 text-purple-700"></i> 6. 8-Division Coverage Analyzer
+          </button>
+        </div>
 
         <div class="space-y-2 pt-2 border-t border-cream-300">
           <button id="drawer-btn-guide" onclick="toggleMobileDrawer(false); openPage('guide');" class="hidden w-full bg-amber-50 text-amber-900 border border-amber-200 px-3.5 py-2.5 rounded-xl text-xs font-bold items-center gap-2">
@@ -410,7 +667,7 @@
 
       <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <span id="hero-current-date" class="text-[11px] font-bold uppercase tracking-widest text-slate-400 block mb-1">TODAY</span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 block mb-1">FRIDAY, 04 DECEMBER</span>
           <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight leading-tight">
             <span data-i18n="hero_greeting">Good afternoon</span>, <span id="hero-user-firstname" class="text-forest-800">Tanvir</span>.
           </h1>
@@ -508,16 +765,89 @@
         </div>
       </section>
 
-      <!-- ROLE-SCOPED DEDICATED FEATURE WORKSPACES SHOWCASE -->
-      <section id="home-role-features-section" class="space-y-4">
+      <!-- DEDICATED 6 FEATURE PAGES DIRECTORY SHOWCASE -->
+      <section class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">ROLE-SPECIFIC SMART MODULES</span>
-            <h3 id="home-role-features-heading" class="font-serif text-2xl font-bold text-slate-900">Your Role Workspaces</h3>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">ROLE-BASED ACCESS CONTROL</span>
+            <h3 id="home-role-features-heading" class="font-serif text-2xl font-bold text-slate-900">Your Explorer Smart Feature Workspaces</h3>
           </div>
-          <span id="home-role-features-sub" class="text-xs text-slate-500">Click any workspace to open its dedicated page</span>
+          <span id="home-role-features-sub" class="text-xs text-slate-500">Showing dedicated feature pages authorized for your active role</span>
         </div>
-        <div id="role-feature-workspaces" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button data-roles="tourist,guest" onclick="openPage('feature-permit')" class="home-feature-card editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-passport"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 1</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Automated Permit &amp; Safety Pass</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Generate printable Digital Travel Clearance Certificates and check monsoon/checkpoint rules.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button data-roles="tourist,guest" onclick="openPage('feature-route')" class="home-feature-card editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-route"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 2</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Smart Route &amp; Transit Analyzer</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Sequence multi-stop trips, compare Rail, Coach, Flight &amp; Launch fares, and plot on map.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button data-roles="tourist,guest" onclick="openPage('feature-passport')" class="home-feature-card editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-earth-asia"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 3</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">8-Division Travel Passport</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Log visited divisions, earn Eco-Steward points, track CO₂ footprint, and unlock badges.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button data-roles="guide" onclick="openPage('feature-briefing')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-bold">Guide Feature 4</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Expedition Safety Briefing</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Calculate 1:8 guide ratios, flag life-jacket shortages, and copy pre-trip group briefings.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button data-roles="guide,admin" onclick="openPage('feature-verification')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-id-card-clip"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Guide &harr; Admin Feature 5</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Guide Credential Pipeline</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Audit Smart NID uniqueness, BPC/CHT license validity, trust scores, and live verification.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button data-roles="admin" onclick="openPage('feature-coverage')" class="home-feature-card hidden editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-chart-pie"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Admin Feature 6</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">8-Division Coverage Analyzer</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Monitor national spot density, verified guide distribution, ratings, and regional gap alerts.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+        </div>
       </section>
 
       <!-- Featured Destinations Preview -->
@@ -547,9 +877,9 @@
             <span>View itinerary</span>
             <span>&rarr;</span>
           </button>
-          <a id="home-permit-quick-btn" href="permit-pass.html" class="hidden bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 font-bold px-5 py-2.5 rounded-full text-xs transition">
+          <button onclick="openPage('feature-permit')" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 font-bold px-5 py-2.5 rounded-full text-xs transition">
             Generate Permit Pass
-          </a>
+          </button>
         </div>
       </section>
 
@@ -797,16 +1127,14 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <div id="planner-tourist-feature-links" class="hidden items-center gap-2.5">
-            <a href="permit-pass.html" class="bg-forest-100 hover:bg-forest-200 text-forest-900 border border-forest-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-passport"></i>
-              <span>Permit &amp; Safety Pass</span>
-            </a>
-            <a href="route-analyzer.html" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-route"></i>
-              <span>Route &amp; Transit Analyzer</span>
-            </a>
-          </div>
+          <button onclick="openPage('feature-permit')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 border border-forest-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-passport"></i>
+            <span>Permit &amp; Safety Pass</span>
+          </button>
+          <button onclick="openPage('feature-route')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-route"></i>
+            <span>Route &amp; Transit Analyzer</span>
+          </button>
           <button onclick="openModal('ai-modal')" class="bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
             <span>Ask RoamAI</span>
@@ -1073,9 +1401,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <a href="expedition-briefing.html" class="bg-amber-400 hover:bg-amber-300 text-forest-950 px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5">
+        <button onclick="openPage('feature-briefing')" class="bg-amber-400 hover:bg-amber-300 text-forest-950 px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5">
           <i class="fa-solid fa-clipboard-check"></i> Expedition Safety Briefing
-        </a>
+        </button>
+        <button onclick="openPage('feature-verification')" class="bg-purple-200 hover:bg-purple-100 text-purple-950 px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card-clip"></i> My Credential Status
+        </button>
         <button onclick="toggleGuideAvailability()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="guide-availability-text">Available this week</span>
@@ -1224,8 +1555,8 @@
         <p class="text-xs text-slate-500">Manage destination directory, moderate reviews, audit hotlines, or open dedicated verification &amp; coverage pages.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <a href="guide-verification.html" class="bg-purple-100 hover:bg-purple-200 text-purple-900 px-4 py-2 rounded-full text-xs font-bold transition">Guide Verification Page</a>
-        <a href="coverage-analyzer.html" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-4 py-2 rounded-full text-xs font-bold transition">8-Division Coverage Page</a>
+        <button onclick="openPage('feature-verification')" class="bg-purple-100 hover:bg-purple-200 text-purple-900 px-4 py-2 rounded-full text-xs font-bold transition">Guide Verification Page</button>
+        <button onclick="openPage('feature-coverage')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-4 py-2 rounded-full text-xs font-bold transition">8-Division Coverage Page</button>
         <button onclick="openModal('add-destination-modal')" class="bg-forest-700 hover:bg-forest-800 text-white px-4 py-2 rounded-full text-xs font-bold transition">+ Add Destination</button>
         <button onclick="exportAdminAuditCSV()" class="bg-white hover:bg-cream-50 text-forest-900 border border-cream-300 px-4 py-2 rounded-full text-xs font-bold transition"><i class="fa-solid fa-file-csv mr-1 text-forest-700"></i> Export CSV</button>
         <button onclick="openPage('home')" class="bg-cream-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold transition">Public Portal</button>
@@ -1369,7 +1700,417 @@
     </div>
   </div>
 
-  <!-- (6 Dedicated Feature Pages are served as separate HTML pages in Public/) -->
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 1: AUTOMATED PERMIT & SAFETY READINESS PASS    -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-permit" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 OF 6 • TOURIST TRAVEL CLEARANCE</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Automated Permit &amp; Safety Readiness Pass</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Evaluates exact travel dates, accommodation, nationality, emergency contact, and age groups to issue a printable Digital Travel Clearance Certificate.</p>
+        </div>
+        <button onclick="openPage('planner')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Back to Trip Planner
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="generatePermitReadinessPass(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Enter Trip &amp; Checkpoint Details</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Exact Travel Date</label>
+              <input id="permit-date-input" type="date" value="2026-12-16" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Accommodation Location</label>
+              <input id="permit-stay-input" type="text" required value="Ruilui Para Eco-Resort, Sajek" placeholder="Hotel / Resort / Para name" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Target Destination</label>
+              <select id="permit-dest-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Sajek Valley">Sajek Valley (Rangamati)</option>
+                <option value="Sundarbans">Sundarbans Mangrove (Khulna)</option>
+                <option value="Saint Martin's Island">Saint Martin's Island (Cox's Bazar)</option>
+                <option value="Cox's Bazar Sea Beach">Cox's Bazar Sea Beach</option>
+                <option value="Srimangal">Srimangal Tea Trails (Sylhet)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Nationality</label>
+              <select id="permit-nationality-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="BD">Bangladeshi Citizen (NID / Birth Cert)</option>
+                <option value="FOREIGN">Foreign National (Passport + Visa)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Emergency Contact</label>
+              <input id="permit-emergency-input" type="text" required value="+880 1811-998877" placeholder="+880 1XXX-XXXXXX" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Age Group &amp; Size</label>
+              <select id="permit-age-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Adults (18–59)">Adults (18–59 yrs)</option>
+                <option value="Family with Children (<12)">Family with Children (&lt;12 yrs)</option>
+                <option value="Seniors (60+)">Seniors (60+ yrs)</option>
+                <option value="Large Student/Group (12+)">Large Group (12+ Travelers)</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer pt-1">
+            <input id="permit-existing-valid" type="checkbox" class="rounded text-forest-700">
+            <span class="text-slate-600">I already hold an existing BPC / Forest / CHT entry pass</span>
+          </label>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Generate Digital Travel Clearance Certificate
+          </button>
+        </form>
+
+        <div id="permit-pass-output" class="lg:col-span-6 p-6 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-forest-900 text-sm">Digital Travel Clearance Certificate</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Awaiting Input</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Complete the form on the left to generate your printable Digital Clearance Certificate (`RBD-PASS-XXXXXX`), readiness score, missing document alerts, seasonal monsoon report, and district Tourist Police hotline.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-route" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 2 OF 6 • MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Smart Route &amp; Transit Feasibility Analyzer</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Geographically orders multi-destination stops, compares Bus, Train, Flight, and River Launch fares (BDT), adds +20% congestion buffer, and plots your route on the map.</p>
+        </div>
+        <button onclick="openPage('planner')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Back to Trip Planner
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="analyzeRouteFeasibility(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Configure Multi-Stop Journey</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Starting Location</label>
+              <select id="route-origin-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Dhaka">Dhaka</option>
+                <option value="Chattogram">Chattogram</option>
+                <option value="Sylhet">Sylhet</option>
+                <option value="Khulna">Khulna</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Travel Budget (BDT ৳)</label>
+              <input id="route-budget-input" type="number" min="1500" step="500" value="12000" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Select Multiple Destinations</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-cream-50 p-3 rounded-xl border border-cream-300">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Cox's Bazar" checked> <span>Cox's Bazar</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Saint Martin's" checked> <span>Saint Martin's</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sajek Valley"> <span>Sajek Valley</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Srimangal"> <span>Srimangal</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sundarbans"> <span>Sundarbans</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Paharpur"> <span>Paharpur</span></label>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Departing Date</label>
+              <input id="route-depart-input" type="date" value="2026-12-16" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Returning Date</label>
+              <input id="route-return-input" type="date" value="2026-12-19" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Optimize Route &amp; Compare All 4 Transport Modes
+          </button>
+        </form>
+
+        <div id="route-feasibility-output" class="lg:col-span-6 p-6 rounded-3xl bg-cream-200/80 border border-cream-300 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900 text-sm">Optimized Multi-Destination Route &amp; Comparison Report</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-bold text-[10px]">Ready</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Select your starting city, multiple destinations, dates, and BDT budget to geographically sequence stops, compare Bus, Train, Flight, and Water Launch costs, and preview the polyline on the interactive map.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 3: 8-DIVISION TRAVEL PASSPORT & ECO-TRACKER    -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-passport" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-300 pb-5">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 3 OF 6 • SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3.5 py-2 rounded-2xl bg-forest-50 border border-forest-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-forest-700 block">Divisions Explored</span>
+            <span id="passport-division-score" class="text-base font-extrabold text-forest-900">2 / 8 (25%)</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-amber-800 block">Eco-Steward Score</span>
+            <span id="passport-eco-score" class="text-base font-extrabold text-amber-900">85 pts</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-sky-800 block">Est. Carbon Footprint</span>
+            <span id="passport-carbon-score" class="text-base font-extrabold text-sky-950">26 kg CO₂</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-white border border-cream-300 rounded-3xl p-6 space-y-3 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 block text-sm">Log Visited Destination &amp; Eco-Evidence</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Administrative Division</label>
+              <select id="passport-division-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Dhaka">Dhaka Division</option>
+                <option value="Chattogram">Chattogram Division</option>
+                <option value="Sylhet">Sylhet Division</option>
+                <option value="Khulna">Khulna Division</option>
+                <option value="Rajshahi">Rajshahi Division</option>
+                <option value="Barishal">Barishal Division</option>
+                <option value="Rangpur">Rangpur Division</option>
+                <option value="Mymensingh">Mymensingh Division</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Visited Destination</label>
+              <input id="passport-spot-input" type="text" required placeholder="e.g. Tanguar Haor, Sunamganj" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Visit Date</label>
+              <input id="passport-date-input" type="date" value="2026-12-04" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Duration (Days)</label>
+              <input id="passport-duration-input" type="number" min="1" max="30" value="3" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Transportation</label>
+              <select id="passport-transport-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+                <option value="train">Intercity Train (Low CO₂)</option>
+                <option value="bus">Public Coach Bus</option>
+                <option value="launch">River Launch</option>
+                <option value="flight">Domestic Flight</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Photo / Timestamp Evidence (Optional)</label>
+            <input id="passport-photo-input" type="file" accept="image/*" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-[11px]">
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <span class="block font-bold text-slate-700">Waste Management &amp; Eco-Activities (+15 pts each):</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+              <span class="text-slate-600">Carried back all non-biodegradable plastic waste</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+              <span class="text-slate-600">Used reusable bottle &amp; respected local heritage trails</span>
+            </label>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Verify Visit, Compute Carbon &amp; Update Passport
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 space-y-4 text-xs">
+          <div class="p-5 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-forest-900 text-sm">8-Division Exploration Progress Map (<span id="passport-total-destinations">2</span> Destinations Visited)</span>
+              <span id="passport-tier-badge" class="px-3 py-1 rounded-full bg-forest-700 text-white text-[10px] font-bold">Badge: Regional Explorer</span>
+            </div>
+            <div id="passport-divisions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-white border border-cream-300 space-y-2.5">
+            <span class="font-extrabold text-slate-900 text-sm block">Verified Travel Passport Stamps &amp; Carbon Log</span>
+            <div id="passport-logs-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-briefing" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 4 OF 6 • TOUR GUIDE EXPEDITION PROTOCOL</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guided Expedition Safety &amp; Permit Briefing Generator</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Calculates required 1:8 co-guides, compares available safety equipment against required inventory, flags shortages, and creates a shareable traveler briefing.</p>
+        </div>
+        <button onclick="openPage('guide')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Guide Portal
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="generateGuideExpeditionBriefing(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Expedition Parameters &amp; Equipment Check</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Destination Zone</label>
+              <select id="guide-brief-zone" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+                <option value="Sundarbans Waterway">Sundarbans Waterway</option>
+                <option value="Sajek & CHT Hills">Sajek &amp; CHT Hills</option>
+                <option value="Saint Martin's Island">Saint Martin's Island</option>
+                <option value="Lawachara Trail">Lawachara Rainforest</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Expedition Date</label>
+              <input id="guide-brief-date" type="date" value="2026-12-20" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Starting Point</label>
+              <input id="guide-brief-start" type="text" value="Mongla Jetty, Khulna" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Group Size</label>
+              <input id="guide-brief-size" type="number" min="1" max="50" value="12" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Age Distribution</label>
+              <select id="guide-brief-profile" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+                <option value="Standard Adults">Standard Adults (18–55)</option>
+                <option value="Family (Seniors/Kids)">Family with Seniors &amp; Kids</option>
+                <option value="Foreign Nationals">Foreign Nationals Group</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Available Life Jackets / Kits</label>
+              <input id="guide-brief-avail-gear" type="number" min="0" max="60" value="10" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Compute Co-Guides, Equipment Shortage &amp; Risk Briefing
+          </button>
+        </form>
+
+        <div id="guide-briefing-output" class="lg:col-span-6 p-6 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-forest-900 text-sm">Pre-Trip Safety &amp; Permit Briefing Sheet</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Ready</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Enter your expedition zone, date, starting point, group size, demographic profile, and available safety gear count to generate a 1:8 guide ratio &amp; equipment shortage report.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 5: GUIDE CREDENTIAL INTEGRITY & TRUST PIPELINE -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-verification" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 5 OF 6 • GUIDE &harr; ADMIN GOVERNANCE WORKFLOW</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guide Credential Integrity &amp; Trust-Score Pipeline</h1>
+          <p id="feature5-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Validates Smart NID uniqueness, BPC/CHT license format, supporting documents, trust score (%), and publishes verified guides live to the public directory.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openPage('guides')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold px-4 py-2 rounded-full text-xs transition">
+            View Public Guides Directory &rarr;
+          </button>
+          <button id="feature5-back-btn" onclick="navigateHomeByRole()" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition">
+            Back to Workspace
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-2xs">
+        <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 id="feature5-table-title" class="font-extrabold text-slate-900 text-sm">BPC &amp; CHT Guide Verification Queue</h3>
+            <p id="feature5-table-desc" class="text-[11px] text-slate-500">Approve, request revision, or reject incoming Tour Guide credential applications.</p>
+          </div>
+          <span class="text-[11px] font-semibold text-forest-800 bg-forest-100 px-3 py-1 rounded-full">Automated NID &amp; License Integrity Check</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-cream-100 text-slate-500 font-bold border-b border-cream-200">
+              <tr>
+                <th class="px-5 py-3.5">Applicant &amp; NID</th>
+                <th class="px-5 py-3.5">Region &amp; License</th>
+                <th class="px-5 py-3.5">Credential Integrity &amp; Trust Score</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th id="feature5-col-action" class="px-5 py-3.5 text-right">Governance Decision</th>
+              </tr>
+            </thead>
+            <tbody id="admin-guide-verification-tbody" class="divide-y divide-cream-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 6: 8-DIVISION TOURISM COVERAGE & GAP ANALYZER  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-coverage" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 6 OF 6 • NATIONAL ANALYTICS &amp; GAP DETECTION</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Computes division coverage %, destination density, verified guide distribution, regional demand statistics, and flags under-served divisions.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="px-4 py-2 rounded-2xl bg-forest-100 border border-forest-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-forest-800 block">National Coverage Index</span>
+            <span id="admin-coverage-index" class="text-lg font-extrabold text-forest-900">88%</span>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-amber-800 block">National Avg Rating</span>
+            <span id="admin-national-avg-rating" class="text-lg font-extrabold text-amber-900">★ 4.8</span>
+          </div>
+          <button onclick="openPage('admin')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2.5 rounded-full text-xs transition">
+            Admin Desk
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs shadow-2xs">
+        <div id="admin-division-coverage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </main>
+  </div>
 
   <!-- ================= EDITORIAL FOOTER & MOBILE BOTTOM DOCK ================= -->
   <footer id="main-footer" class="hidden bg-white border-t border-cream-300/90 mt-auto">
@@ -1971,461 +2712,71 @@
     let currentLang = 'EN';
     let activePage = 'auth';
 
-    // ================= 3. BILINGUAL (EN / BN) TRANSLATION ENGINE =================
-    const I18N_DICTIONARY = {
-      EN: {
-        nav_home: 'Home',
-        nav_explore: 'Explore',
-        nav_planner: 'Trip planner',
-        nav_map: 'Nearby map',
-        nav_guides: 'Local guides',
-        hero_greeting: 'Good afternoon',
-        hero_subtitle: 'Where will your curiosity take you today?',
-        banner_badge: 'Discover Bangladesh',
-        banner_title: 'Stories are waiting beyond the familiar.',
-        banner_desc: 'Find quiet tea trails, wild coastlines, and the people who make every place unforgettable.',
-        banner_cta: 'Start exploring',
-        featured_heading: 'Places worth the journey',
-        explore_title: 'Explore Bangladesh',
-        planner_title: 'Trip planner',
-        map_title: 'Discover around you',
-        guides_title: 'A local makes all the difference'
-      },
-      BN: {
-        nav_home: 'হোম',
-        nav_explore: 'ঘুরে দেখুন',
-        nav_planner: 'ভ্রমণ পরিকল্পনা',
-        nav_map: 'কাছাকাছি মানচিত্র',
-        nav_guides: 'স্থানীয় গাইড',
-        hero_greeting: 'শুভ অপরাহ্ন',
-        hero_subtitle: 'আজ আপনার কৌতূহল আপনাকে কোথায় নিয়ে যাবে?',
-        banner_badge: 'বাংলাদেশ আবিষ্কার করুন',
-        banner_title: 'চেনা গণ্ডির বাইরে অপেক্ষা করছে নতুন গল্প।',
-        banner_desc: 'সবুজ চা-বাগান, সাগরতীর এবং স্থানীয় মানুষের আতিথেয়তায় খুঁজে নিন অবিস্মরণীয় অভিজ্ঞতা।',
-        banner_cta: 'ঘুরে দেখা শুরু করুন',
-        featured_heading: 'ভ্রমণের সেরা গন্তব্যসমূহ',
-        explore_title: 'বাংলাদেশ ঘুরে দেখুন',
-        planner_title: 'ভ্রমণ পরিকল্পনাকারী',
-        map_title: 'আপনার চারপাশে আবিষ্কার করুন',
-        guides_title: 'স্থানীয় গাইডের সাথে ভ্রমণ হোক আরও সমৃদ্ধ'
-      }
+    // ================= ROLE-BASED ACCESS CONTROL (RBAC) MATRIX =================
+    const FEATURE_ROLE_ACCESS = {
+      'feature-permit': ['tourist', 'guest'],
+      'feature-route': ['tourist', 'guest'],
+      'feature-passport': ['tourist', 'guest'],
+      'feature-briefing': ['guide'],
+      'feature-verification': ['guide', 'admin'],
+      'feature-coverage': ['admin']
     };
 
-    function applyLanguageTranslations() {
-      const dict = I18N_DICTIONARY[currentLang] || I18N_DICTIONARY.EN;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.innerText = dict[key];
+    function getActiveUserRole() {
+      return currentUser ? currentUser.role : 'guest';
+    }
+
+    function canRoleAccessPage(pageName) {
+      if (pageName === 'guide') return getActiveUserRole() === 'guide';
+      if (pageName === 'admin') return getActiveUserRole() === 'admin';
+      if (FEATURE_ROLE_ACCESS[pageName]) {
+        return FEATURE_ROLE_ACCESS[pageName].includes(getActiveUserRole());
+      }
+      return true;
+    }
+
+    function applyRoleBasedFeatureVisibility() {
+      const role = getActiveUserRole();
+
+      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
+        const allowed = (btn.getAttribute('data-roles') || '').split(',');
+        if (allowed.includes(role)) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
       });
-    }
 
-    function toggleLanguagePill() {
-      currentLang = currentLang === 'EN' ? 'BN' : 'EN';
-      const pill = document.getElementById('lang-pill-text');
-      if (pill) pill.innerText = currentLang;
-      applyLanguageTranslations();
-      showToast(currentLang === 'BN' ? 'ভাষা বাংলায় পরিবর্তিত হয়েছে' : 'Language switched to English');
-    }
-
-    // ================= 4. CURATED SEED DATASETS & AUTHENTIC IMAGES =================
-    const AUTHENTIC_PLACE_IMAGES = [
-      { match: "cox", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=900" },
-      { match: "sundarban", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=900" },
-      { match: "sajek", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=900" },
-      { match: "srimangal", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900" },
-      { match: "sixty dome", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=900" },
-      { match: "shat gambuj", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=900" },
-      { match: "kaptai", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=900" },
-      { match: "saint martin", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=900" },
-      { match: "paharpur", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=900" },
-      { match: "somapura", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=900" },
-      { match: "kuakata", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=900" },
-      { match: "tanguar", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Tanguar_Haor.jpg?width=900" },
-      { match: "lalbagh", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=900" },
-      { match: "birishiri", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Birishiri,_Netrokona.jpg?width=900" }
-    ];
-
-    function resolveDestinationImage(title, rawUrl) {
-      const normalizedTitle = (title || "").toLowerCase();
-      const matched = AUTHENTIC_PLACE_IMAGES.find(entry => normalizedTitle.includes(entry.match));
-      if (matched && (!rawUrl || rawUrl.includes("images.unsplash.com"))) {
-        return matched.url;
-      }
-      return rawUrl || (matched ? matched.url : "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900");
-    }
-
-    let destinations = [
-      {
-        id: 1,
-        title: "Cox's Bazar Sea Beach",
-        district: "Chattogram",
-        category: "beach",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=900",
-        rating: "4.9",
-        badge: "BEACH",
-        subtitle: "Long coastlines & golden sunsets",
-        description: "The world's longest natural sandy sea beach stretching 120 km along the Bay of Bengal, framed by Marine Drive, Inani coral stones, and Himchari waterfalls.",
-        transit: "Direct Dhaka–Cox's Bazar Express Rail or Domestic Flight (CXB).",
-        bestSeason: "November to March",
-        etiquette: "Swim inside green-flagged zones monitored by lifeguards and Tourist Police."
-      },
-      {
-        id: 2,
-        title: "Sundarbans",
-        district: "Khulna",
-        category: "forest",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=900",
-        rating: "4.8",
-        badge: "WILDLIFE",
-        subtitle: "Mangrove waterways & wild encounters",
-        description: "UNESCO World Heritage mangrove forest home to the Royal Bengal Tiger, spotted deer, estuarine crocodiles, and tranquil tidal creeks.",
-        transit: "Khulna or Mongla river port launch expeditions.",
-        bestSeason: "November to February",
-        etiquette: "Forest Department permit and armed eco-guard escort mandatory."
-      },
-      {
-        id: 3,
-        title: "Sajek Valley",
-        district: "Rangamati, Chattogram",
-        category: "hill",
-        season: "monsoon",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=900",
-        rating: "4.7",
-        badge: "HILLS",
-        subtitle: "Cloud-kissed hills & mountain stays",
-        description: "High-altitude ridge valley 1,800 feet above sea level surrounded by Lusai peaks, drifting morning clouds, and Konglak Hill.",
-        transit: "Khagrachhari town via Dighinala Chander Gari convoy.",
-        bestSeason: "August to February",
-        etiquette: "Carry National ID or Passport for Baghaihat checkpoint clearance."
-      },
-      {
-        id: 4,
-        title: "Srimangal",
-        district: "Sylhet",
-        category: "tea",
-        season: "year-round",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900",
-        rating: "4.9",
-        badge: "NATURE ESCAPE",
-        subtitle: "Tea trails & quiet forest walks",
-        description: "Rolling emerald tea estates, Lawachara tropical rainforest, Madhabpur Lake, and famous seven-layer spiced tea.",
-        transit: "Parabat or Upaban Express train from Dhaka to Srimangal.",
-        bestSeason: "Year-round",
-        etiquette: "Request permission before entering private tea garden blocks."
-      },
-      {
-        id: 5,
-        title: "Sixty Dome Mosque",
-        district: "Bagerhat, Khulna",
-        category: "historical",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=900",
-        rating: "4.8",
-        badge: "HERITAGE",
-        subtitle: "15th-century terracotta mosque city",
-        description: "Built by Khan Jahan Ali in the 1450s, this UNESCO World Heritage monument features 60 stone pillars and 77 domes.",
-        transit: "Padma Bridge highway via Khulna–Bagerhat corridor.",
-        bestSeason: "October to March",
-        etiquette: "Dress modestly and remove footwear before entering prayer halls."
-      },
-      {
-        id: 6,
-        title: "Kaptai Lake & Shuvolong",
-        district: "Rangamati, Chattogram",
-        category: "hill",
-        season: "monsoon",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=900",
-        rating: "4.8",
-        badge: "LAKE & HILLS",
-        subtitle: "Lakeside mornings & boat rides",
-        description: "Serene turquoise lake channels surrounded by green hill islands, hanging bridges, and cascading Shuvolong waterfalls.",
-        transit: "Direct highway from Chattogram to Rangamati Reserve Bazar.",
-        bestSeason: "July to January",
-        etiquette: "Wear life jackets during long-distance wooden boat crossings."
-      },
-      {
-        id: 7,
-        title: "Saint Martin's Island",
-        district: "Cox's Bazar, Chattogram",
-        category: "beach",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=900",
-        rating: "4.9",
-        badge: "CORAL ISLAND",
-        subtitle: "Turquoise reefs & coconut groves",
-        description: "Bangladesh's only coral island in the northeastern Bay of Bengal, famous for Chhera Dwip tidal pools, stargazing, and slow island rhythms.",
-        transit: "Seasonal tourist ships from Teknaf or Cox's Bazar jetty.",
-        bestSeason: "November to February",
-        etiquette: "Never collect or step on live coral; carry back all plastic waste."
-      },
-      {
-        id: 8,
-        title: "Paharpur Buddhist Vihara",
-        district: "Naogaon, Rajshahi",
-        category: "historical",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=900",
-        rating: "4.8",
-        badge: "UNESCO HERITAGE",
-        subtitle: "8th-century Pala dynasty monastery",
-        description: "Somapura Mahavihara is one of the largest ancient Buddhist monasteries south of the Himalayas, adorned with intricate terracotta plaques.",
-        transit: "Intercity train to Jamalganj station followed by local transit.",
-        bestSeason: "October to March",
-        etiquette: "Do not climb fragile excavated terracotta walls."
-      },
-      {
-        id: 9,
-        title: "Kuakata Sea Beach",
-        district: "Patuakhali, Barishal",
-        category: "beach",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=900",
-        rating: "4.7",
-        badge: "SUNRISE & SUNSET",
-        subtitle: "Panoramic sunrise & sunset over the sea",
-        description: "Known as Sagar Kanya (Daughter of the Sea), Kuakata offers unobstructed views of both sunrise and sunset from the same sandy shore.",
-        transit: "Padma Bridge expressway via Barishal to Kuakata.",
-        bestSeason: "November to March",
-        etiquette: "Respect Rakhine heritage villages and local Buddhist temples nearby."
-      },
-      {
-        id: 10,
-        title: "Tanguar Haor & Niladri Lake",
-        district: "Sunamganj, Sylhet",
-        category: "tea",
-        season: "monsoon",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Tanguar_Haor.jpg?width=900",
-        rating: "4.9",
-        badge: "RAMSAR WETLAND",
-        subtitle: "Freshwater wetlands & Meghalaya foothills",
-        description: "A Ramsar wetland sanctuary featuring Hijol-Koroch swamp forests, migratory birds, and the turquoise limestone lagoon of Niladri Lake.",
-        transit: "Overnight coach to Sunamganj town followed by Tahirpur houseboat pier.",
-        bestSeason: "July to November",
-        etiquette: "Wear life jackets on haor houseboats and avoid loud speakers near bird sanctuaries."
-      },
-      {
-        id: 11,
-        title: "Lalbagh Fort & Old Dhaka",
-        district: "Dhaka",
-        category: "historical",
-        season: "year-round",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=900",
-        rating: "4.8",
-        badge: "MUGHAL HERITAGE",
-        subtitle: "17th-century Mughal citadel & gardens",
-        description: "Historic Mughal fort complex along the Buriganga River featuring Pari Bibi's Tomb, Diwan-i-Aam, and timeless Old Dhaka heritage.",
-        transit: "Dhaka Metro Rail to TSC/Secretariat followed by short rickshaw ride.",
-        bestSeason: "Year-round (Closed Sundays)",
-        etiquette: "Respect conservation barriers and dress modestly inside heritage monuments."
-      },
-      {
-        id: 12,
-        title: "Birishiri Ceramic Hills",
-        district: "Netrokona, Mymensingh",
-        category: "hill",
-        season: "winter",
-        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Birishiri,_Netrokona.jpg?width=900",
-        rating: "4.7",
-        badge: "CLAY HILLS & LAKES",
-        subtitle: "White kaolin clay hills & emerald lakes",
-        description: "Striking white-and-pink ceramic clay hillocks, turquoise quarry lagoons, and Garo cultural villages along the Someshwari River.",
-        transit: "Mohanganj Express / Haor Express train to Jaria Jhanjail station.",
-        bestSeason: "November to March",
-        etiquette: "Support local Garo weavers and avoid swimming in deep quarry pits."
-      }
-    ];
-
-    let verifiedGuidesList = [
-      {
-        name: "Mahmudul Hasan",
-        region: "Sundarbans & Bagerhat, Khulna",
-        trips: "142 trips",
-        rating: "4.9",
-        specialty: "wildlife",
-        bio: "Certified wildlife naturalist specializing in Sundarbans waterways and Sixty Dome Mosque.",
-        languages: "Bangla, English",
-        phone: "+880 1712-987654",
-        email: "mahmud.guide@example.com",
-        license: "BPC-2018-KHULNA-084",
-        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-        reviews: [
-          { author: "Tanvir Ahmed", rating: 5, date: "Nov 2026", text: "Mahmud knew every quiet mangrove creek and arranged our Forest Department permit seamlessly." }
-        ]
-      },
-      {
-        name: "Chingma Marma",
-        region: "Bandarban & Rangamati, Chattogram",
-        trips: "98 trips",
-        rating: "5.0",
-        specialty: "hills",
-        bio: "Indigenous mountain guide leading responsible treks across Boga Lake and Sajek ridges.",
-        languages: "Marma, Bangla, English",
-        phone: "+880 1819-443322",
-        email: "chingma.hills@example.com",
-        license: "CHT-2020-BANDARBAN-019",
-        img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
-        reviews: [
-          { author: "Nusrat Jahan", rating: 5, date: "Oct 2026", text: "Deep cultural insight into Marma villages and super attentive to trail safety." }
-        ]
-      },
-      {
-        name: "Farhana Yasmin",
-        region: "Old Dhaka & Sonargaon, Dhaka",
-        trips: "215 trips",
-        rating: "4.9",
-        specialty: "heritage",
-        bio: "Architectural historian offering curated Mughal heritage walks and Old Dhaka food trails.",
-        languages: "Bangla, English, French",
-        phone: "+880 1911-556677",
-        email: "farhana.heritage@example.com",
-        license: "BPC-2017-DHAKA-112",
-        img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
-        reviews: [
-          { author: "Arifur Rahman", rating: 5, date: "Nov 2026", text: "Unmatched knowledge of Lalbagh Fort and Panam City history. Best Bakarkhani stop!" }
-        ]
-      },
-      {
-        name: "Rashedul Karim",
-        region: "Srimangal & Lawachara, Sylhet",
-        trips: "164 trips",
-        rating: "4.8",
-        specialty: "wildlife",
-        bio: "Rainforest birding specialist and tea-estate storyteller based in Moulvibazar.",
-        languages: "Bangla, English",
-        phone: "+880 1715-882211",
-        email: "rashed.sylhet@example.com",
-        license: "BPC-2019-SYLHET-045",
-        img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
-        reviews: [
-          { author: "Sadia Islam", rating: 5, date: "Sep 2026", text: "Spotted Hoolock Gibbons at dawn in Lawachara thanks to Rashed's patience." }
-        ]
-      },
-      {
-        name: "Nabanita Chakma",
-        region: "Kaptai Lake & Sajek Valley, Chattogram",
-        trips: "118 trips",
-        rating: "4.9",
-        specialty: "hills",
-        bio: "Community-based eco-guide connecting travelers with lakeside homestays and artisan weavers.",
-        languages: "Chakma, Bangla, English",
-        phone: "+880 1552-774411",
-        email: "nabanita.kaptai@example.com",
-        license: "CHT-2021-RANGAMATI-031",
-        img: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80",
-        reviews: []
-      },
-      {
-        name: "Kamrul Ahsan",
-        region: "Cox's Bazar & Saint Martin's, Chattogram",
-        trips: "189 trips",
-        rating: "4.8",
-        specialty: "wildlife",
-        bio: "Marine conservation volunteer and coastal trail guide covering Inani, Teknaf, and Chhera Dwip.",
-        languages: "Bangla, English",
-        phone: "+880 1814-669900",
-        email: "kamrul.coast@example.com",
-        license: "BPC-2018-COXS-062",
-        img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
-        reviews: []
-      }
-    ];
-
-    let reviewsList = [
-      {
-        author: "Nusrat Jahan",
-        role: "Explorer",
-        region: "Srimangal Tea Trails",
-        text: "Early morning walks through Lawachara with a local naturalist were unforgettable. Book Parabat Express tickets early."
-      },
-      {
-        author: "Arifur Rahman",
-        role: "Heritage Photographer",
-        region: "Bagerhat & Sixty Dome",
-        text: "Golden hour light across the terracotta arches of Shat Gambuj Mosque is pure magic. Respect local prayer times."
-      },
-      {
-        author: "Sadia Islam",
-        role: "Solo Traveler",
-        region: "Cox's Bazar Marine Drive",
-        text: "Having 24/7 Tourist Police contacts offline gave complete peace of mind while exploring Inani and Himchari."
-      }
-    ];
-
-    // ================= 5. LIVE NODE.JS + FREEDB MYSQL DATABASE SYNC =================
-    async function syncLiveDatabase() {
-      try {
-        const destRes = await withTimeout(fetch(`${NODE_API_BASE}/destinations`), 3500);
-        if (!destRes.ok) throw new Error('API unreachable');
-        const dbDestinations = await destRes.json();
-
-        if (Array.isArray(dbDestinations) && dbDestinations.length > 0) {
-          destinations = dbDestinations.map(d => ({
-            id: d.id,
-            title: d.title,
-            district: d.district,
-            category: d.category || 'historical',
-            season: d.season || 'year-round',
-            image: resolveDestinationImage(d.title, d.image_url),
-            rating: String(d.rating || '4.8'),
-            badge: (d.category || 'DISCOVER').toUpperCase(),
-            subtitle: d.subtitle || d.district,
-            description: d.description || '',
-            transit: d.transit || 'Accessible via regional highway or rail.',
-            bestSeason: d.best_season || 'October to March',
-            etiquette: d.etiquette || 'Follow local heritage and eco-tourism guidelines.'
-          }));
-          renderDestinations(destinations);
+      document.querySelectorAll('.drawer-feature-btn').forEach(btn => {
+        const allowed = (btn.getAttribute('data-roles') || '').split(',');
+        if (allowed.includes(role)) {
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+        } else {
+          btn.classList.add('hidden');
+          btn.classList.remove('flex');
         }
+      });
 
-        const guidesRes = await withTimeout(fetch(`${NODE_API_BASE}/guides`), 3500);
-        if (guidesRes.ok) {
-          const dbGuides = await guidesRes.json();
-          if (Array.isArray(dbGuides) && dbGuides.length > 0) {
-            dbGuides.forEach(dbG => {
-              const idx = verifiedGuidesList.findIndex(g => g.email.toLowerCase() === (dbG.email || '').toLowerCase());
-              const mappedGuide = {
-                name: dbG.full_name,
-                region: dbG.region,
-                trips: dbG.trips || '142 trips',
-                rating: String(dbG.rating || '4.9'),
-                specialty: dbG.specialty || 'wildlife',
-                bio: dbG.bio || '',
-                languages: dbG.languages || 'Bangla, English',
-                phone: dbG.phone || '',
-                email: dbG.email,
-                license: dbG.license_id || '',
-                img: dbG.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-                reviews: idx > -1 ? (verifiedGuidesList[idx].reviews || []) : []
-              };
-              if (idx > -1) {
-                verifiedGuidesList[idx] = { ...verifiedGuidesList[idx], ...mappedGuide };
-              } else {
-                verifiedGuidesList.unshift(mappedGuide);
-              }
-            });
-            renderGuidesDirectory(verifiedGuidesList);
-          }
-        }
+      document.querySelectorAll('.home-feature-card').forEach(card => {
+        const allowed = (card.getAttribute('data-roles') || '').split(',');
+        if (allowed.includes(role)) card.classList.remove('hidden');
+        else card.classList.add('hidden');
+      });
 
-        const notesRes = await withTimeout(fetch(`${NODE_API_BASE}/field-notes`), 3500);
-        if (notesRes.ok) {
-          const dbNotes = await notesRes.json();
-          if (Array.isArray(dbNotes) && dbNotes.length > 0) {
-            reviewsList = dbNotes.map(n => ({
-              author: n.author_name,
-              role: n.author_role || 'Explorer',
-              region: n.region,
-              text: n.content
-            }));
-            renderReviews();
-          }
-        }
+      const subnavLabel = document.getElementById('feature-subnav-label');
+      const homeHeading = document.getElementById('home-role-features-heading');
+      const homeSub = document.getElementById('home-role-features-sub');
 
-        updateDatabaseBadge(true, 'Node.js + FreeDB MySQL Live');
-      } catch (err) {
-        updateDatabaseBadge(false, 'Local Cache Mode');
+      if (role === 'admin') {
+        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-sliders mr-1 text-purple-700"></i>Admin Tools (2):';
+        if (homeHeading) homeHeading.innerText = 'System Administrator Feature Workspaces';
+        if (homeSub) homeSub.innerText = 'Restricted to System Administrator accounts (Features 5 & 6)';
+      } else if (role === 'guide') {
+        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-compass mr-1 text-amber-700"></i>Guide Tools (2):';
+        if (homeHeading) homeHeading.innerText = 'Verified Tour Guide Feature Workspaces';
+        if (homeSub) homeSub.innerText = 'Restricted to Tour Guide accounts (Features 4 & 5)';
+      } else {
+        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-layer-group mr-1"></i>Explorer Tools (3):';
+        if (homeHeading) homeHeading.innerText = 'Explorer Smart Feature Workspaces';
+        if (homeSub) homeSub.innerText = 'Restricted to Tourist / Explorer accounts (Features 1, 2 & 3)';
       }
     }
 
@@ -2712,11 +3063,13 @@
       document.getElementById('btn-return-guide-portal').classList.add('hidden');
       document.getElementById('btn-return-admin-portal').classList.add('hidden');
       document.getElementById('hero-user-firstname').innerText = 'Explorer';
+      applyRoleBasedFeatureVisibility();
       openPage('home');
     }
 
     function signOut() {
       currentUser = null;
+      applyRoleBasedFeatureVisibility();
       openPage('auth');
       showToast('Signed out safely.');
     }
@@ -2740,6 +3093,7 @@
       document.getElementById('hero-user-firstname').innerText = firstName;
 
       syncProfileModalUI();
+      applyRoleBasedFeatureVisibility();
 
       const btnGuide = document.getElementById('btn-return-guide-portal');
       const btnAdmin = document.getElementById('btn-return-admin-portal');
@@ -2785,6 +3139,12 @@
 
     // ================= 7. MULTI-PAGE ROUTING & RESPONSIVE NAVIGATION =================
     function openPage(pageName) {
+      if (pageName !== 'auth' && !canRoleAccessPage(pageName)) {
+        const currentRole = getActiveUserRole().toUpperCase();
+        showToast(`Access Denied: "${pageName}" is restricted for ${currentRole} accounts.`);
+        return;
+      }
+
       activePage = pageName;
       document.querySelectorAll('.app-page').forEach(p => p.classList.add('hidden'));
 
@@ -2810,6 +3170,16 @@
         btn.className = isTarget
           ? 'nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 transition'
           : 'nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition';
+      });
+
+      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
+        const isHidden = btn.classList.contains('hidden');
+        const isTarget = btn.getAttribute('data-page') === pageName;
+        btn.className = `${isHidden ? 'hidden ' : ''}feature-pill-btn px-3 py-1 rounded-full ${
+          isTarget
+            ? 'bg-forest-700 text-white border border-forest-800 font-bold'
+            : 'bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold'
+        } whitespace-nowrap flex-shrink-0 transition`;
       });
 
       document.querySelectorAll('.feature-pill-btn').forEach(btn => {
@@ -4757,6 +5127,25 @@
       const tbody = document.getElementById('admin-guide-verification-tbody');
       if (!tbody) return;
 
+      const isAdminUser = getActiveUserRole() === 'admin';
+      const titleEl = document.getElementById('feature5-table-title');
+      const descEl = document.getElementById('feature5-table-desc');
+      const colActionEl = document.getElementById('feature5-col-action');
+
+      if (titleEl) {
+        titleEl.innerText = isAdminUser
+          ? 'BPC & CHT Guide Verification Queue (Admin Governance)'
+          : 'My Guide Credential Verification & Trust-Score Status';
+      }
+      if (descEl) {
+        descEl.innerText = isAdminUser
+          ? 'Approve, request revision, or reject incoming Tour Guide credential applications.'
+          : 'Read-only view of BPC/CHT credential verification status and Trust Score.';
+      }
+      if (colActionEl) {
+        colActionEl.innerText = isAdminUser ? 'Governance Decision' : 'Verification Stage';
+      }
+
       tbody.innerHTML = guideVerificationQueue.map((item, idx) => {
         const badgeStyle = item.status === 'Verified'
           ? 'bg-emerald-100 text-emerald-800'
@@ -4765,6 +5154,14 @@
             : item.status === 'Requires Revision'
               ? 'bg-orange-100 text-orange-800'
               : 'bg-amber-100 text-amber-800';
+
+        const actionCell = isAdminUser
+          ? (item.status !== 'Verified'
+              ? `<button onclick="updateGuideVerificationStatus(${idx}, 'Verified')" class="bg-forest-700 hover:bg-forest-800 text-white px-3 py-1.5 rounded-full font-bold">Verify</button>
+                 <button onclick="updateGuideVerificationStatus(${idx}, 'Requires Revision')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-full font-bold">Revision</button>
+                 <button onclick="updateGuideVerificationStatus(${idx}, 'Rejected')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-full font-bold">Reject</button>`
+              : `<span class="text-xs font-bold text-forest-700"><i class="fa-solid fa-circle-check mr-1"></i>Published Live</span>`)
+          : `<span class="text-[11px] font-semibold text-slate-500"><i class="fa-solid fa-lock mr-1"></i>Admin Review Only</span>`;
 
         return `
           <tr>
@@ -4784,11 +5181,7 @@
               <span class="${badgeStyle} px-2.5 py-1 rounded-full font-bold text-[10px]">${item.status}</span>
             </td>
             <td class="px-5 py-4 text-right space-x-1.5">
-              ${item.status !== 'Verified' ? `
-                <button onclick="updateGuideVerificationStatus(${idx}, 'Verified')" class="bg-forest-700 hover:bg-forest-800 text-white px-3 py-1.5 rounded-full font-bold">Verify</button>
-                <button onclick="updateGuideVerificationStatus(${idx}, 'Requires Revision')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-full font-bold">Revision</button>
-                <button onclick="updateGuideVerificationStatus(${idx}, 'Rejected')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-full font-bold">Reject</button>
-              ` : `<span class="text-xs font-bold text-forest-700"><i class="fa-solid fa-circle-check mr-1"></i>Published Live</span>`}
+              ${actionCell}
             </td>
           </tr>
         `;
@@ -4796,6 +5189,10 @@
     }
 
     function updateGuideVerificationStatus(idx, newStatus) {
+      if (getActiveUserRole() !== 'admin') {
+        showToast('Access Denied: Only System Administrators can approve or reject guide credentials.');
+        return;
+      }
       const app = guideVerificationQueue[idx];
       if (!app) return;
       app.status = newStatus;
@@ -5254,6 +5651,7 @@
       renderPlannerStops();
       renderTravelPassport();
       renderSavedPlacesInProfile();
+      applyRoleBasedFeatureVisibility();
       syncLiveDatabase();
     });
   </script>
