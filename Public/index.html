@@ -79,6 +79,7 @@
     }
     body.dark-mode #page-auth,
     body.dark-mode #main-navbar,
+    body.dark-mode #feature-subnav,
     body.dark-mode #mobile-bottom-nav,
     body.dark-mode #mobile-drawer-panel,
     body.dark-mode footer {
@@ -191,7 +192,6 @@
       border-color: #21684C !important;
     }
 
-    /* Interactive Button Press & Lift */
     button, a[class*="rounded-full"] {
       transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -199,7 +199,6 @@
       transform: scale(0.97);
     }
 
-    /* Nav Link Animated Underline */
     .nav-page-btn {
       position: relative;
     }
@@ -220,7 +219,6 @@
       background-color: #34D399;
     }
 
-    /* Interactive List Row Hover */
     .hover-slide-row {
       transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
     }
@@ -298,13 +296,13 @@
 
         <button onclick="navigateHomeByRole()" class="flex items-center gap-2.5 text-left group">
           <div class="w-9 h-9 rounded-xl bg-forest-700 group-hover:bg-forest-800 group-hover:scale-105 flex items-center justify-center text-white text-sm shadow-xs transition">
-            <i class="fa-solid fa-location-dot group-hover:bounce"></i>
+            <i class="fa-solid fa-location-dot"></i>
           </div>
           <span class="text-xl font-extrabold tracking-tight text-forest-900 group-hover:text-forest-700 transition">RoamBD</span>
         </button>
       </div>
 
-      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-7 text-xs font-semibold text-slate-600">
+      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
         <button type="button" data-page="home" data-i18n="nav_home" onclick="openPage('home')" class="nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 transition">Home</button>
         <button type="button" data-page="explore" data-i18n="nav_explore" onclick="openPage('explore')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Explore</button>
         <button type="button" data-page="planner" data-i18n="nav_planner" onclick="openPage('planner')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Trip planner</button>
@@ -342,13 +340,36 @@
         </button>
       </div>
     </div>
+
+    <!-- DEDICATED 6-FEATURE QUICK PAGE LAUNCHER BAR -->
+    <div id="feature-subnav" class="max-w-7xl mx-auto mt-3 pt-2.5 border-t border-cream-300/70 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px]">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-forest-800 flex-shrink-0 mr-1"><i class="fa-solid fa-layer-group mr-1"></i>6 Smart Tools:</span>
+      <button type="button" data-page="feature-permit" onclick="openPage('feature-permit')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        1. Permit &amp; Safety Pass
+      </button>
+      <button type="button" data-page="feature-route" onclick="openPage('feature-route')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        2. Route &amp; Transit Analyzer
+      </button>
+      <button type="button" data-page="feature-passport" onclick="openPage('feature-passport')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        3. 8-Division Passport
+      </button>
+      <button type="button" data-page="feature-briefing" onclick="openPage('feature-briefing')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        4. Guide Expedition Briefing
+      </button>
+      <button type="button" data-page="feature-verification" onclick="openPage('feature-verification')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        5. Guide Credential Pipeline
+      </button>
+      <button type="button" data-page="feature-coverage" onclick="openPage('feature-coverage')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
+        6. 8-Division Coverage Analyzer
+      </button>
+    </div>
   </nav>
 
   <!-- ================= SLIDE-OUT MOBILE & TABLET DRAWER ================= -->
   <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
     <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
     <div id="mobile-drawer-panel" class="relative w-72 max-w-[82vw] bg-cream-100 h-full shadow-2xl border-r border-cream-300 flex flex-col justify-between p-5 overflow-y-auto">
-      <div class="space-y-6">
+      <div class="space-y-5">
         <div class="flex items-center justify-between border-b border-cream-300 pb-4">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-forest-700 text-white flex items-center justify-center text-sm">
@@ -379,20 +400,43 @@
         </div>
 
         <div class="space-y-1 text-xs font-semibold text-slate-700">
-          <button type="button" onclick="toggleMobileDrawer(false); openPage('home');" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white transition">
+          <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Main Views</span>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('home');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-house w-4 text-forest-700"></i> Home
           </button>
-          <button type="button" onclick="toggleMobileDrawer(false); openPage('explore');" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white transition">
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('explore');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-compass w-4 text-forest-700"></i> Explore Destinations
           </button>
-          <button type="button" onclick="toggleMobileDrawer(false); openPage('planner');" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white transition">
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('planner');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-calendar-check w-4 text-forest-700"></i> Trip Planner &amp; RoamAI
           </button>
-          <button type="button" onclick="toggleMobileDrawer(false); openPage('map');" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white transition">
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('map');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-map-location-dot w-4 text-forest-700"></i> Nearby Map &amp; Safety
           </button>
-          <button type="button" onclick="toggleMobileDrawer(false); openPage('guides');" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white transition">
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('guides');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
             <i class="fa-solid fa-user-check w-4 text-forest-700"></i> Local Guides
+          </button>
+        </div>
+
+        <div class="space-y-1 text-xs font-semibold text-slate-700 pt-2 border-t border-cream-300">
+          <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-forest-700 block">6 Dedicated Feature Pages</span>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-permit');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-passport w-4 text-forest-700"></i> 1. Permit &amp; Safety Pass
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-route');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-route w-4 text-forest-700"></i> 2. Route &amp; Transit Analyzer
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-passport');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-earth-asia w-4 text-forest-700"></i> 3. 8-Division Travel Passport
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-briefing');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-clipboard-check w-4 text-amber-700"></i> 4. Guide Expedition Briefing
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-verification');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-id-card-clip w-4 text-purple-700"></i> 5. Guide Credential Pipeline
+          </button>
+          <button type="button" onclick="toggleMobileDrawer(false); openPage('feature-coverage');" class="w-full text-left flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-white transition">
+            <i class="fa-solid fa-chart-pie w-4 text-purple-700"></i> 6. 8-Division Coverage Analyzer
           </button>
         </div>
 
@@ -685,7 +729,7 @@
             </div>
             <div class="min-w-0">
               <h3 class="text-xs font-bold text-slate-900 truncate">Plan a trip</h3>
-              <p class="text-[11px] text-slate-500 truncate">Permits &amp; route feasibility</p>
+              <p class="text-[11px] text-slate-500 truncate">Multi-day itinerary</p>
             </div>
           </button>
 
@@ -721,6 +765,91 @@
         </div>
       </section>
 
+      <!-- DEDICATED 6 FEATURE PAGES DIRECTORY SHOWCASE -->
+      <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">ROLE-SPECIFIC SMART MODULES</span>
+            <h3 class="font-serif text-2xl font-bold text-slate-900">Explore All 6 Dedicated Feature Workspaces</h3>
+          </div>
+          <span class="text-xs text-slate-500">Click any feature card to open its standalone page</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button onclick="openPage('feature-permit')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-passport"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 1</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Automated Permit &amp; Safety Pass</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Generate printable Digital Travel Clearance Certificates and check monsoon/checkpoint rules.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button onclick="openPage('feature-route')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-route"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 2</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Smart Route &amp; Transit Analyzer</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Sequence multi-stop trips, compare Rail, Coach, Flight &amp; Launch fares, and plot on map.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button onclick="openPage('feature-passport')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-earth-asia"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 text-[10px] font-bold">Tourist Feature 3</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">8-Division Travel Passport</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Log visited divisions, earn Eco-Steward points, track CO₂ footprint, and unlock badges.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-forest-700 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button onclick="openPage('feature-briefing')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-bold">Guide Feature 4</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Expedition Safety Briefing</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Calculate 1:8 guide ratios, flag life-jacket shortages, and copy pre-trip group briefings.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button onclick="openPage('feature-verification')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-id-card-clip"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Guide &harr; Admin Feature 5</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">Guide Credential Pipeline</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Audit Smart NID uniqueness, BPC/CHT license validity, trust scores, and live verification.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+
+          <button onclick="openPage('feature-coverage')" class="editorial-card bg-white border border-cream-300 rounded-3xl p-5 text-left space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-800 group-hover:bg-purple-700 group-hover:text-white flex items-center justify-center text-base transition">
+                <i class="fa-solid fa-chart-pie"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-bold">Admin Feature 6</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">8-Division Coverage Analyzer</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">Monitor national spot density, verified guide distribution, ratings, and regional gap alerts.</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-800 pt-1">Open Feature Page &rarr;</span>
+          </button>
+        </div>
+      </section>
+
       <!-- Featured Destinations Preview -->
       <section class="space-y-4">
         <div class="flex items-end justify-between">
@@ -743,111 +872,14 @@
           <h3 class="text-xl font-extrabold">Cox's Bazar coastal escape</h3>
           <p class="text-xs text-cream-200/80">Dec 16 – Dec 19 • 4 days, 3 nights • 8 curated stops &amp; permit pass ready</p>
         </div>
-        <button onclick="openPage('planner')" class="bg-white hover:bg-cream-100 text-forest-900 font-bold px-5 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-          <span>View itinerary &amp; pass</span>
-          <span>&rarr;</span>
-        </button>
-      </section>
-
-      <!-- BANGLADESH 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER -->
-      <section class="bg-white border border-cream-300/90 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-200 pb-5">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
-            <h3 class="font-serif text-2xl font-bold text-slate-900">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h3>
-            <p class="text-xs text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div class="px-3.5 py-2 rounded-2xl bg-forest-50 border border-forest-200 text-right">
-              <span class="text-[10px] font-bold uppercase text-forest-700 block">Divisions Explored</span>
-              <span id="passport-division-score" class="text-base font-extrabold text-forest-900">2 / 8 (25%)</span>
-            </div>
-            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
-              <span class="text-[10px] font-bold uppercase text-amber-800 block">Eco-Steward Score</span>
-              <span id="passport-eco-score" class="text-base font-extrabold text-amber-900">85 pts</span>
-            </div>
-            <div class="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-right">
-              <span class="text-[10px] font-bold uppercase text-sky-800 block">Est. Carbon Footprint</span>
-              <span id="passport-carbon-score" class="text-base font-extrabold text-sky-950">26 kg CO₂</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-cream-50 border border-cream-300 rounded-2xl p-5 space-y-3 text-xs">
-            <span class="font-extrabold text-slate-900 block text-sm">Log Visited Destination &amp; Eco-Evidence</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Administrative Division</label>
-                <select id="passport-division-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-                  <option value="Dhaka">Dhaka Division</option>
-                  <option value="Chattogram">Chattogram Division</option>
-                  <option value="Sylhet">Sylhet Division</option>
-                  <option value="Khulna">Khulna Division</option>
-                  <option value="Rajshahi">Rajshahi Division</option>
-                  <option value="Barishal">Barishal Division</option>
-                  <option value="Rangpur">Rangpur Division</option>
-                  <option value="Mymensingh">Mymensingh Division</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Visited Destination</label>
-                <input id="passport-spot-input" type="text" required placeholder="e.g. Tanguar Haor, Sunamganj" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Visit Date</label>
-                <input id="passport-date-input" type="date" value="2026-12-04" required class="w-full bg-white border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Duration (Days)</label>
-                <input id="passport-duration-input" type="number" min="1" max="30" value="3" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Transportation</label>
-                <select id="passport-transport-input" class="w-full bg-white border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
-                  <option value="train">Intercity Train (Low CO₂)</option>
-                  <option value="bus">Public Coach Bus</option>
-                  <option value="launch">River Launch</option>
-                  <option value="flight">Domestic Flight</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Photo / Timestamp Evidence (Optional)</label>
-              <input id="passport-photo-input" type="file" accept="image/*" class="w-full bg-white border border-cream-300 rounded-xl px-2.5 py-1.5 text-[11px]">
-            </div>
-            <div class="space-y-1.5 pt-1">
-              <span class="block font-bold text-slate-700">Waste Management &amp; Eco-Activities (+15 pts each):</span>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
-                <span class="text-slate-600">Carried back all non-biodegradable plastic waste</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
-                <span class="text-slate-600">Used reusable bottle &amp; respected local heritage trails</span>
-              </label>
-            </div>
-            <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-2.5 rounded-full text-xs transition">
-              Verify Visit, Compute Carbon &amp; Update Passport
-            </button>
-          </form>
-
-          <div class="lg:col-span-7 space-y-4 text-xs">
-            <div class="p-4 rounded-2xl bg-forest-100/70 border border-forest-200 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-extrabold text-forest-900">8-Division Exploration Progress Map (<span id="passport-total-destinations">2</span> Destinations Visited)</span>
-                <span id="passport-tier-badge" class="px-2.5 py-0.5 rounded-full bg-forest-700 text-white text-[10px] font-bold">Badge: Regional Explorer</span>
-              </div>
-              <div id="passport-divisions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300 space-y-2">
-              <span class="font-extrabold text-slate-900 block">Verified Travel Passport Stamps &amp; Carbon Log</span>
-              <div id="passport-logs-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar"></div>
-            </div>
-          </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openPage('planner')" class="bg-white hover:bg-cream-100 text-forest-900 font-bold px-5 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
+            <span>View itinerary</span>
+            <span>&rarr;</span>
+          </button>
+          <button onclick="openPage('feature-permit')" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 font-bold px-5 py-2.5 rounded-full text-xs transition">
+            Generate Permit Pass
+          </button>
         </div>
       </section>
 
@@ -1083,7 +1115,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 3: TRIP PLANNER, PERMIT PASS & ROUTE FEASIBILITY                 -->
+  <!-- PAGE 3: TRIP PLANNER & ITINERARY BUILDER                              -->
   <!-- ===================================================================== -->
   <div id="page-planner" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-8">
@@ -1091,10 +1123,18 @@
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">YOUR JOURNEY, YOUR WAY</span>
           <h1 data-i18n="planner_title" class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Trip planner</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">A little planning. A lot of possibility. Keep your whole journey, permit passes, and route feasibility in one place.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Organize your day-by-day schedule and jump directly to your dedicated Permit Pass or Route Analyzer pages.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openPage('feature-permit')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 border border-forest-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-passport"></i>
+            <span>Permit &amp; Safety Pass</span>
+          </button>
+          <button onclick="openPage('feature-route')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-route"></i>
+            <span>Route &amp; Transit Analyzer</span>
+          </button>
           <button onclick="openModal('ai-modal')" class="bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-2.5 rounded-full text-xs transition inline-flex items-center gap-1.5">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
             <span>Ask RoamAI</span>
@@ -1230,137 +1270,6 @@
           </div>
         </div>
       </div>
-
-      <!-- PERMIT CLEARANCE & MULTI-STOP TRANSIT ANALYZER -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-        <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">TRAVEL CLEARANCE &amp; COMPLIANCE</span>
-            <h3 class="text-lg font-extrabold text-slate-900">Automated Permit &amp; Safety Readiness Pass Generator</h3>
-            <p class="text-slate-500 mt-0.5">Evaluates exact travel dates, accommodation, nationality, emergency contact, and traveler age groups to issue a printable Digital Travel Clearance Certificate and flag missing permits.</p>
-          </div>
-
-          <form onsubmit="generatePermitReadinessPass(event)" class="space-y-3 bg-cream-50 p-4 rounded-2xl border border-cream-300">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Exact Travel Date</label>
-                <input id="permit-date-input" type="date" value="2026-12-16" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Accommodation Location</label>
-                <input id="permit-stay-input" type="text" required value="Ruilui Para Eco-Resort, Sajek" placeholder="Hotel / Resort / Para name" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Target Destination</label>
-                <select id="permit-dest-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-                  <option value="Sajek Valley">Sajek Valley (Rangamati)</option>
-                  <option value="Sundarbans">Sundarbans Mangrove (Khulna)</option>
-                  <option value="Saint Martin's Island">Saint Martin's Island (Cox's Bazar)</option>
-                  <option value="Cox's Bazar Sea Beach">Cox's Bazar Sea Beach</option>
-                  <option value="Srimangal">Srimangal Tea Trails (Sylhet)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Traveler Nationality</label>
-                <select id="permit-nationality-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-                  <option value="BD">Bangladeshi Citizen (NID / Birth Cert)</option>
-                  <option value="FOREIGN">Foreign National (Passport + Visa)</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Emergency Contact</label>
-                <input id="permit-emergency-input" type="text" required value="+880 1811-998877" placeholder="+880 1XXX-XXXXXX" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Traveler Age Group &amp; Size</label>
-                <select id="permit-age-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-                  <option value="Adults (18–59)">Adults (18–59 yrs)</option>
-                  <option value="Family with Children (<12)">Family with Children (&lt;12 yrs)</option>
-                  <option value="Seniors (60+)">Seniors (60+ yrs)</option>
-                  <option value="Large Student/Group (12+)">Large Group (12+ Travelers)</option>
-                </select>
-              </div>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer pt-0.5">
-              <input id="permit-existing-valid" type="checkbox" class="rounded text-forest-700">
-              <span class="text-slate-600">I already hold an existing BPC / Forest / CHT entry pass</span>
-            </label>
-            <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-2.5 rounded-full text-xs transition">
-              Generate Digital Travel Clearance Certificate
-            </button>
-          </form>
-
-          <div id="permit-pass-output" class="p-4 rounded-2xl bg-forest-100/70 border border-forest-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-forest-900">Digital Travel Clearance Certificate</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Awaiting Input</span>
-            </div>
-            <p class="text-slate-600">Complete the details above to generate your printable Digital Clearance Certificate, missing document alerts, seasonal risk report, and emergency directory.</p>
-          </div>
-        </section>
-
-        <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
-            <h3 class="text-lg font-extrabold text-slate-900">Smart Route &amp; Transit Feasibility Analyzer</h3>
-            <p class="text-slate-500 mt-0.5">Geographically sequences multi-destination stops, compares bus, train, flight, and water transit expenses (BDT), adds +20% congestion buffer time, and plots your route on the interactive map.</p>
-          </div>
-
-          <form onsubmit="analyzeRouteFeasibility(event)" class="space-y-3 bg-cream-50 p-4 rounded-2xl border border-cream-300">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Starting Location</label>
-                <select id="route-origin-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-                  <option value="Dhaka">Dhaka</option>
-                  <option value="Chattogram">Chattogram</option>
-                  <option value="Sylhet">Sylhet</option>
-                  <option value="Khulna">Khulna</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Travel Budget (BDT ৳)</label>
-                <input id="route-budget-input" type="number" min="1500" step="500" value="12000" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Select Multiple Destinations</label>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-white p-2.5 rounded-xl border border-cream-300">
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Cox's Bazar" checked> <span>Cox's Bazar</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Saint Martin's" checked> <span>Saint Martin's</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sajek Valley"> <span>Sajek Valley</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Srimangal"> <span>Srimangal</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sundarbans"> <span>Sundarbans</span></label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Paharpur"> <span>Paharpur</span></label>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Departing Date</label>
-                <input id="route-depart-input" type="date" value="2026-12-16" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Returning Date</label>
-                <input id="route-return-input" type="date" value="2026-12-19" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
-              </div>
-            </div>
-            <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-2.5 rounded-full text-xs transition">
-              Optimize Route &amp; Compare All 4 Transport Modes
-            </button>
-          </form>
-
-          <div id="route-feasibility-output" class="p-4 rounded-2xl bg-cream-200/80 border border-cream-300 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-900">Optimized Multi-Destination Route &amp; Comparison Report</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-bold text-[10px]">Ready</span>
-            </div>
-            <p class="text-slate-600">Select your starting city, multiple destinations, dates, and BDT budget to geographically sequence stops, compare Bus, Train, Flight, and Water Launch costs, and preview the polyline on the map.</p>
-          </div>
-        </section>
-      </div>
     </main>
   </div>
 
@@ -1492,6 +1401,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openPage('feature-briefing')" class="bg-amber-400 hover:bg-amber-300 text-forest-950 px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-clipboard-check"></i> Expedition Safety Briefing
+        </button>
         <button onclick="toggleGuideAvailability()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="guide-availability-text">Available this week</span>
@@ -1599,57 +1511,6 @@
 
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-slate-900">Guided Expedition Safety &amp; Permit Briefing Generator</h3>
-            <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Equipment &amp; Risk Assessment</span>
-          </div>
-          <p class="text-slate-500">Calculates required 1:8 co-guides, compares available safety equipment against required inventory, flags shortages, and creates a shareable traveler briefing.</p>
-          <form onsubmit="generateGuideExpeditionBriefing(event)" class="space-y-2.5 bg-cream-50 p-4 rounded-2xl border border-cream-300">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Destination Zone</label>
-                <select id="guide-brief-zone" class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-                  <option value="Sundarbans Waterway">Sundarbans Waterway</option>
-                  <option value="Sajek & CHT Hills">Sajek &amp; CHT Hills</option>
-                  <option value="Saint Martin's Island">Saint Martin's Island</option>
-                  <option value="Lawachara Trail">Lawachara Rainforest</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Expedition Date</label>
-                <input id="guide-brief-date" type="date" value="2026-12-20" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Starting Point</label>
-                <input id="guide-brief-start" type="text" value="Mongla Jetty, Khulna" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Group Size</label>
-                <input id="guide-brief-size" type="number" min="1" max="50" value="12" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Traveler Age Distribution</label>
-                <select id="guide-brief-profile" class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-                  <option value="Standard Adults">Standard Adults (18–55)</option>
-                  <option value="Family (Seniors/Kids)">Family with Seniors &amp; Kids</option>
-                  <option value="Foreign Nationals">Foreign Nationals Group</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Available Life Jackets / Kits</label>
-                <input id="guide-brief-avail-gear" type="number" min="0" max="60" value="10" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
-              </div>
-            </div>
-            <button type="submit" class="bg-forest-700 hover:bg-forest-800 text-white font-bold px-5 py-2.5 rounded-full text-xs transition">
-              Compute Co-Guides, Equipment Shortage &amp; Risk Briefing
-            </button>
-          </form>
-          <div id="guide-briefing-output" class="hidden p-4 rounded-2xl bg-forest-100/70 border border-forest-200 space-y-2"></div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
-          <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900">Publish Local Trail &amp; Weather Tip</h3>
             <span class="text-[10px] font-bold bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">Live on Explore</span>
           </div>
@@ -1688,9 +1549,11 @@
       <div>
         <span class="text-[10px] font-bold text-purple-700 uppercase tracking-widest">SYSTEM GOVERNANCE &bull; ROLE: ADMIN</span>
         <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">RoamBD Administration Desk</h2>
-        <p class="text-xs text-slate-500">Verify local guides, manage destination directory, moderate reviews, and analyze 8-division coverage.</p>
+        <p class="text-xs text-slate-500">Manage destination directory, moderate reviews, audit hotlines, or open dedicated verification &amp; coverage pages.</p>
       </div>
       <div class="flex flex-wrap gap-2">
+        <button onclick="openPage('feature-verification')" class="bg-purple-100 hover:bg-purple-200 text-purple-900 px-4 py-2 rounded-full text-xs font-bold transition">Guide Verification Page</button>
+        <button onclick="openPage('feature-coverage')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 px-4 py-2 rounded-full text-xs font-bold transition">8-Division Coverage Page</button>
         <button onclick="openModal('add-destination-modal')" class="bg-forest-700 hover:bg-forest-800 text-white px-4 py-2 rounded-full text-xs font-bold transition">+ Add Destination</button>
         <button onclick="exportAdminAuditCSV()" class="bg-white hover:bg-cream-50 text-forest-900 border border-cream-300 px-4 py-2 rounded-full text-xs font-bold transition"><i class="fa-solid fa-file-csv mr-1 text-forest-700"></i> Export CSV</button>
         <button onclick="openPage('home')" class="bg-cream-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold transition">Public Portal</button>
@@ -1722,41 +1585,14 @@
     </div>
 
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-      <button onclick="switchAdminTab('guides', this)" class="admin-tab-btn bg-forest-700 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Guide Verification</button>
-      <button onclick="switchAdminTab('destinations', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Destinations Directory</button>
+      <button onclick="switchAdminTab('destinations', this)" class="admin-tab-btn bg-forest-700 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Destinations Directory</button>
       <button onclick="switchAdminTab('users', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Users &amp; Roles</button>
       <button onclick="switchAdminTab('reviews', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Moderate Reviews</button>
       <button onclick="switchAdminTab('safety', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Safety &amp; 999 Audit</button>
-      <button onclick="switchAdminTab('coverage', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">8-Division Coverage</button>
       <button onclick="switchAdminTab('logs', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Governance Log</button>
     </div>
 
-    <div id="admin-panel-guides" class="admin-panel bg-white rounded-3xl border border-cream-300 overflow-hidden">
-      <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="font-extrabold text-slate-900 text-sm">Guide Credential Verification &amp; Trust-Score Review</h3>
-          <p class="text-[11px] text-slate-500">Validates NID uniqueness, BPC/CHT license format, supporting documents, trust score, and verification status.</p>
-        </div>
-        <span class="text-[11px] font-semibold text-forest-800 bg-forest-100 px-3 py-1 rounded-full">BPC &amp; CHT Audit Queue</span>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-cream-100 text-slate-500 font-bold border-b border-cream-200">
-            <tr>
-              <th class="px-5 py-3.5">Applicant &amp; NID</th>
-              <th class="px-5 py-3.5">Region &amp; License</th>
-              <th class="px-5 py-3.5">Credential Integrity &amp; Trust Score</th>
-              <th class="px-5 py-3.5">Status</th>
-              <th class="px-5 py-3.5 text-right">Governance Decision</th>
-            </tr>
-          </thead>
-          <tbody id="admin-guide-verification-tbody" class="divide-y divide-cream-200"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="admin-panel-destinations" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 overflow-hidden">
+    <div id="admin-panel-destinations" class="admin-panel bg-white rounded-3xl border border-cream-300 overflow-hidden">
       <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
         <h3 class="font-extrabold text-slate-900 text-sm">Published Destinations Directory (FreeDB MySQL Sync)</h3>
         <button onclick="openModal('add-destination-modal')" class="bg-forest-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold">+ New Spot</button>
@@ -1859,12 +1695,398 @@
       </div>
       <div id="admin-audit-log-list" class="divide-y divide-cream-200 text-xs"></div>
     </div>
+  </div>
 
-    <div id="admin-panel-coverage" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 p-6 space-y-5 text-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-4">
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 1: AUTOMATED PERMIT & SAFETY READINESS PASS    -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-permit" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h3 class="font-extrabold text-slate-900 text-base">National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h3>
-          <p class="text-slate-500 mt-0.5">Computes division coverage %, destination density, verified guide distribution, regional demand statistics, and average destination ratings.</p>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 OF 6 • TOURIST TRAVEL CLEARANCE</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Automated Permit &amp; Safety Readiness Pass</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Evaluates exact travel dates, accommodation, nationality, emergency contact, and age groups to issue a printable Digital Travel Clearance Certificate.</p>
+        </div>
+        <button onclick="openPage('planner')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Back to Trip Planner
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="generatePermitReadinessPass(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Enter Trip &amp; Checkpoint Details</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Exact Travel Date</label>
+              <input id="permit-date-input" type="date" value="2026-12-16" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Accommodation Location</label>
+              <input id="permit-stay-input" type="text" required value="Ruilui Para Eco-Resort, Sajek" placeholder="Hotel / Resort / Para name" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Target Destination</label>
+              <select id="permit-dest-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Sajek Valley">Sajek Valley (Rangamati)</option>
+                <option value="Sundarbans">Sundarbans Mangrove (Khulna)</option>
+                <option value="Saint Martin's Island">Saint Martin's Island (Cox's Bazar)</option>
+                <option value="Cox's Bazar Sea Beach">Cox's Bazar Sea Beach</option>
+                <option value="Srimangal">Srimangal Tea Trails (Sylhet)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Nationality</label>
+              <select id="permit-nationality-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="BD">Bangladeshi Citizen (NID / Birth Cert)</option>
+                <option value="FOREIGN">Foreign National (Passport + Visa)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Emergency Contact</label>
+              <input id="permit-emergency-input" type="text" required value="+880 1811-998877" placeholder="+880 1XXX-XXXXXX" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Age Group &amp; Size</label>
+              <select id="permit-age-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Adults (18–59)">Adults (18–59 yrs)</option>
+                <option value="Family with Children (<12)">Family with Children (&lt;12 yrs)</option>
+                <option value="Seniors (60+)">Seniors (60+ yrs)</option>
+                <option value="Large Student/Group (12+)">Large Group (12+ Travelers)</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer pt-1">
+            <input id="permit-existing-valid" type="checkbox" class="rounded text-forest-700">
+            <span class="text-slate-600">I already hold an existing BPC / Forest / CHT entry pass</span>
+          </label>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Generate Digital Travel Clearance Certificate
+          </button>
+        </form>
+
+        <div id="permit-pass-output" class="lg:col-span-6 p-6 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-forest-900 text-sm">Digital Travel Clearance Certificate</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Awaiting Input</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Complete the form on the left to generate your printable Digital Clearance Certificate (`RBD-PASS-XXXXXX`), readiness score, missing document alerts, seasonal monsoon report, and district Tourist Police hotline.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-route" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 2 OF 6 • MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Smart Route &amp; Transit Feasibility Analyzer</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Geographically orders multi-destination stops, compares Bus, Train, Flight, and River Launch fares (BDT), adds +20% congestion buffer, and plots your route on the map.</p>
+        </div>
+        <button onclick="openPage('planner')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Back to Trip Planner
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="analyzeRouteFeasibility(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Configure Multi-Stop Journey</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Starting Location</label>
+              <select id="route-origin-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Dhaka">Dhaka</option>
+                <option value="Chattogram">Chattogram</option>
+                <option value="Sylhet">Sylhet</option>
+                <option value="Khulna">Khulna</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Travel Budget (BDT ৳)</label>
+              <input id="route-budget-input" type="number" min="1500" step="500" value="12000" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Select Multiple Destinations</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-cream-50 p-3 rounded-xl border border-cream-300">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Cox's Bazar" checked> <span>Cox's Bazar</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Saint Martin's" checked> <span>Saint Martin's</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sajek Valley"> <span>Sajek Valley</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Srimangal"> <span>Srimangal</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Sundarbans"> <span>Sundarbans</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Paharpur"> <span>Paharpur</span></label>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Departing Date</label>
+              <input id="route-depart-input" type="date" value="2026-12-16" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Returning Date</label>
+              <input id="route-return-input" type="date" value="2026-12-19" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Optimize Route &amp; Compare All 4 Transport Modes
+          </button>
+        </form>
+
+        <div id="route-feasibility-output" class="lg:col-span-6 p-6 rounded-3xl bg-cream-200/80 border border-cream-300 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900 text-sm">Optimized Multi-Destination Route &amp; Comparison Report</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-bold text-[10px]">Ready</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Select your starting city, multiple destinations, dates, and BDT budget to geographically sequence stops, compare Bus, Train, Flight, and Water Launch costs, and preview the polyline on the interactive map.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 3: 8-DIVISION TRAVEL PASSPORT & ECO-TRACKER    -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-passport" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-300 pb-5">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 3 OF 6 • SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3.5 py-2 rounded-2xl bg-forest-50 border border-forest-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-forest-700 block">Divisions Explored</span>
+            <span id="passport-division-score" class="text-base font-extrabold text-forest-900">2 / 8 (25%)</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-amber-800 block">Eco-Steward Score</span>
+            <span id="passport-eco-score" class="text-base font-extrabold text-amber-900">85 pts</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-right">
+            <span class="text-[10px] font-bold uppercase text-sky-800 block">Est. Carbon Footprint</span>
+            <span id="passport-carbon-score" class="text-base font-extrabold text-sky-950">26 kg CO₂</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-white border border-cream-300 rounded-3xl p-6 space-y-3 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 block text-sm">Log Visited Destination &amp; Eco-Evidence</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Administrative Division</label>
+              <select id="passport-division-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+                <option value="Dhaka">Dhaka Division</option>
+                <option value="Chattogram">Chattogram Division</option>
+                <option value="Sylhet">Sylhet Division</option>
+                <option value="Khulna">Khulna Division</option>
+                <option value="Rajshahi">Rajshahi Division</option>
+                <option value="Barishal">Barishal Division</option>
+                <option value="Rangpur">Rangpur Division</option>
+                <option value="Mymensingh">Mymensingh Division</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Visited Destination</label>
+              <input id="passport-spot-input" type="text" required placeholder="e.g. Tanguar Haor, Sunamganj" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Visit Date</label>
+              <input id="passport-date-input" type="date" value="2026-12-04" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Duration (Days)</label>
+              <input id="passport-duration-input" type="number" min="1" max="30" value="3" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Transportation</label>
+              <select id="passport-transport-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+                <option value="train">Intercity Train (Low CO₂)</option>
+                <option value="bus">Public Coach Bus</option>
+                <option value="launch">River Launch</option>
+                <option value="flight">Domestic Flight</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Photo / Timestamp Evidence (Optional)</label>
+            <input id="passport-photo-input" type="file" accept="image/*" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-[11px]">
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <span class="block font-bold text-slate-700">Waste Management &amp; Eco-Activities (+15 pts each):</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+              <span class="text-slate-600">Carried back all non-biodegradable plastic waste</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+              <span class="text-slate-600">Used reusable bottle &amp; respected local heritage trails</span>
+            </label>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Verify Visit, Compute Carbon &amp; Update Passport
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 space-y-4 text-xs">
+          <div class="p-5 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-forest-900 text-sm">8-Division Exploration Progress Map (<span id="passport-total-destinations">2</span> Destinations Visited)</span>
+              <span id="passport-tier-badge" class="px-3 py-1 rounded-full bg-forest-700 text-white text-[10px] font-bold">Badge: Regional Explorer</span>
+            </div>
+            <div id="passport-divisions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-white border border-cream-300 space-y-2.5">
+            <span class="font-extrabold text-slate-900 text-sm block">Verified Travel Passport Stamps &amp; Carbon Log</span>
+            <div id="passport-logs-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-briefing" class="app-page hidden">
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 4 OF 6 • TOUR GUIDE EXPEDITION PROTOCOL</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guided Expedition Safety &amp; Permit Briefing Generator</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Calculates required 1:8 co-guides, compares available safety equipment against required inventory, flags shortages, and creates a shareable traveler briefing.</p>
+        </div>
+        <button onclick="openPage('guide')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+          &larr; Guide Portal
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="generateGuideExpeditionBriefing(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+          <span class="font-extrabold text-slate-900 text-sm block">Expedition Parameters &amp; Equipment Check</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Destination Zone</label>
+              <select id="guide-brief-zone" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+                <option value="Sundarbans Waterway">Sundarbans Waterway</option>
+                <option value="Sajek & CHT Hills">Sajek &amp; CHT Hills</option>
+                <option value="Saint Martin's Island">Saint Martin's Island</option>
+                <option value="Lawachara Trail">Lawachara Rainforest</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Expedition Date</label>
+              <input id="guide-brief-date" type="date" value="2026-12-20" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Starting Point</label>
+              <input id="guide-brief-start" type="text" value="Mongla Jetty, Khulna" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Group Size</label>
+              <input id="guide-brief-size" type="number" min="1" max="50" value="12" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Traveler Age Distribution</label>
+              <select id="guide-brief-profile" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+                <option value="Standard Adults">Standard Adults (18–55)</option>
+                <option value="Family (Seniors/Kids)">Family with Seniors &amp; Kids</option>
+                <option value="Foreign Nationals">Foreign Nationals Group</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Available Life Jackets / Kits</label>
+              <input id="guide-brief-avail-gear" type="number" min="0" max="60" value="10" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+            Compute Co-Guides, Equipment Shortage &amp; Risk Briefing
+          </button>
+        </form>
+
+        <div id="guide-briefing-output" class="lg:col-span-6 p-6 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-forest-900 text-sm">Pre-Trip Safety &amp; Permit Briefing Sheet</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Ready</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">Enter your expedition zone, date, starting point, group size, demographic profile, and available safety gear count to generate a 1:8 guide ratio &amp; equipment shortage report.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 5: GUIDE CREDENTIAL INTEGRITY & TRUST PIPELINE -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-verification" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 5 OF 6 • GUIDE &harr; ADMIN GOVERNANCE WORKFLOW</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guide Credential Integrity &amp; Trust-Score Pipeline</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Validates Smart NID uniqueness, BPC/CHT license format, supporting documents, trust score (%), and publishes verified guides live to the public directory.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openPage('guides')" class="bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold px-4 py-2 rounded-full text-xs transition">
+            View Public Guides Directory &rarr;
+          </button>
+          <button onclick="openPage('admin')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition">
+            Admin Desk
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-2xs">
+        <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm">BPC &amp; CHT Guide Verification Queue</h3>
+            <p class="text-[11px] text-slate-500">Approve, request revision, or reject incoming Tour Guide credential applications.</p>
+          </div>
+          <span class="text-[11px] font-semibold text-forest-800 bg-forest-100 px-3 py-1 rounded-full">Automated NID &amp; License Integrity Check</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-cream-100 text-slate-500 font-bold border-b border-cream-200">
+              <tr>
+                <th class="px-5 py-3.5">Applicant &amp; NID</th>
+                <th class="px-5 py-3.5">Region &amp; License</th>
+                <th class="px-5 py-3.5">Credential Integrity &amp; Trust Score</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Governance Decision</th>
+              </tr>
+            </thead>
+            <tbody id="admin-guide-verification-tbody" class="divide-y divide-cream-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DEDICATED FEATURE PAGE 6: 8-DIVISION TOURISM COVERAGE & GAP ANALYZER  -->
+  <!-- ===================================================================== -->
+  <div id="page-feature-coverage" class="app-page hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 6 OF 6 • NATIONAL ANALYTICS &amp; GAP DETECTION</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Computes division coverage %, destination density, verified guide distribution, regional demand statistics, and flags under-served divisions.</p>
         </div>
         <div class="flex items-center gap-2.5">
           <div class="px-4 py-2 rounded-2xl bg-forest-100 border border-forest-200 text-right">
@@ -1875,10 +2097,16 @@
             <span class="text-[10px] font-bold uppercase text-amber-800 block">National Avg Rating</span>
             <span id="admin-national-avg-rating" class="text-lg font-extrabold text-amber-900">★ 4.8</span>
           </div>
+          <button onclick="openPage('admin')" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2.5 rounded-full text-xs transition">
+            Admin Desk
+          </button>
         </div>
       </div>
-      <div id="admin-division-coverage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-    </div>
+
+      <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs shadow-2xs">
+        <div id="admin-division-coverage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </main>
   </div>
 
   <!-- ================= EDITORIAL FOOTER & MOBILE BOTTOM DOCK ================= -->
@@ -3322,6 +3550,13 @@
           : 'nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition';
       });
 
+      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-page') === pageName;
+        btn.className = isTarget
+          ? 'feature-pill-btn px-3 py-1 rounded-full bg-forest-700 text-white border border-forest-800 font-bold whitespace-nowrap flex-shrink-0 transition'
+          : 'feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition';
+      });
+
       document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
         const isTarget = btn.getAttribute('data-page') === pageName;
         btn.className = isTarget
@@ -3330,7 +3565,10 @@
       });
 
       if (pageName === 'map') setTimeout(() => initOrRefreshLeafletMap(), 80);
-      if (pageName === 'admin') refreshAdminPanels();
+      if (pageName === 'admin' || pageName === 'feature-verification' || pageName === 'feature-coverage') {
+        refreshAdminPanels();
+      }
+      if (pageName === 'feature-passport') renderTravelPassport();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3751,28 +3989,28 @@
       } catch (err) {}
 
       document.getElementById('permit-pass-output').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest-200 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest-200 pb-2.5">
           <div>
             <span class="font-mono text-[10px] font-bold text-forest-800 block">CERT ID: ${certId} • ${travelDate}</span>
-            <span class="font-extrabold text-forest-900 text-sm">${dest} (${stay})</span>
+            <span class="font-extrabold text-forest-900 text-base">${dest} (${stay})</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full ${badgeClass} font-bold text-[10px]">${statusLabel}</span>
-            <button type="button" onclick="printPermitCertificate()" class="px-2.5 py-1 rounded-full bg-white hover:bg-cream-100 text-forest-900 border border-forest-300 font-bold text-[10px] transition" title="Print or Save PDF Certificate">
+            <button type="button" onclick="printPermitCertificate()" class="px-3 py-1 rounded-full bg-white hover:bg-cream-100 text-forest-900 border border-forest-300 font-bold text-[10px] transition" title="Print or Save PDF Certificate">
               <i class="fa-solid fa-print mr-1"></i> Print Pass
             </button>
           </div>
         </div>
-        ${missingDocAlert ? `<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-[11px] font-bold"><i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> ${missingDocAlert}</div>` : ''}
-        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
-          <div class="bg-white/80 p-2 rounded-xl"><span class="text-slate-500 block">Readiness Score</span><strong class="text-forest-900 text-sm">${score}%</strong></div>
-          <div class="bg-white/80 p-2 rounded-xl"><span class="text-slate-500 block">Emergency Contact</span><strong class="text-slate-900">${emergency}</strong></div>
+        ${missingDocAlert ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-[11px] font-bold"><i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> ${missingDocAlert}</div>` : ''}
+        <div class="grid grid-cols-2 gap-2.5 text-[11px] pt-1">
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Readiness Score</span><strong class="text-forest-900 text-base">${score}%</strong></div>
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Emergency Contact</span><strong class="text-slate-900">${emergency}</strong></div>
         </div>
-        <p class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">${seasonalRisk}</p>
+        <p class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">${seasonalRisk}</p>
         <ul class="list-disc pl-4 space-y-1 text-slate-700">
           ${checklist.map(r => `<li>${r}</li>`).join('')}
         </ul>
-        <p class="font-mono text-[10px] font-bold text-forest-900 pt-1"><i class="fa-solid fa-phone-volume mr-1"></i> ${hotline}</p>
+        <p class="font-mono text-[11px] font-bold text-forest-900 pt-1"><i class="fa-solid fa-phone-volume mr-1"></i> ${hotline}</p>
       `;
       showToast(`Issued Digital Clearance Pass ${certId}!`);
     }
@@ -3908,30 +4146,30 @@
       const routeSequence = lastOptimizedRouteStops.join(' → ');
 
       document.getElementById('route-feasibility-output').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 pb-2.5">
           <div>
             <span class="text-[10px] font-bold uppercase text-forest-800 block">GEOGRAPHICALLY OPTIMIZED SEQUENCE (${diffDays} DAYS)</span>
-            <span class="font-extrabold text-slate-900">${routeSequence}</span>
+            <span class="font-extrabold text-slate-900 text-sm">${routeSequence}</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-900 font-bold text-[10px]">${statusText}</span>
-            <button type="button" onclick="previewOptimizedRouteOnMap()" class="px-2.5 py-1 rounded-full bg-forest-700 hover:bg-forest-800 text-white font-bold text-[10px] transition">
+            <button type="button" onclick="previewOptimizedRouteOnMap()" class="px-3 py-1 rounded-full bg-forest-700 hover:bg-forest-800 text-white font-bold text-[10px] transition">
               <i class="fa-solid fa-map-location-dot mr-1"></i> View Route on Map
             </button>
           </div>
         </div>
-        <div class="space-y-1 pt-1">
+        <div class="space-y-1.5 pt-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-700">
             <span>Recommended: ${bestAffordable.name} (incl. +${bufferHours}h buffer)</span>
             <span>Transit Load: ${transitLoad}%</span>
           </div>
-          <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
             <div class="h-full ${barColor}" style="width: ${transitLoad}%"></div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px]">
           ${modes.map(m => `
-            <div class="p-2 rounded-xl bg-white border ${m.name === bestAffordable.name ? 'border-forest-700 font-bold' : 'border-cream-300'}">
+            <div class="p-2.5 rounded-xl bg-white border ${m.name === bestAffordable.name ? 'border-forest-700 font-bold' : 'border-cream-300'}">
               <span class="block text-slate-900 truncate">${m.name}</span>
               <span class="font-mono text-[10px] ${m.cost <= budget ? 'text-forest-700' : 'text-red-600'}">৳${m.cost.toLocaleString()} • ${m.hours}h</span>
             </div>
@@ -4040,7 +4278,7 @@
         grid.innerHTML = ALL_BD_DIVISIONS.map(div => {
           const visited = uniqueDivisions.has(div);
           return `
-            <div class="p-2.5 rounded-xl border ${visited ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-300'} flex items-center justify-between">
+            <div class="p-3 rounded-xl border ${visited ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-300'} flex items-center justify-between">
               <span class="font-bold">${div}</span>
               <i class="fa-solid ${visited ? 'fa-circle-check text-emerald-300' : 'fa-circle text-cream-300'}"></i>
             </div>
@@ -4050,7 +4288,7 @@
 
       if (logsList) {
         logsList.innerHTML = passportVisits.map(v => `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-cream-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-cream-50 px-3.5 py-2.5 rounded-xl border border-cream-300">
             <div>
               <span class="font-bold text-slate-900">${v.spot}</span>
               <span class="text-[10px] text-forest-700 font-bold ml-1.5">(${v.division} • ${v.duration || 2}d via ${(v.transport || 'train').toUpperCase()})</span>
@@ -4975,7 +5213,6 @@
       reader.onload = () => {
         const imgObj = new Image();
         imgObj.onload = () => {
-          // Compress & resize avatar to max 320px so it stores cleanly in FreeDB MySQL & localStorage
           const maxDim = 320;
           let width = imgObj.width;
           let height = imgObj.height;
@@ -5145,25 +5382,25 @@
       const out = document.getElementById('guide-briefing-output');
       out.classList.remove('hidden');
       out.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest-200 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest-200 pb-2.5">
           <div>
             <span class="font-mono text-[10px] font-bold text-forest-800 block">${expDate} • START: ${startPoint}</span>
-            <span class="font-extrabold text-forest-900 text-sm">Pre-Trip Safety &amp; Permit Briefing: ${zone}</span>
+            <span class="font-extrabold text-forest-900 text-base">Pre-Trip Safety &amp; Permit Briefing: ${zone}</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="px-2.5 py-0.5 rounded-full ${riskBadge} text-[10px] font-bold">${riskLevel}</span>
-            <button type="button" onclick="copyGuideBriefingForGroup()" class="px-2.5 py-1 rounded-full bg-white hover:bg-cream-100 text-forest-900 border border-forest-300 font-bold text-[10px] transition">
+            <button type="button" onclick="copyGuideBriefingForGroup()" class="px-3 py-1 rounded-full bg-white hover:bg-cream-100 text-forest-900 border border-forest-300 font-bold text-[10px] transition">
               <i class="fa-regular fa-copy mr-1"></i> Copy Briefing for Group
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
-          <div class="bg-white/80 p-2 rounded-xl"><span class="text-slate-500 block">Guide Staffing (1:8)</span><strong class="text-forest-900">${coGuides} Certified Guide(s)</strong></div>
-          <div class="bg-white/80 p-2 rounded-xl"><span class="text-slate-500 block">Required ${gearLabel}</span><strong class="text-slate-900">${requiredGearCount} Units (Have ${availGear})</strong></div>
-          <div class="bg-white/80 p-2 rounded-xl"><span class="text-slate-500 block">Inventory Status</span><strong class="${shortage > 0 ? 'text-red-600' : 'text-emerald-700'}">${shortage > 0 ? `Shortage: -${shortage} Units` : 'Fully Stocked'}</strong></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Guide Staffing (1:8)</span><strong class="text-forest-900">${coGuides} Certified Guide(s)</strong></div>
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Required ${gearLabel}</span><strong class="text-slate-900">${requiredGearCount} Units (Have ${availGear})</strong></div>
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Inventory Status</span><strong class="${shortage > 0 ? 'text-red-600' : 'text-emerald-700'}">${shortage > 0 ? `Shortage: -${shortage} Units` : 'Fully Stocked'}</strong></div>
         </div>
         <p class="text-slate-700 pt-1"><strong>Permit &amp; Checkpoint Directive:</strong> ${compliance}</p>
-        <p class="font-mono text-[10px] font-bold text-forest-900">District Emergency Support: Tourist Police +880 1320-169999 • Coast Guard / SOS 999</p>
+        <p class="font-mono text-[11px] font-bold text-forest-900">District Emergency Support: Tourist Police +880 1320-169999 • Coast Guard / SOS 999</p>
       `;
       showToast('Expedition safety & equipment briefing generated!');
     }
@@ -5252,8 +5489,6 @@
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`admin-panel-${tab}`);
       if (target) target.classList.remove('hidden');
-
-      if (tab === 'coverage') renderAdminDivisionCoverage();
     }
 
     function renderAdminGuideVerificationQueue() {
