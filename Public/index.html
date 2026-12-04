@@ -136,12 +136,59 @@
     body.dark-mode .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);
     }
+    body.dark-mode .leaflet-popup-content-wrapper,
+    body.dark-mode .leaflet-popup-tip {
+      background-color: #141414 !important;
+      color: #F5F5F5 !important;
+      border: 1px solid #2A2A2A;
+    }
+    body.dark-mode .leaflet-bar a {
+      background-color: #141414 !important;
+      color: #F5F5F5 !important;
+      border-color: #2A2A2A !important;
+    }
 
     .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5CE; border-radius: 9999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #leaflet-map-canvas { z-index: 10; }
+    #leaflet-map-canvas {
+      position: relative;
+      z-index: 10;
+      min-height: 380px;
+      background-color: #E8E3D8;
+    }
+    #leaflet-map-canvas .leaflet-tile,
+    #leaflet-map-canvas .leaflet-marker-icon,
+    #leaflet-map-canvas .leaflet-marker-shadow {
+      max-width: none !important;
+      max-height: none !important;
+    }
+    .roambd-pin-wrapper {
+      background: transparent !important;
+      border: none !important;
+    }
+    .roambd-pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px 9999px 9999px 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .roambd-pin i {
+      transform: rotate(45deg);
+      font-size: 12px;
+    }
+    .roambd-pin.is-active {
+      transform: rotate(-45deg) scale(1.2);
+      box-shadow: 0 0 0 4px rgba(33, 104, 76, 0.28), 0 6px 16px rgba(15, 23, 42, 0.45);
+    }
 
     @keyframes modalSlideUp {
       from { opacity: 0; transform: translateY(14px) scale(0.985); }
@@ -3249,7 +3296,9 @@
           : 'mobile-dock-btn flex flex-col items-center justify-center py-1 text-slate-500 hover:text-forest-700';
       });
 
-      if (pageName === 'map') setTimeout(() => initOrRefreshLeafletMap(), 80);
+      if (pageName === 'map') {
+        requestAnimationFrame(() => setTimeout(() => initOrRefreshLeafletMap(), 60));
+      }
       if (pageName === 'admin') refreshAdminPanels();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3863,9 +3912,10 @@
     function previewOptimizedRouteOnMap() {
       if (!lastOptimizedRouteStops || lastOptimizedRouteStops.length < 2) return;
       openPage('map');
-      setTimeout(() => {
-        initOrRefreshLeafletMap();
+      setTimeout(async () => {
+        await initOrRefreshLeafletMap({ skipAutoCenter: true });
         if (!leafletMap || !window.L) return;
+        leafletMap.invalidateSize();
         if (routePolylineLayer) leafletMap.removeLayer(routePolylineLayer);
 
         const latLngs = lastOptimizedRouteStops
@@ -4574,9 +4624,139 @@
 
     let activeMapRegion = 'coxs';
     let activeMapPinFilter = 'all';
+    let activeMapRadiusKm = 10;
+    let activeGpsCoords = null;
+    let selectedMapPoiIndex = 0;
     let leafletMap = null;
+    let leafletTileLayer = null;
     let leafletMarkersLayer = null;
+    let leafletRadiusCircle = null;
+    let leafletMarkerRefs = [];
     let userLocationMarker = null;
+    let leafletResizeObserver = null;
+    let leafletLoadPromise = null;
+
+    const MAP_TILE_PROVIDERS = [
+      {
+        name: 'Carto Voyager',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        options: { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }
+      },
+      {
+        name: 'OpenStreetMap',
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
+      }
+    ];
+    let activeTileProviderIndex = 0;
+
+    function ensureLeafletLoaded() {
+      if (window.L) return Promise.resolve(true);
+      if (leafletLoadPromise) return leafletLoadPromise;
+
+      const fallbacks = [
+        {
+          css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+          js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
+        },
+        {
+          css: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
+          js: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'
+        }
+      ];
+
+      leafletLoadPromise = (async () => {
+        for (const cdn of fallbacks) {
+          if (window.L) return true;
+          try {
+            if (!document.querySelector(`link[href="${cdn.css}"]`)) {
+              const link = document.createElement('link');
+              link.rel = 'stylesheet';
+              link.href = cdn.css;
+              document.head.appendChild(link);
+            }
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = cdn.js;
+              s.async = true;
+              s.onload = () => resolve();
+              s.onerror = () => reject(new Error('CDN failed'));
+              document.head.appendChild(s);
+            });
+            if (window.L) return true;
+          } catch (e) {}
+        }
+        return Boolean(window.L);
+      })();
+
+      return leafletLoadPromise;
+    }
+
+    function attachTileLayerWithFallback(map) {
+      if (!map || !window.L) return;
+      if (leafletTileLayer) {
+        map.removeLayer(leafletTileLayer);
+      }
+      const provider = MAP_TILE_PROVIDERS[activeTileProviderIndex] || MAP_TILE_PROVIDERS[0];
+      let errorCount = 0;
+      leafletTileLayer = L.tileLayer(provider.url, provider.options).addTo(map);
+      leafletTileLayer.on('tileerror', () => {
+        errorCount += 1;
+        if (errorCount >= 3 && activeTileProviderIndex < MAP_TILE_PROVIDERS.length - 1) {
+          activeTileProviderIndex += 1;
+          attachTileLayerWithFallback(map);
+        }
+      });
+    }
+
+    function createPoiDivIcon(type, isActive = false) {
+      const config = {
+        attraction: { bg: '#184D38', icon: 'fa-mountain-sun' },
+        stay: { bg: '#B45309', icon: 'fa-utensils' },
+        emergency: { bg: '#DC2626', icon: 'fa-shield-halved' }
+      };
+      const style = config[type] || config.attraction;
+      return L.divIcon({
+        className: 'roambd-pin-wrapper',
+        html: `<div class="roambd-pin ${isActive ? 'is-active' : ''}" style="background-color:${style.bg};"><i class="fa-solid ${style.icon}"></i></div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -30]
+      });
+    }
+
+    function parseRadiusKm(radiusText) {
+      const parsed = parseFloat(String(radiusText || '10').replace(/[^\d.]/g, ''));
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 10;
+    }
+
+    function getRadiusZoomLevel(radiusKm) {
+      if (radiusKm <= 5) return 13;
+      if (radiusKm <= 10) return 12;
+      if (radiusKm <= 25) return 11;
+      return 10;
+    }
+
+    function drawMapRadiusCircle(fitToCircle = false) {
+      if (!leafletMap || !window.L) return;
+      const region = MAP_REGIONS_DATA[activeMapRegion];
+      const center = activeGpsCoords || region.center;
+      if (leafletRadiusCircle) {
+        leafletMap.removeLayer(leafletRadiusCircle);
+      }
+      leafletRadiusCircle = L.circle(center, {
+        radius: activeMapRadiusKm * 1000,
+        color: '#21684C',
+        weight: 1.5,
+        dashArray: '5, 5',
+        fillColor: '#21684C',
+        fillOpacity: 0.07
+      }).addTo(leafletMap);
+
+      if (fitToCircle && !routePolylineLayer) {
+        leafletMap.fitBounds(leafletRadiusCircle.getBounds(), { padding: [24, 24], maxZoom: getRadiusZoomLevel(activeMapRadiusKm) });
+      }
+    }
 
     function locateUserOnMap() {
       if (!navigator.geolocation) {
@@ -4585,9 +4765,10 @@
       }
       showToast('Detecting your current GPS coordinates...');
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
+        async (pos) => {
           const { latitude, longitude } = pos.coords;
-          initOrRefreshLeafletMap();
+          activeGpsCoords = [latitude, longitude];
+          await initOrRefreshLeafletMap({ skipAutoCenter: true });
           if (leafletMap && window.L) {
             if (userLocationMarker) leafletMap.removeLayer(userLocationMarker);
             userLocationMarker = L.circleMarker([latitude, longitude], {
@@ -4598,50 +4779,109 @@
               opacity: 1,
               fillOpacity: 0.95
             }).addTo(leafletMap).bindPopup('<strong>Your Current GPS Location</strong>').openPopup();
-            leafletMap.setView([latitude, longitude], 14);
+            drawMapRadiusCircle(false);
+            leafletMap.setView([latitude, longitude], getRadiusZoomLevel(activeMapRadiusKm));
           }
           document.getElementById('map-region-heading').innerText = 'Your Current GPS Location';
-          document.getElementById('map-badge-overlay').innerText = `${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E`;
+          document.getElementById('map-badge-overlay').innerText = `${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E • ${activeMapRadiusKm} km`;
           showToast('Centered map on your live GPS location!');
         },
-        () => {
-          showToast('Location permission denied — showing regional map.');
+        (err) => {
+          const reason = err && err.code === 1
+            ? 'Location permission denied — showing regional map.'
+            : 'Unable to detect GPS right now — showing regional map.';
+          showToast(reason);
         },
-        { timeout: 6000 }
+        { enableHighAccuracy: true, timeout: 7000 }
       );
     }
 
-    function initOrRefreshLeafletMap() {
+    async function initOrRefreshLeafletMap(options = {}) {
       const container = document.getElementById('leaflet-map-canvas');
-      if (!container || !window.L) return;
+      if (!container) return;
 
-      const region = MAP_REGIONS_DATA[activeMapRegion];
+      const region = MAP_REGIONS_DATA[activeMapRegion] || MAP_REGIONS_DATA.coxs;
+      if (!options.skipAutoCenter && !routePolylineLayer && !activeGpsCoords) {
+        const headingEl = document.getElementById('map-region-heading');
+        const overlayEl = document.getElementById('map-badge-overlay');
+        if (headingEl) headingEl.innerText = region.name;
+        if (overlayEl) overlayEl.innerText = `${region.name} • ${activeMapRadiusKm} km`;
+      }
+
+      const loaded = await ensureLeafletLoaded();
+      if (!loaded || !window.L) {
+        container.innerHTML = `
+          <div class="w-full h-full min-h-[380px] flex flex-col items-center justify-center text-center p-6 bg-cream-100 text-slate-700 space-y-2">
+            <i class="fa-solid fa-map-location-dot text-3xl text-forest-700"></i>
+            <p class="text-sm font-bold text-slate-900">Interactive Map Tiles Unavailable Offline</p>
+            <p class="text-xs text-slate-500 max-w-md">Connect to the internet to load live map tiles, or select any verified spot from the sidebar to open directions on OpenStreetMap.</p>
+          </div>
+        `;
+        renderMapPois({ pan: false });
+        return;
+      }
+
       if (!leafletMap) {
-        leafletMap = L.map('leaflet-map-canvas').setView(region.center, region.zoom);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(leafletMap);
+        container.innerHTML = '';
+        leafletMap = L.map('leaflet-map-canvas', { zoomControl: true }).setView(region.center, region.zoom);
+        attachTileLayerWithFallback(leafletMap);
         leafletMarkersLayer = L.layerGroup().addTo(leafletMap);
-      } else {
-        leafletMap.invalidateSize();
-        if (!routePolylineLayer) {
+
+        if (window.ResizeObserver && !leafletResizeObserver) {
+          leafletResizeObserver = new ResizeObserver(() => {
+            if (leafletMap) leafletMap.invalidateSize();
+          });
+          leafletResizeObserver.observe(container);
+        }
+      }
+
+      leafletMap.invalidateSize();
+      setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 180);
+
+      renderMapPois({ pan: false });
+
+      if (!options.skipAutoCenter && !routePolylineLayer && !activeGpsCoords) {
+        drawMapRadiusCircle(false);
+        const filteredPois = region.pois.filter(p => activeMapPinFilter === 'all' || p.type === activeMapPinFilter);
+        if (filteredPois.length > 1) {
+          const bounds = L.latLngBounds(filteredPois.map(p => [p.lat, p.lng]));
+          bounds.extend(region.center);
+          leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: region.zoom });
+        } else {
           leafletMap.setView(region.center, region.zoom);
         }
       }
-      renderMapPois();
     }
 
-    function renderMapPois() {
-      const region = MAP_REGIONS_DATA[activeMapRegion];
+    function renderMapPois(options = {}) {
+      const region = MAP_REGIONS_DATA[activeMapRegion] || MAP_REGIONS_DATA.coxs;
       const filteredPois = region.pois.filter(p => activeMapPinFilter === 'all' || p.type === activeMapPinFilter);
+      const refCenter = activeGpsCoords || region.center;
 
+      if (selectedMapPoiIndex >= filteredPois.length) {
+        selectedMapPoiIndex = 0;
+      }
+
+      leafletMarkerRefs = [];
       if (leafletMarkersLayer && window.L) {
         leafletMarkersLayer.clearLayers();
         filteredPois.forEach((poi, idx) => {
-          const marker = L.marker([poi.lat, poi.lng]).addTo(leafletMarkersLayer);
-          marker.bindPopup(`<strong>${poi.title}</strong><br><span style="font-size:11px;">${poi.badge}</span>`);
-          marker.on('click', () => selectMapPoi(idx));
+          const isSelected = idx === selectedMapPoiIndex;
+          const marker = L.marker([poi.lat, poi.lng], {
+            icon: createPoiDivIcon(poi.type, isSelected),
+            zIndexOffset: isSelected ? 500 : 0
+          }).addTo(leafletMarkersLayer);
+          const km = haversineKm(refCenter, [poi.lat, poi.lng]);
+          marker.bindPopup(`
+            <div style="min-width:160px;">
+              <strong>${poi.title}</strong><br>
+              <span style="font-size:11px;opacity:0.8;">${poi.badge} • ${km.toFixed(1)} km from center</span>
+            </div>
+          `);
+          marker.on('click', () => selectMapPoi(idx, { pan: true, openPopup: true }));
+          leafletMarkerRefs.push(marker);
         });
       }
 
@@ -4649,62 +4889,139 @@
       const countEl = document.getElementById('map-spots-count');
       if (countEl) countEl.innerText = `Nearby Verified Spots (${filteredPois.length})`;
       if (sidebar) {
-        sidebar.innerHTML = filteredPois.map((poi, idx) => `
-          <div onclick="selectMapPoi(${idx})" class="bg-white hover:border-forest-600 border border-cream-300 rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition shadow-2xs">
-            <img src="${poi.img}" referrerpolicy="no-referrer" alt="${poi.title}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/120x120/184D38/F8F7F3?text=Pin'">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold uppercase text-forest-700 truncate">${poi.badge}</span>
-                <span class="text-[10px] font-bold text-amber-600 flex-shrink-0"><i class="fa-solid fa-star"></i> ${poi.rating}</span>
-              </div>
-              <h5 class="font-extrabold text-slate-900 text-xs truncate">${poi.title}</h5>
-              <p class="text-[11px] text-slate-500 truncate mt-0.5">${poi.desc}</p>
+        if (filteredPois.length === 0) {
+          sidebar.innerHTML = `
+            <div class="bg-white border border-cream-300 rounded-2xl p-4 text-center text-xs text-slate-500">
+              No spots match this category filter in ${region.name}.
             </div>
-          </div>
-        `).join('');
+          `;
+        } else {
+          sidebar.innerHTML = filteredPois.map((poi, idx) => {
+            const isSelected = idx === selectedMapPoiIndex;
+            const km = haversineKm(refCenter, [poi.lat, poi.lng]);
+            const withinRadius = km <= activeMapRadiusKm;
+            return `
+              <div onclick="selectMapPoi(${idx}, { pan: true, openPopup: true })" data-poi-index="${idx}" class="map-sidebar-card ${isSelected ? 'bg-forest-50 border-forest-700' : 'bg-white border-cream-300'} hover:border-forest-600 border rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition shadow-2xs">
+                <img src="${poi.img}" referrerpolicy="no-referrer" alt="${poi.title}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/120x120/184D38/F8F7F3?text=Pin'">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold uppercase text-forest-700 truncate">${poi.badge}</span>
+                    <span class="text-[10px] font-bold text-amber-600 flex-shrink-0"><i class="fa-solid fa-star"></i> ${poi.rating}</span>
+                  </div>
+                  <h5 class="font-extrabold text-slate-900 text-xs truncate">${poi.title}</h5>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${poi.desc}</p>
+                  <span class="inline-block text-[10px] font-mono mt-1 ${withinRadius ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${km.toFixed(1)} km ${withinRadius ? '• Inside radius' : '• Regional'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
-      if (filteredPois.length > 0 && !routePolylineLayer) selectMapPoi(0);
+      if (filteredPois.length > 0 && !routePolylineLayer) {
+        selectMapPoi(selectedMapPoiIndex, { pan: Boolean(options.pan), openPopup: false });
+      }
     }
 
-    function selectMapPoi(index) {
-      const region = MAP_REGIONS_DATA[activeMapRegion];
+    function selectMapPoi(index, options = { pan: true, openPopup: true }) {
+      const region = MAP_REGIONS_DATA[activeMapRegion] || MAP_REGIONS_DATA.coxs;
       const filteredPois = region.pois.filter(p => activeMapPinFilter === 'all' || p.type === activeMapPinFilter);
       const poi = filteredPois[index];
       if (!poi) return;
 
-      document.getElementById('map-card-badge').innerText = poi.badge;
+      selectedMapPoiIndex = index;
+      const refCenter = activeGpsCoords || region.center;
+      const km = haversineKm(refCenter, [poi.lat, poi.lng]);
+
+      document.getElementById('map-card-badge').innerText = `${poi.badge} (${km.toFixed(1)} km from hub)`;
       document.getElementById('map-card-title').innerText = poi.title;
       document.getElementById('map-card-desc').innerText = poi.desc;
       const metaEl = document.getElementById('map-card-meta');
       if (metaEl) metaEl.innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${poi.meta || 'Verified local landmark'}`;
       const dirLink = document.getElementById('map-card-directions');
       if (dirLink) dirLink.href = `https://www.openstreetmap.org/?mlat=${poi.lat}&mlon=${poi.lng}#map=15/${poi.lat}/${poi.lng}`;
-      if (leafletMap) leafletMap.panTo([poi.lat, poi.lng]);
+
+      document.querySelectorAll('.map-sidebar-card').forEach((card, cardIdx) => {
+        if (cardIdx === index) {
+          card.classList.remove('bg-white', 'border-cream-300');
+          card.classList.add('bg-forest-50', 'border-forest-700');
+        } else {
+          card.classList.remove('bg-forest-50', 'border-forest-700');
+          card.classList.add('bg-white', 'border-cream-300');
+        }
+      });
+
+      if (window.L && leafletMarkerRefs.length > 0) {
+        leafletMarkerRefs.forEach((marker, mIdx) => {
+          const targetPoi = filteredPois[mIdx];
+          if (targetPoi) marker.setIcon(createPoiDivIcon(targetPoi.type, mIdx === index));
+          marker.setZIndexOffset(mIdx === index ? 500 : 0);
+        });
+      }
+
+      if (leafletMap && options.pan !== false) {
+        const targetZoom = Math.max(leafletMap.getZoom(), 13);
+        leafletMap.setView([poi.lat, poi.lng], targetZoom, { animate: true });
+        if (options.openPopup !== false && leafletMarkerRefs[index]) {
+          leafletMarkerRefs[index].openPopup();
+        }
+      }
     }
 
     function switchMapRegion(regionKey) {
       activeMapRegion = regionKey;
-      const region = MAP_REGIONS_DATA[regionKey];
-      const radius = document.getElementById('map-radius-select')?.value || '10 km';
+      activeGpsCoords = null;
+      selectedMapPoiIndex = 0;
+      if (routePolylineLayer && leafletMap) {
+        leafletMap.removeLayer(routePolylineLayer);
+        routePolylineLayer = null;
+        const clearBtn = document.getElementById('btn-clear-route-polyline');
+        if (clearBtn) {
+          clearBtn.classList.add('hidden');
+          clearBtn.classList.remove('inline-flex');
+        }
+      }
+      if (userLocationMarker && leafletMap) {
+        leafletMap.removeLayer(userLocationMarker);
+        userLocationMarker = null;
+      }
+      const region = MAP_REGIONS_DATA[regionKey] || MAP_REGIONS_DATA.coxs;
+      const radius = document.getElementById('map-radius-select')?.value || `${activeMapRadiusKm} km`;
+      activeMapRadiusKm = parseRadiusKm(radius);
       document.getElementById('map-region-heading').innerText = region.name;
       document.getElementById('map-badge-overlay').innerText = `${region.name} • ${radius}`;
       initOrRefreshLeafletMap();
     }
 
     function updateMapRadius(radiusText) {
-      const region = MAP_REGIONS_DATA[activeMapRegion];
+      activeMapRadiusKm = parseRadiusKm(radiusText);
+      const region = MAP_REGIONS_DATA[activeMapRegion] || MAP_REGIONS_DATA.coxs;
       document.getElementById('map-radius-label').innerText = `Within ${radiusText}`;
-      document.getElementById('map-badge-overlay').innerText = `${region.name} • ${radiusText}`;
+      document.getElementById('map-badge-overlay').innerText = activeGpsCoords
+        ? `${activeGpsCoords[0].toFixed(4)}°N, ${activeGpsCoords[1].toFixed(4)}°E • ${radiusText}`
+        : `${region.name} • ${radiusText}`;
+      drawMapRadiusCircle(true);
+      renderMapPois({ pan: false });
     }
 
     function filterMapPins(type, btn) {
       activeMapPinFilter = type;
+      selectedMapPoiIndex = 0;
       document.querySelectorAll('.map-filter-btn').forEach(b => {
         b.className = 'map-filter-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold hover:border-forest-600 transition whitespace-nowrap flex-shrink-0';
       });
       if (btn) btn.className = 'map-filter-btn bg-forest-700 text-white px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap flex-shrink-0';
-      renderMapPois();
+      renderMapPois({ pan: false });
+      if (leafletMap && window.L && !routePolylineLayer) {
+        const region = MAP_REGIONS_DATA[activeMapRegion] || MAP_REGIONS_DATA.coxs;
+        const filteredPois = region.pois.filter(p => activeMapPinFilter === 'all' || p.type === activeMapPinFilter);
+        if (filteredPois.length > 1) {
+          const bounds = L.latLngBounds(filteredPois.map(p => [p.lat, p.lng]));
+          leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: region.zoom });
+        } else if (filteredPois.length === 1) {
+          leafletMap.setView([filteredPois[0].lat, filteredPois[0].lng], 13);
+        }
+      }
     }
 
     // ================= 13. VERIFIED LOCAL GUIDES & EXPEDITION BRIEFING =================
