@@ -79,7 +79,6 @@
     }
     body.dark-mode #page-auth,
     body.dark-mode #main-navbar,
-    body.dark-mode #feature-subnav,
     body.dark-mode #mobile-bottom-nav,
     body.dark-mode #mobile-drawer-panel,
     body.dark-mode footer {
@@ -288,8 +287,8 @@
 
   <!-- ================= EDITORIAL TOP NAVIGATION BAR ================= -->
   <nav id="main-navbar" class="hidden bg-cream-100/95 backdrop-blur-md border-b border-cream-300/80 px-4 sm:px-8 py-3.5 sticky top-[31px] z-40">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 flex-shrink-0">
         <button onclick="toggleMobileDrawer(true)" class="lg:hidden w-9 h-9 rounded-full border border-cream-300 bg-white flex items-center justify-center text-forest-800 hover:bg-forest-50 transition" aria-label="Menu">
           <i class="fa-solid fa-bars text-sm"></i>
         </button>
@@ -302,15 +301,44 @@
         </button>
       </div>
 
-      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
-        <button type="button" data-page="home" data-i18n="nav_home" onclick="openPage('home')" class="nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 transition">Home</button>
-        <button type="button" data-page="explore" data-i18n="nav_explore" onclick="openPage('explore')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Explore</button>
-        <button type="button" data-page="planner" data-i18n="nav_planner" onclick="openPage('planner')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Trip planner</button>
-        <button type="button" data-page="map" data-i18n="nav_map" onclick="openPage('map')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Nearby map</button>
-        <button type="button" data-page="guides" data-i18n="nav_guides" onclick="openPage('guides')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition">Local guides</button>
+      <!-- Primary Header Navigation + Role-Specific Feature Links Beside Trip Planner & Nearby Map -->
+      <div id="tourist-nav-links" class="hidden lg:flex items-center gap-4 xl:gap-5 text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar py-0.5">
+        <button type="button" data-page="home" data-i18n="nav_home" onclick="openPage('home')" class="nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 whitespace-nowrap transition">Home</button>
+        <button type="button" data-page="explore" data-i18n="nav_explore" onclick="openPage('explore')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Explore</button>
+        <button type="button" data-page="planner" data-i18n="nav_planner" onclick="openPage('planner')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Trip planner</button>
+        <button type="button" data-page="map" data-i18n="nav_map" onclick="openPage('map')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Nearby map</button>
+        <button type="button" data-page="guides" data-i18n="nav_guides" onclick="openPage('guides')" class="nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">Local guides</button>
+
+        <span class="h-4 w-px bg-cream-300 mx-0.5 flex-shrink-0" aria-hidden="true"></span>
+
+        <!-- Tourist / Guest Only Header Features -->
+        <button type="button" data-page="feature-permit" data-roles="tourist,guest" onclick="openPage('feature-permit')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          Permit Pass
+        </button>
+        <button type="button" data-page="feature-route" data-roles="tourist,guest" onclick="openPage('feature-route')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          Route Analyzer
+        </button>
+        <button type="button" data-page="feature-passport" data-roles="tourist,guest" onclick="openPage('feature-passport')" class="nav-page-btn header-role-feature-btn hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          8-Division Passport
+        </button>
+
+        <!-- Tour Guide Only Header Features -->
+        <button type="button" data-page="feature-briefing" data-roles="guide" onclick="openPage('feature-briefing')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          Safety Briefing
+        </button>
+
+        <!-- Tour Guide & Admin Shared Feature -->
+        <button type="button" data-page="feature-verification" data-roles="guide,admin" onclick="openPage('feature-verification')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          Guide Verification
+        </button>
+
+        <!-- Admin Only Header Feature -->
+        <button type="button" data-page="feature-coverage" data-roles="admin" onclick="openPage('feature-coverage')" class="nav-page-btn header-role-feature-btn hidden hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition">
+          Coverage Analyzer
+        </button>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 flex-shrink-0">
         <button id="btn-return-admin-portal" onclick="openPage('admin')" class="hidden bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-3 py-1.5 rounded-full text-xs font-bold transition items-center gap-1.5">
           <i class="fa-solid fa-sliders text-purple-700"></i>
           <span class="hidden sm:inline">Admin Desk</span>
@@ -339,29 +367,6 @@
           </div>
         </button>
       </div>
-    </div>
-
-    <!-- DEDICATED 6-FEATURE QUICK PAGE LAUNCHER BAR -->
-    <div id="feature-subnav" class="max-w-7xl mx-auto mt-3 pt-2.5 border-t border-cream-300/70 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px]">
-      <span id="feature-subnav-label" class="text-[10px] font-extrabold uppercase tracking-wider text-forest-800 flex-shrink-0 mr-1"><i class="fa-solid fa-layer-group mr-1"></i>Role Tools:</span>
-      <button type="button" data-page="feature-permit" data-roles="tourist,guest" onclick="openPage('feature-permit')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        1. Permit &amp; Safety Pass
-      </button>
-      <button type="button" data-page="feature-route" data-roles="tourist,guest" onclick="openPage('feature-route')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        2. Route &amp; Transit Analyzer
-      </button>
-      <button type="button" data-page="feature-passport" data-roles="tourist,guest" onclick="openPage('feature-passport')" class="feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        3. 8-Division Passport
-      </button>
-      <button type="button" data-page="feature-briefing" data-roles="guide" onclick="openPage('feature-briefing')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        4. Guide Expedition Briefing
-      </button>
-      <button type="button" data-page="feature-verification" data-roles="guide,admin" onclick="openPage('feature-verification')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        5. Guide Credential Pipeline
-      </button>
-      <button type="button" data-page="feature-coverage" data-roles="admin" onclick="openPage('feature-coverage')" class="feature-pill-btn hidden px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition">
-        6. 8-Division Coverage Analyzer
-      </button>
     </div>
   </nav>
 
@@ -2738,7 +2743,8 @@
     function applyRoleBasedFeatureVisibility() {
       const role = getActiveUserRole();
 
-      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
+      // Show only role-authorized feature links inside the main top header
+      document.querySelectorAll('.header-role-feature-btn').forEach(btn => {
         const allowed = (btn.getAttribute('data-roles') || '').split(',');
         if (allowed.includes(role)) btn.classList.remove('hidden');
         else btn.classList.add('hidden');
@@ -2761,20 +2767,16 @@
         else card.classList.add('hidden');
       });
 
-      const subnavLabel = document.getElementById('feature-subnav-label');
       const homeHeading = document.getElementById('home-role-features-heading');
       const homeSub = document.getElementById('home-role-features-sub');
 
       if (role === 'admin') {
-        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-sliders mr-1 text-purple-700"></i>Admin Tools (2):';
         if (homeHeading) homeHeading.innerText = 'System Administrator Feature Workspaces';
         if (homeSub) homeSub.innerText = 'Restricted to System Administrator accounts (Features 5 & 6)';
       } else if (role === 'guide') {
-        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-compass mr-1 text-amber-700"></i>Guide Tools (2):';
         if (homeHeading) homeHeading.innerText = 'Verified Tour Guide Feature Workspaces';
         if (homeSub) homeSub.innerText = 'Restricted to Tour Guide accounts (Features 4 & 5)';
       } else {
-        if (subnavLabel) subnavLabel.innerHTML = '<i class="fa-solid fa-layer-group mr-1"></i>Explorer Tools (3):';
         if (homeHeading) homeHeading.innerText = 'Explorer Smart Feature Workspaces';
         if (homeSub) homeSub.innerText = 'Restricted to Tourist / Explorer accounts (Features 1, 2 & 3)';
       }
@@ -3166,27 +3168,14 @@
       }
 
       document.querySelectorAll('.nav-page-btn').forEach(btn => {
-        const isTarget = btn.getAttribute('data-page') === pageName;
-        btn.className = isTarget
-          ? 'nav-page-btn text-forest-800 font-bold border-b-2 border-forest-700 pb-1 transition'
-          : 'nav-page-btn hover:text-forest-800 pb-1 border-b-2 border-transparent transition';
-      });
-
-      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
         const isHidden = btn.classList.contains('hidden');
         const isTarget = btn.getAttribute('data-page') === pageName;
-        btn.className = `${isHidden ? 'hidden ' : ''}feature-pill-btn px-3 py-1 rounded-full ${
+        const isRoleFeature = btn.classList.contains('header-role-feature-btn');
+        btn.className = `${isHidden ? 'hidden ' : ''}nav-page-btn ${isRoleFeature ? 'header-role-feature-btn ' : ''}${
           isTarget
-            ? 'bg-forest-700 text-white border border-forest-800 font-bold'
-            : 'bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold'
-        } whitespace-nowrap flex-shrink-0 transition`;
-      });
-
-      document.querySelectorAll('.feature-pill-btn').forEach(btn => {
-        const isTarget = btn.getAttribute('data-page') === pageName;
-        btn.className = isTarget
-          ? 'feature-pill-btn px-3 py-1 rounded-full bg-forest-700 text-white border border-forest-800 font-bold whitespace-nowrap flex-shrink-0 transition'
-          : 'feature-pill-btn px-3 py-1 rounded-full bg-white border border-cream-300 text-slate-700 hover:border-forest-700 font-semibold whitespace-nowrap flex-shrink-0 transition';
+            ? 'text-forest-800 font-bold border-b-2 border-forest-700 pb-1 whitespace-nowrap transition'
+            : 'hover:text-forest-800 pb-1 border-b-2 border-transparent whitespace-nowrap transition'
+        }`;
       });
 
       document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
@@ -5633,27 +5622,425 @@
       }, 2800);
     }
 
-    // ================= 16. INITIALIZE APPLICATION ON LOAD =================
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        if (localStorage.getItem('roambd_dark_mode') === '1') {
-          document.body.classList.add('dark-mode');
-          const icon = document.getElementById('darkmode-icon');
-          const text = document.getElementById('darkmode-text');
-          if (icon) icon.className = 'fa-solid fa-sun text-amber-300';
-          if (text) text.innerText = 'Light Mode';
-        }
-      } catch (e) {}
+    // ================= 16. CORE CURATED DATASETS & DATABASE SYNC =================
+    function resolveDestinationImage(title, providedUrl) {
+      if (providedUrl && providedUrl.startsWith('http')) return providedUrl;
+      return `https://placehold.co/800x500/184D38/F8F7F3?text=${encodeURIComponent(title || 'Bangladesh')}`;
+    }
 
-      renderDestinations(destinations);
-      renderGuidesDirectory(verifiedGuidesList);
-      renderReviews();
-      renderPlannerStops();
-      renderTravelPassport();
-      renderSavedPlacesInProfile();
-      applyRoleBasedFeatureVisibility();
-      syncLiveDatabase();
-    });
-  </script>
-</body>
-</html>
+    let destinations = [
+      {
+        id: 1,
+        title: "Cox's Bazar Sea Beach",
+        district: "Chattogram",
+        category: "beach",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=900",
+        rating: "4.9",
+        badge: "BEACHES",
+        subtitle: "Long coastlines & golden sunsets",
+        description: "The world's longest natural sandy sea beach stretching 120 km along the Bay of Bengal, framed by Marine Drive, Inani coral stones, and Himchari waterfalls.",
+        transit: "Direct Cox's Bazar Express train or 50-min domestic flight from Dhaka.",
+        bestSeason: "November to March (Calm sea & clear skies)",
+        etiquette: "Swim only inside Tourist Police flagged zones and keep beaches plastic-free."
+      },
+      {
+        id: 2,
+        title: "Sundarbans",
+        district: "Khulna",
+        category: "forest",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=900",
+        rating: "4.8",
+        badge: "WILDLIFE",
+        subtitle: "Mangrove waterways & wild encounters",
+        description: "UNESCO World Heritage mangrove forest home to the Royal Bengal Tiger, spotted deer, estuarine crocodiles, and tranquil tidal creeks.",
+        transit: "Train/road to Khulna or Mongla Jetty, followed by Forest Department registered eco-vessel.",
+        bestSeason: "November to February",
+        etiquette: "Travel strictly with armed Forest Guard escort and maintain silence along wildlife creeks."
+      },
+      {
+        id: 3,
+        title: "Sajek Valley",
+        district: "Rangamati, Chattogram",
+        category: "hill",
+        season: "monsoon",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=900",
+        rating: "4.7",
+        badge: "HILLS",
+        subtitle: "Cloud-kissed hills & mountain stays",
+        description: "High-altitude ridge valley 1,800 feet above sea level surrounded by Lusai peaks, drifting morning clouds, and Konglak Hill.",
+        transit: "Overnight coach to Khagrachhari, then Chander Gari jeep via Baghaihat Army Escort Convoy.",
+        bestSeason: "July to February (Monsoon clouds & winter vistas)",
+        etiquette: "Carry original NID/Passport for checkpoints and ask permission before photographing indigenous residents."
+      },
+      {
+        id: 4,
+        title: "Srimangal",
+        district: "Sylhet",
+        category: "tea",
+        season: "year-round",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900",
+        rating: "4.9",
+        badge: "TEA & NATURE",
+        subtitle: "Tea trails & quiet forest walks",
+        description: "Rolling emerald tea estates, Lawachara tropical rainforest, Madhabpur Lake, and famous seven-layer spiced tea.",
+        transit: "Parabat or Upaban Express train directly from Kamalapur Station, Dhaka (4.5 hrs).",
+        bestSeason: "Year-round (Lush green in monsoon, crisp in winter)",
+        etiquette: "Stay on marked tea-estate footpaths and avoid disturbing Hoolock Gibbons in Lawachara."
+      },
+      {
+        id: 5,
+        title: "Sixty Dome Mosque",
+        district: "Bagerhat, Khulna",
+        category: "historical",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=900",
+        rating: "4.8",
+        badge: "HERITAGE",
+        subtitle: "15th-century terracotta mosque city",
+        description: "Built by Khan Jahan Ali in the 1450s, this UNESCO World Heritage monument features 60 stone pillars and 77 domes.",
+        transit: "Padma Bridge expressway coach to Bagerhat (3.5 hrs from Dhaka).",
+        bestSeason: "October to March",
+        etiquette: "Dress modestly and remove footwear before entering active prayer spaces."
+      },
+      {
+        id: 6,
+        title: "Kaptai Lake & Shuvolong",
+        district: "Rangamati, Chattogram",
+        category: "hill",
+        season: "monsoon",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=900",
+        rating: "4.8",
+        badge: "HILLS",
+        subtitle: "Lakeside mornings & boat rides",
+        description: "Serene turquoise lake channels surrounded by green hill islands, hanging bridges, and cascading Shuvolong waterfalls.",
+        transit: "Direct coach from Dhaka to Rangamati town, then wooden engine boat from Reserve Bazar Ghat.",
+        bestSeason: "August to February",
+        etiquette: "Wear Coast-Guard approved life jackets on deep-water lake crossings."
+      },
+      {
+        id: 7,
+        title: "Saint Martin's Island",
+        district: "Cox's Bazar, Chattogram",
+        category: "beach",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=900",
+        rating: "4.9",
+        badge: "ISLANDS",
+        subtitle: "Turquoise reefs & coconut groves",
+        description: "Bangladesh's only coral island in the northeastern Bay of Bengal, famous for Chhera Dwip tidal pools and stargazing.",
+        transit: "Authorized tourist ship from Cox's Bazar or Teknaf jetty (Nov–Mar only).",
+        bestSeason: "November to February (Closed during monsoon swells)",
+        etiquette: "Never collect live coral or single-use plastics on the island."
+      },
+      {
+        id: 8,
+        title: "Paharpur Buddhist Vihara",
+        district: "Naogaon, Rajshahi",
+        category: "historical",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=900",
+        rating: "4.8",
+        badge: "HERITAGE",
+        subtitle: "8th-century Pala dynasty monastery",
+        description: "Somapura Mahavihara is one of the largest ancient Buddhist monasteries south of the Himalayas, adorned with terracotta plaques.",
+        transit: "Intercity rail to Santahar or Jamalganj, followed by 20-minute local auto-rickshaw.",
+        bestSeason: "November to March",
+        etiquette: "Do not climb fragile ancient brick terraces or touch terracotta reliefs."
+      },
+      {
+        id: 9,
+        title: "Kuakata Sea Beach",
+        district: "Patuakhali, Barishal",
+        category: "beach",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=900",
+        rating: "4.7",
+        badge: "BEACHES",
+        subtitle: "Panoramic sunrise & sunset over the sea",
+        description: "Known as Sagar Kanya (Daughter of the Sea), Kuakata offers unobstructed views of both sunrise and sunset from the same shore.",
+        transit: "Padma Bridge & Payra Bridge express highway coach from Dhaka (6 hrs).",
+        bestSeason: "November to March",
+        etiquette: "Support local Rakhine handloom artisans and avoid driving motorbikes on soft dunes."
+      },
+      {
+        id: 10,
+        title: "Tanguar Haor & Niladri Lake",
+        district: "Sunamganj, Sylhet",
+        category: "tea",
+        season: "monsoon",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Tanguar_Haor.jpg?width=900",
+        rating: "4.9",
+        badge: "WETLANDS",
+        subtitle: "Freshwater wetlands & Meghalaya foothills",
+        description: "A Ramsar wetland sanctuary featuring Hijol-Koroch swamp forests, migratory birds, and the turquoise lagoon of Niladri Lake.",
+        transit: "Coach to Sunamganj, then CNG to Tahirpur Ghat to board a registered eco-houseboat.",
+        bestSeason: "July to October (Full water) & Dec–Feb (Migratory birds)",
+        etiquette: "Keep boat generators quiet after 10:00 PM and bring all waste back to Tahirpur."
+      },
+      {
+        id: 11,
+        title: "Lalbagh Fort & Old Dhaka",
+        district: "Dhaka",
+        category: "historical",
+        season: "year-round",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=900",
+        rating: "4.8",
+        badge: "HERITAGE",
+        subtitle: "17th-century Mughal citadel & gardens",
+        description: "Historic Mughal fort complex along the Buriganga River featuring Pari Bibi's Tomb, Diwan-i-Aam, and timeless Old Dhaka heritage.",
+        transit: "Dhaka Metro Rail (MRT-6) to Secretariat/TSC, then 10-minute rickshaw ride.",
+        bestSeason: "Year-round (Closed Sundays)",
+        etiquette: "Visit early morning to enjoy quiet courtyard photography."
+      },
+      {
+        id: 12,
+        title: "Birishiri Ceramic Hills",
+        district: "Netrokona, Mymensingh",
+        category: "hill",
+        season: "winter",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Birishiri,_Netrokona.jpg?width=900",
+        rating: "4.7",
+        badge: "HILLS",
+        subtitle: "White kaolin clay hills & emerald lakes",
+        description: "Striking white-and-pink ceramic clay hillocks, turquoise quarry lagoons, and Garo cultural villages along the Someshwari River.",
+        transit: "Mohonganj Express train to Jaria Jhanjail or direct coach to Durgapur, Netrokona.",
+        bestSeason: "November to March",
+        etiquette: "Respect Garo tribal cultural landmarks and avoid swimming in deep quarry pits."
+      }
+    ];
+
+    let verifiedGuidesList = [
+      {
+        name: "Mahmudul Hasan",
+        region: "Sundarbans & Bagerhat Heritage",
+        trips: "142 trips",
+        rating: "4.9",
+        specialty: "wildlife",
+        bio: "Certified wildlife naturalist specializing in Sundarbans waterways and Sixty Dome Mosque.",
+        languages: "Bangla, English",
+        phone: "+880 1712-987654",
+        email: "mahmud.guide@example.com",
+        license: "BPC-2018-KHULNA-084",
+        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+        reviews: [
+          { author: "Tanvir Ahmed", rating: 5, date: "Nov 2026", text: "Incredibly knowledgeable about mangrove tides and birdlife!" }
+        ]
+      },
+      {
+        name: "Rina Chakma",
+        region: "Rangamati, Kaptai & Sajek Hills",
+        trips: "98 trips",
+        rating: "4.9",
+        specialty: "hills",
+        bio: "Indigenous CHT cultural storyteller leading sustainable ridge treks and Kaptai Lake boat trails.",
+        languages: "Bangla, English, Chakma",
+        phone: "+880 1819-445566",
+        email: "rina.cht@example.com",
+        license: "CHT-2020-RANGAMATI-041",
+        img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
+        reviews: [
+          { author: "Nusrat Akter", rating: 5, date: "Oct 2026", text: "Rina handled every Baghaihat permit smoothly and introduced us to local weavers." }
+        ]
+      },
+      {
+        name: "Farhan Sadik",
+        region: "Srimangal & Lawachara Rainforest",
+        trips: "116 trips",
+        rating: "4.8",
+        specialty: "wildlife",
+        bio: "Rainforest conservation guide and birding specialist across Moulvibazar and Tanguar Haor.",
+        languages: "Bangla, English",
+        phone: "+880 1715-332211",
+        email: "farhan.sylhet@example.com",
+        license: "BPC-2019-SYLHET-029",
+        img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+        reviews: []
+      },
+      {
+        name: "Nayeem Chowdhury",
+        region: "Old Dhaka & Sonargaon Heritage",
+        trips: "164 trips",
+        rating: "4.9",
+        specialty: "heritage",
+        bio: "Architectural historian & culinary walk host covering Mughal Dhaka and Panam City.",
+        languages: "Bangla, English, Urdu",
+        phone: "+880 1611-778899",
+        email: "nayeem.dhaka@example.com",
+        license: "BPC-2017-DHAKA-012",
+        img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+        reviews: []
+      },
+      {
+        name: "Jannatul Ferdous",
+        region: "Cox's Bazar & Saint Martin's Coast",
+        trips: "89 trips",
+        rating: "4.8",
+        specialty: "wildlife",
+        bio: "Marine eco-tourism guide focused on coral conservation, safe tide windows, and coastal trails.",
+        languages: "Bangla, English",
+        phone: "+880 1911-665544",
+        email: "jannat.coast@example.com",
+        license: "BPC-2021-COXS-063",
+        img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+        reviews: []
+      },
+      {
+        name: "Asif Iqbal",
+        region: "Paharpur & Mahasthangarh, Rajshahi",
+        trips: "74 trips",
+        rating: "4.8",
+        specialty: "heritage",
+        bio: "Ancient Bengal archaeology guide covering Somapura Mahavihara and Puthia terracotta temples.",
+        languages: "Bangla, English",
+        phone: "+880 1718-889900",
+        email: "asif.rajshahi@example.com",
+        license: "BPC-2020-RAJSHAHI-051",
+        img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80",
+        reviews: []
+      }
+    ];
+
+    let reviewsList = [
+      {
+        author: "Nusrat Akter",
+        role: "Explorer",
+        region: "Srimangal, Sylhet",
+        text: "Take the morning Parabat Express from Kamalapur and start Lawachara trail before 7:30 AM for gibbon sightings."
+      },
+      {
+        author: "Mahmudul Hasan",
+        role: "Verified Local Guide",
+        region: "Sundarbans, Khulna",
+        text: "Always verify your Forest Department pass at Mongla Jetty the afternoon before an early high-tide departure."
+      },
+      {
+        author: "Tanvir Ahmed",
+        role: "Explorer",
+        region: "Inani, Cox's Bazar",
+        text: "Low tide at Inani reveals stunning ancient coral boulders—check tide timings before heading down Marine Drive."
+      }
+    ];
+
+    function toggleLanguagePill() {
+      currentLang = currentLang === 'EN' ? 'BN' : 'EN';
+      const pillText = document.getElementById('lang-pill-text');
+      if (pillText) pillText.innerText = currentLang;
+
+      const bnDict = {
+        nav_home: 'হোম',
+        nav_explore: 'ঘুরে দেখুন',
+        nav_planner: 'ভ্রমণ পরিকল্পনা',
+        nav_map: 'মানচিত্র',
+        nav_guides: 'স্থানীয় গাইড',
+        hero_greeting: 'শুভ অপরাহ্ন',
+        hero_subtitle: 'আজ আপনার কৌতূহল আপনাকে কোথায় নিয়ে যাবে?',
+        banner_badge: 'বাংলাদেশ আবিষ্কার করুন',
+        banner_title: 'চেনা পথের বাইরে অপেক্ষা করছে নতুন গল্প।',
+        banner_desc: 'সবুজ চা বাগান, উপকূলীয় সৈকত এবং স্থানীয় মানুষের আতিথেয়তা খুঁজে নিন।',
+        banner_cta: 'ঘুরে দেখা শুরু করুন',
+        featured_heading: 'ভ্রমণের সেরা গন্তব্যসমূহ',
+        explore_title: 'বাংলাদেশ ঘুরে দেখুন',
+        planner_title: 'ভ্রমণ পরিকল্পনা',
+        map_title: 'আপনার আশেপাশের স্থান',
+        guides_title: 'স্থানীয় গাইডের সাথে ভ্রমণ'
+      };
+      const enDict = {
+        nav_home: 'Home',
+        nav_explore: 'Explore',
+        nav_planner: 'Trip planner',
+        nav_map: 'Nearby map',
+        nav_guides: 'Local guides',
+        hero_greeting: 'Good afternoon',
+        hero_subtitle: 'Where will your curiosity take you today?',
+        banner_badge: 'Discover Bangladesh',
+        banner_title: 'Stories are waiting beyond the familiar.',
+        banner_desc: 'Find quiet tea trails, wild coastlines, and the people who make every place unforgettable.',
+        banner_cta: 'Start exploring',
+        featured_heading: 'Places worth the journey',
+        explore_title: 'Explore Bangladesh',
+        planner_title: 'Trip planner',
+        map_title: 'Discover around you',
+        guides_title: 'A local makes all the difference'
+      };
+
+      const activeDict = currentLang === 'BN' ? bnDict : enDict;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (activeDict[key]) el.innerText = activeDict[key];
+      });
+      showToast(currentLang === 'BN' ? 'ভাষা বাংলায় পরিবর্তিত হয়েছে' : 'Language switched to English');
+    }
+
+    async function syncLiveDatabase() {
+      try {
+        const res = await withTimeout(fetch(`${NODE_API_BASE}/destinations`), 3000);
+        if (!res.ok) throw new Error('API offline');
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          destinations = rows.map(r => ({
+            id: r.id,
+            title: r.title,
+            district: r.district,
+            category: r.category || 'historical',
+            season: r.season || 'year-round',
+            image: resolveDestinationImage(r.title, r.image_url),
+            rating: String(r.rating || '4.8'),
+            badge: (r.category || 'SPOT').toUpperCase(),
+            subtitle: r.subtitle || `${r.district} • Curated Spot`,
+            description: r.description || '',
+            transit: 'Accessible via regional highway or intercity rail.',
+            bestSeason: 'October to March',
+            etiquette: 'Follow local eco-tourism and heritage conservation guidelines.'
+          }));
+          renderDestinations(destinations);
+        }
+
+        const notesRes = await withTimeout(fetch(`${NODE_API_BASE}/field-notes`), 2500);
+        if (notesRes.ok) {
+          const notes = await notesRes.json();
+          if (Array.isArray(notes) && notes.length > 0) {
+            reviewsList = notes.map(n => ({
+              author: n.author_name,
+              role: n.author_role || 'Explorer',
+              region: n.region,
+              text: n.content
+            }));
+            renderReviews();
+          }
+        }
+
+        const guidesRes = await withTimeout(fetch(`${NODE_API_BASE}/guides`), 2500);
+        if (guidesRes.ok) {
+          const dbGuides = await guidesRes.json();
+          if (Array.isArray(dbGuides) && dbGuides.length > 0) {
+            dbGuides.forEach(dg => {
+              const idx = verifiedGuidesList.findIndex(g => g.email === dg.email);
+              if (idx > -1) {
+                verifiedGuidesList[idx] = {
+                  ...verifiedGuidesList[idx],
+                  name: dg.full_name || verifiedGuidesList[idx].name,
+                  region: dg.region || verifiedGuidesList[idx].region,
+                  specialty: dg.specialty || verifiedGuidesList[idx].specialty,
+                  phone: dg.phone || verifiedGuidesList[idx].phone,
+                  languages: dg.languages || verifiedGuidesList[idx].languages,
+                  license: dg.license_id || verifiedGuidesList[idx].license,
+                  bio: dg.bio || verifiedGuidesList[idx].bio,
+                  ...(dg.avatar_url ? { img: dg.avatar_url } : {})
+                };
+              }
+            });
+            renderGuidesDirectory(verifiedGuidesList);
+          }
+        }
+
+        updateDatabaseBadge(true, 'Node.js + FreeDB MySQL Live');
+      } catch (e) {
+        updateDatabaseBadge(false, 'Local Cache Mode');
+      }
+    }
+
+    // ================= 17. INITIALIZE APPLICATION ON LOAD =================
+    window.addEventListener('DOMContentLoaded', () => {
+// ... existing code ... -->
