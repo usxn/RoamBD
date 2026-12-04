@@ -461,7 +461,7 @@
         </div>
 
         <div id="guide-reg-credentials-box" class="hidden p-3.5 rounded-2xl bg-forest-50 border border-forest-200 space-y-2.5 text-xs">
-          <span class="font-extrabold text-forest-900 block"><i class="fa-solid fa-shield-check mr-1 text-forest-700"></i> Guide Credential &amp; Integrity Inputs</span>
+          <span class="font-extrabold text-forest-900 block"><i class="fa-solid fa-shield-check mr-1 text-forest-700"></i> Guide Credential &amp; Verification Details</span>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="reg-guide-nid" class="block font-bold text-slate-700 mb-1">Smart NID Number</label>
@@ -669,11 +669,11 @@
         </button>
       </section>
 
-      <!-- FEATURE 3: BANGLADESH 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER -->
+      <!-- BANGLADESH 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER -->
       <section class="bg-white border border-cream-300/90 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-200 pb-5">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 3 • SUSTAINABLE EXPLORATION &amp; ECO-IMPACT ENGINE</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
             <h3 class="font-serif text-2xl font-bold text-slate-900">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h3>
             <p class="text-xs text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
           </div>
@@ -695,7 +695,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-cream-50 border border-cream-300 rounded-2xl p-5 space-y-3 text-xs">
-            <span class="font-extrabold text-slate-900 block text-sm">1. Log Visited Destination &amp; Eco-Evidence</span>
+            <span class="font-extrabold text-slate-900 block text-sm">Log Visited Destination &amp; Eco-Evidence</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Administrative Division</label>
@@ -1003,7 +1003,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 3: TRIP PLANNER & FEATURES 1 & 2                                 -->
+  <!-- PAGE 3: TRIP PLANNER, PERMIT PASS & ROUTE FEASIBILITY                 -->
   <!-- ===================================================================== -->
   <div id="page-planner" class="app-page hidden">
     <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-8">
@@ -1151,11 +1151,11 @@
         </div>
       </div>
 
-      <!-- FEATURES 1 & 2: PERMIT CLEARANCE & MULTI-STOP TRANSIT ANALYZER -->
+      <!-- PERMIT CLEARANCE & MULTI-STOP TRANSIT ANALYZER -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
         <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 • RULE-BASED ELIGIBILITY &amp; CLEARANCE ENGINE</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">TRAVEL CLEARANCE &amp; COMPLIANCE</span>
             <h3 class="text-lg font-extrabold text-slate-900">Automated Permit &amp; Safety Readiness Pass Generator</h3>
             <p class="text-slate-500 mt-0.5">Evaluates exact travel dates, accommodation, nationality, emergency contact, and traveler age groups to issue a printable Digital Travel Clearance Certificate and flag missing permits.</p>
           </div>
@@ -1163,17 +1163,17 @@
           <form onsubmit="generatePermitReadinessPass(event)" class="space-y-3 bg-cream-50 p-4 rounded-2xl border border-cream-300">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">1. Exact Travel Date</label>
+                <label class="block font-bold text-slate-700 mb-1">Exact Travel Date</label>
                 <input id="permit-date-input" type="date" value="2026-12-16" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">2. Accommodation Location</label>
+                <label class="block font-bold text-slate-700 mb-1">Accommodation Location</label>
                 <input id="permit-stay-input" type="text" required value="Ruilui Para Eco-Resort, Sajek" placeholder="Hotel / Resort / Para name" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">3. Target Destination</label>
+                <label class="block font-bold text-slate-700 mb-1">Target Destination</label>
                 <select id="permit-dest-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
                   <option value="Sajek Valley">Sajek Valley (Rangamati)</option>
                   <option value="Sundarbans">Sundarbans Mangrove (Khulna)</option>
@@ -1183,7 +1183,7 @@
                 </select>
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">4. Traveler Nationality</label>
+                <label class="block font-bold text-slate-700 mb-1">Traveler Nationality</label>
                 <select id="permit-nationality-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
                   <option value="BD">Bangladeshi Citizen (NID / Birth Cert)</option>
                   <option value="FOREIGN">Foreign National (Passport + Visa)</option>
@@ -1192,11 +1192,11 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">5. Emergency Contact</label>
+                <label class="block font-bold text-slate-700 mb-1">Emergency Contact</label>
                 <input id="permit-emergency-input" type="text" required value="+880 1811-998877" placeholder="+880 1XXX-XXXXXX" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">6. Traveler Age Group &amp; Size</label>
+                <label class="block font-bold text-slate-700 mb-1">Traveler Age Group &amp; Size</label>
                 <select id="permit-age-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
                   <option value="Adults (18–59)">Adults (18–59 yrs)</option>
                   <option value="Family with Children (<12)">Family with Children (&lt;12 yrs)</option>
@@ -1219,13 +1219,13 @@
               <span class="font-extrabold text-forest-900">Digital Travel Clearance Certificate</span>
               <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Awaiting Input</span>
             </div>
-            <p class="text-slate-600">Complete all 6 fields above to generate your printable Digital Clearance Certificate, missing document alerts, seasonal risk report, and emergency directory.</p>
+            <p class="text-slate-600">Complete the details above to generate your printable Digital Clearance Certificate, missing document alerts, seasonal risk report, and emergency directory.</p>
           </div>
         </section>
 
         <section class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">FEATURE 2 • MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON ENGINE</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800 block mb-1">MULTI-STOP ROUTE &amp; TRANSPORT COMPARISON</span>
             <h3 class="text-lg font-extrabold text-slate-900">Smart Route &amp; Transit Feasibility Analyzer</h3>
             <p class="text-slate-500 mt-0.5">Geographically sequences multi-destination stops, compares bus, train, flight, and water transit expenses (BDT), adds +20% congestion buffer time, and plots your route on the interactive map.</p>
           </div>
@@ -1233,7 +1233,7 @@
           <form onsubmit="analyzeRouteFeasibility(event)" class="space-y-3 bg-cream-50 p-4 rounded-2xl border border-cream-300">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">1. Starting Location</label>
+                <label class="block font-bold text-slate-700 mb-1">Starting Location</label>
                 <select id="route-origin-input" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
                   <option value="Dhaka">Dhaka</option>
                   <option value="Chattogram">Chattogram</option>
@@ -1242,12 +1242,12 @@
                 </select>
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">5. Travel Budget (BDT ৳)</label>
+                <label class="block font-bold text-slate-700 mb-1">Travel Budget (BDT ৳)</label>
                 <input id="route-budget-input" type="number" min="1500" step="500" value="12000" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">2. Select Multiple Destinations</label>
+              <label class="block font-bold text-slate-700 mb-1">Select Multiple Destinations</label>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-white p-2.5 rounded-xl border border-cream-300">
                 <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Cox's Bazar" checked> <span>Cox's Bazar</span></label>
                 <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="route-multi-dest rounded text-forest-700" value="Saint Martin's" checked> <span>Saint Martin's</span></label>
@@ -1259,11 +1259,11 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">3. Departing Date</label>
+                <label class="block font-bold text-slate-700 mb-1">Departing Date</label>
                 <input id="route-depart-input" type="date" value="2026-12-16" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">4. Returning Date</label>
+                <label class="block font-bold text-slate-700 mb-1">Returning Date</label>
                 <input id="route-return-input" type="date" value="2026-12-19" required class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 font-semibold">
               </div>
             </div>
@@ -1519,14 +1519,14 @@
 
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-slate-900">Feature 4: Guided Expedition Safety &amp; Permit Briefing Generator</h3>
-            <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Equipment &amp; Risk Engine</span>
+            <h3 class="text-base font-extrabold text-slate-900">Guided Expedition Safety &amp; Permit Briefing Generator</h3>
+            <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Equipment &amp; Risk Assessment</span>
           </div>
           <p class="text-slate-500">Calculates required 1:8 co-guides, compares available safety equipment against required inventory, flags shortages, and creates a shareable traveler briefing.</p>
           <form onsubmit="generateGuideExpeditionBriefing(event)" class="space-y-2.5 bg-cream-50 p-4 rounded-2xl border border-cream-300">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">1. Destination Zone</label>
+                <label class="block font-bold text-slate-700 mb-1">Destination Zone</label>
                 <select id="guide-brief-zone" class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
                   <option value="Sundarbans Waterway">Sundarbans Waterway</option>
                   <option value="Sajek & CHT Hills">Sajek &amp; CHT Hills</option>
@@ -1535,21 +1535,21 @@
                 </select>
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">2. Expedition Date</label>
+                <label class="block font-bold text-slate-700 mb-1">Expedition Date</label>
                 <input id="guide-brief-date" type="date" value="2026-12-20" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">3. Starting Point</label>
+                <label class="block font-bold text-slate-700 mb-1">Starting Point</label>
                 <input id="guide-brief-start" type="text" value="Mongla Jetty, Khulna" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">4. Group Size</label>
+                <label class="block font-bold text-slate-700 mb-1">Group Size</label>
                 <input id="guide-brief-size" type="number" min="1" max="50" value="12" required class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">5. Traveler Age Distribution</label>
+                <label class="block font-bold text-slate-700 mb-1">Traveler Age Distribution</label>
                 <select id="guide-brief-profile" class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 font-semibold">
                   <option value="Standard Adults">Standard Adults (18–55)</option>
                   <option value="Family (Seniors/Kids)">Family with Seniors &amp; Kids</option>
@@ -1587,7 +1587,7 @@
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-extrabold text-slate-900">Traveler Field Inquiries</h3>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">UC-03 Workflow</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">Active Queue</span>
           </div>
           <div id="guide-inquiries-list" class="space-y-3"></div>
         </div>
@@ -1642,20 +1642,20 @@
     </div>
 
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-      <button onclick="switchAdminTab('guides', this)" class="admin-tab-btn bg-forest-700 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">1. Guide Verification</button>
-      <button onclick="switchAdminTab('destinations', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">2. Destinations CRUD</button>
-      <button onclick="switchAdminTab('users', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">3. Users &amp; Roles</button>
-      <button onclick="switchAdminTab('reviews', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">4. Moderate Reviews</button>
-      <button onclick="switchAdminTab('safety', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">5. Safety &amp; 999 Audit</button>
-      <button onclick="switchAdminTab('coverage', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">6. 8-Division Coverage</button>
-      <button onclick="switchAdminTab('logs', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">7. Governance Log</button>
+      <button onclick="switchAdminTab('guides', this)" class="admin-tab-btn bg-forest-700 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Guide Verification</button>
+      <button onclick="switchAdminTab('destinations', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Destinations Directory</button>
+      <button onclick="switchAdminTab('users', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Users &amp; Roles</button>
+      <button onclick="switchAdminTab('reviews', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Moderate Reviews</button>
+      <button onclick="switchAdminTab('safety', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Safety &amp; 999 Audit</button>
+      <button onclick="switchAdminTab('coverage', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">8-Division Coverage</button>
+      <button onclick="switchAdminTab('logs', this)" class="admin-tab-btn bg-white border border-cream-300 text-slate-700 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">Governance Log</button>
     </div>
 
     <div id="admin-panel-guides" class="admin-panel bg-white rounded-3xl border border-cream-300 overflow-hidden">
       <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 class="font-extrabold text-slate-900 text-sm">Feature 5: Multi-Stage Guide Credential Integrity &amp; Trust-Score Pipeline</h3>
-          <p class="text-[11px] text-slate-500">Validates NID uniqueness, BPC/CHT license format, supporting documents, trust score, and 4-stage status transitions.</p>
+          <h3 class="font-extrabold text-slate-900 text-sm">Guide Credential Verification &amp; Trust-Score Review</h3>
+          <p class="text-[11px] text-slate-500">Validates NID uniqueness, BPC/CHT license format, supporting documents, trust score, and verification status.</p>
         </div>
         <span class="text-[11px] font-semibold text-forest-800 bg-forest-100 px-3 py-1 rounded-full">BPC &amp; CHT Audit Queue</span>
       </div>
@@ -1666,7 +1666,7 @@
             <tr>
               <th class="px-5 py-3.5">Applicant &amp; NID</th>
               <th class="px-5 py-3.5">Region &amp; License</th>
-              <th class="px-5 py-3.5">Automated Integrity &amp; Trust Score</th>
+              <th class="px-5 py-3.5">Credential Integrity &amp; Trust Score</th>
               <th class="px-5 py-3.5">Status</th>
               <th class="px-5 py-3.5 text-right">Governance Decision</th>
             </tr>
@@ -1748,7 +1748,7 @@
 
       <div class="lg:col-span-6 bg-white rounded-3xl border border-cream-300 p-6 space-y-4 text-xs">
         <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-slate-900 text-base">24/7 Emergency Directory Audit (BR-09)</h3>
+          <h3 class="font-extrabold text-slate-900 text-base">24/7 Emergency Directory Audit</h3>
           <button onclick="verifyAllHotlinesToday()" class="bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold px-3.5 py-1.5 rounded-full text-[11px]">
             <i class="fa-solid fa-check-double mr-1"></i> Stamp Verified Today
           </button>
@@ -1783,7 +1783,7 @@
     <div id="admin-panel-coverage" class="admin-panel hidden bg-white rounded-3xl border border-cream-300 p-6 space-y-5 text-xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-4">
         <div>
-          <h3 class="font-extrabold text-slate-900 text-base">Feature 6: National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h3>
+          <h3 class="font-extrabold text-slate-900 text-base">National 8-Division Tourism Coverage &amp; Quality Gap Analyzer</h3>
           <p class="text-slate-500 mt-0.5">Computes division coverage %, destination density, verified guide distribution, regional demand statistics, and average destination ratings.</p>
         </div>
         <div class="flex items-center gap-2.5">
@@ -3448,7 +3448,7 @@
       } catch (e) {}
     }
 
-    // ================= 10. TRIP PLANNER, ROAM-AI & FEATURES 1 & 2 =================
+    // ================= 10. TRIP PLANNER, ROAM-AI, PERMITS & ROUTE FEASIBILITY =================
     let activePlannerDay = 1;
     const plannerDaysData = {
       1: {
@@ -3565,7 +3565,7 @@
       showToast('RoamAI generated a fresh route!');
     }
 
-    // FEATURE 1: AUTOMATED PERMIT & SAFETY READINESS PASS GENERATOR
+    // AUTOMATED PERMIT & SAFETY READINESS PASS GENERATOR
     let lastGeneratedPermitPass = null;
 
     function generatePermitReadinessPass(e) {
@@ -3696,7 +3696,7 @@
       win.document.close();
     }
 
-    // FEATURE 2: SMART ROUTE & TRANSIT FEASIBILITY ANALYZER
+    // SMART ROUTE & TRANSIT FEASIBILITY ANALYZER
     const ROUTE_COORDINATES = {
       "Dhaka": [23.8103, 90.4125],
       "Chattogram": [22.3569, 91.7832],
@@ -3882,7 +3882,7 @@
       switchMapRegion(activeMapRegion);
     }
 
-    // ================= 11. FEATURE 3: 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER =================
+    // ================= 11. 8-DIVISION TRAVEL PASSPORT & ECO-IMPACT TRACKER =================
     const ALL_BD_DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'];
     const PASSPORT_STORAGE_KEY = 'roambd_travel_passport_v2';
 
@@ -4444,7 +4444,7 @@
         zoom: 13,
         pois: [
           {
-            title: "Tajhat জমিদার Bari (Palace Museum)",
+            title: "Tajhat Zamindar Bari (Palace Museum)",
             badge: "HERITAGE • 3.2 km away",
             type: "attraction",
             lat: 25.7226,
@@ -4677,7 +4677,7 @@
       renderMapPois();
     }
 
-    // ================= 13. VERIFIED LOCAL GUIDES & FEATURE 4 =================
+    // ================= 13. VERIFIED LOCAL GUIDES & EXPEDITION BRIEFING =================
     let activeGuideSpecialty = 'all';
     let selectedGuideIndex = 0;
     let guideAvailable = true;
@@ -4935,7 +4935,7 @@
       showToast('Trail & weather update published to Explore!');
     }
 
-    // FEATURE 4: GUIDED EXPEDITION SAFETY & PERMIT BRIEFING GENERATOR
+    // GUIDED EXPEDITION SAFETY & PERMIT BRIEFING GENERATOR
     let lastGeneratedGuideBriefingText = '';
 
     function generateGuideExpeditionBriefing(e) {
