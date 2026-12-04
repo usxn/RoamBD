@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>RoamBD — 8-Division Travel Passport &amp; Eco-Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="js/roambd-shared.js"></script>
+  <link rel="stylesheet" href="css/roambd.css">
+</head>
+<body class="bg-cream-100 text-[#17231E] antialiased selection:bg-forest-700 selection:text-white transition-colors duration-200 min-h-screen flex flex-col">
+
+  <header id="feature-shell-header"></header>
+  <section id="feature-access-denied" class="hidden px-4 sm:px-8 flex-1"></section>
+
+  <main id="feature-main-content" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6 flex-1">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cream-300 pb-5">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 3 OF 6 • SUSTAINABLE EXPLORATION &amp; ECO-IMPACT</span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Bangladesh 8-Division Travel Passport &amp; Eco-Impact Tracker</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Log your visited destination, visit date, duration, transport mode, and waste management actions to compute your Eco-Steward Score, Carbon Footprint, and 8-Division Exploration Map.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="px-3.5 py-2 rounded-2xl bg-forest-50 border border-forest-200 text-right">
+          <span class="text-[10px] font-bold uppercase text-forest-700 block">Divisions Explored</span>
+          <span id="passport-division-score" class="text-base font-extrabold text-forest-900">2 / 8 (25%)</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+          <span class="text-[10px] font-bold uppercase text-amber-800 block">Eco-Steward Score</span>
+          <span id="passport-eco-score" class="text-base font-extrabold text-amber-900">85 pts</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-right">
+          <span class="text-[10px] font-bold uppercase text-sky-800 block">Est. Carbon Footprint</span>
+          <span id="passport-carbon-score" class="text-base font-extrabold text-sky-950">26 kg CO₂</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <form onsubmit="logTravelPassportVisit(event)" class="lg:col-span-5 bg-white border border-cream-300 rounded-3xl p-6 space-y-3 text-xs shadow-2xs">
+        <span class="font-extrabold text-slate-900 block text-sm">Log Visited Destination &amp; Eco-Evidence</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="passport-division-input" class="block font-bold text-slate-700 mb-1">Administrative Division</label>
+            <select id="passport-division-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+              <option value="Dhaka">Dhaka Division</option>
+              <option value="Chattogram">Chattogram Division</option>
+              <option value="Sylhet">Sylhet Division</option>
+              <option value="Khulna">Khulna Division</option>
+              <option value="Rajshahi">Rajshahi Division</option>
+              <option value="Barishal">Barishal Division</option>
+              <option value="Rangpur">Rangpur Division</option>
+              <option value="Mymensingh">Mymensingh Division</option>
+            </select>
+          </div>
+          <div>
+            <label for="passport-spot-input" class="block font-bold text-slate-700 mb-1">Visited Destination</label>
+            <input id="passport-spot-input" type="text" required placeholder="e.g. Tanguar Haor, Sunamganj" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="passport-date-input" class="block font-bold text-slate-700 mb-1">Visit Date</label>
+            <input id="passport-date-input" type="date" value="2026-12-04" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+          </div>
+          <div>
+            <label for="passport-duration-input" class="block font-bold text-slate-700 mb-1">Duration (Days)</label>
+            <input id="passport-duration-input" type="number" min="1" max="30" value="3" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+          </div>
+          <div>
+            <label for="passport-transport-input" class="block font-bold text-slate-700 mb-1">Transportation</label>
+            <select id="passport-transport-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-semibold">
+              <option value="train">Intercity Train (Low CO₂)</option>
+              <option value="bus">Public Coach Bus</option>
+              <option value="launch">River Launch</option>
+              <option value="flight">Domestic Flight</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="passport-photo-input" class="block font-bold text-slate-700 mb-1">Photo / Timestamp Evidence (Optional)</label>
+          <input id="passport-photo-input" type="file" accept="image/*" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-[11px]">
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <span class="block font-bold text-slate-700">Waste Management &amp; Eco-Activities (+15 pts each):</span>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+            <span class="text-slate-600">Carried back all non-biodegradable plastic waste</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" class="passport-eco-check rounded text-forest-700" checked>
+            <span class="text-slate-600">Used reusable bottle &amp; respected local heritage trails</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+          Verify Visit, Compute Carbon &amp; Update Passport
+        </button>
+      </form>
+
+      <div class="lg:col-span-7 space-y-4 text-xs">
+        <div class="p-5 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-forest-900 text-sm">8-Division Exploration Progress Map (<span id="passport-total-destinations">2</span> Destinations Visited)</span>
+            <span id="passport-tier-badge" class="px-3 py-1 rounded-full bg-forest-700 text-white text-[10px] font-bold">Badge: Regional Explorer</span>
+          </div>
+          <div id="passport-divisions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-white border border-cream-300 space-y-2.5">
+          <span class="font-extrabold text-slate-900 text-sm block">Verified Travel Passport Stamps &amp; Carbon Log</span>
+          <div id="passport-logs-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let passportVisits = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROAMBD_KEYS.PASSPORT) || 'null');
+        return Array.isArray(saved) && saved.length > 0 ? saved : [
+          { division: 'Dhaka', spot: 'Lalbagh Fort, Old Dhaka', points: 40, carbonKg: 12, transport: 'bus', duration: 1, date: '2026-10-14', evidence: 'Photo Verified' },
+          { division: 'Sylhet', spot: 'Srimangal Tea Trails', points: 45, carbonKg: 14, transport: 'train', duration: 3, date: '2026-11-02', evidence: 'GPS + Photo' }
+        ];
+      } catch (e) {
+        return [];
+      }
+    })();
+
+    function renderTravelPassport() {
+      const uniqueDivisions = new Set(passportVisits.map(v => v.division));
+      const divCount = uniqueDivisions.size;
+      const pct = Math.round((divCount / 8) * 100);
+      const totalEco = passportVisits.reduce((sum, v) => sum + (v.points || 10), 0);
+      const totalCarbon = passportVisits.reduce((sum, v) => sum + (v.carbonKg || 12), 0);
+
+      document.getElementById('passport-division-score').innerText = `${divCount} / 8 (${pct}%)`;
+      document.getElementById('passport-eco-score').innerText = `${totalEco} pts`;
+      document.getElementById('passport-carbon-score').innerText = `${totalCarbon} kg CO₂`;
+      document.getElementById('passport-total-destinations').innerText = passportVisits.length;
+
+      const tierBadge = document.getElementById('passport-tier-badge');
+      tierBadge.innerText = divCount >= 6
+        ? 'Badge: National Heritage Ambassador'
+        : divCount >= 4
+          ? 'Badge: Bengal Trailblazer'
+          : 'Badge: Regional Explorer';
+
+      document.getElementById('passport-divisions-grid').innerHTML = ALL_BD_DIVISIONS.map(div => {
+        const visited = uniqueDivisions.has(div);
+        return `
+          <div class="p-3 rounded-xl border ${visited ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-300'} flex items-center justify-between">
+            <span class="font-bold">${div}</span>
+            <i class="fa-solid ${visited ? 'fa-circle-check text-emerald-300' : 'fa-circle text-cream-300'}"></i>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('passport-logs-list').innerHTML = passportVisits.map(v => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-cream-50 px-3.5 py-2.5 rounded-xl border border-cream-300">
+          <div>
+            <span class="font-bold text-slate-900">${v.spot}</span>
+            <span class="text-[10px] text-forest-700 font-bold ml-1.5">(${v.division} • ${v.duration || 2}d via ${(v.transport || 'train').toUpperCase()})</span>
+          </div>
+          <span class="font-mono text-[10px] font-bold text-amber-800">+${v.points} pts • ${v.carbonKg || 12}kg CO₂ • ${v.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function logTravelPassportVisit(e) {
+      e.preventDefault();
+      const division = document.getElementById('passport-division-input').value;
+      const spot = document.getElementById('passport-spot-input').value.trim();
+      const date = document.getElementById('passport-date-input').value || new Date().toISOString().split('T')[0];
+      const duration = Math.max(1, parseInt(document.getElementById('passport-duration-input').value || '2', 10));
+      const transport = document.getElementById('passport-transport-input').value;
+      const photoFile = document.getElementById('passport-photo-input')?.files?.[0];
+      if (!spot) return;
+
+      const checks = document.querySelectorAll('.passport-eco-check:checked').length;
+      const transportBonus = transport === 'train' ? 10 : transport === 'launch' ? 5 : 0;
+      const points = 10 + (checks * 15) + transportBonus + (photoFile ? 5 : 0);
+
+      const carbonFactors = { train: 4, launch: 6, bus: 9, flight: 38 };
+      const carbonKg = Math.round((carbonFactors[transport] || 8) * duration * 1.4);
+
+      passportVisits.unshift({
+        division,
+        spot,
+        points,
+        carbonKg,
+        transport,
+        duration,
+        date,
+        evidence: photoFile ? photoFile.name : 'Timestamp Verified'
+      });
+      try { localStorage.setItem(ROAMBD_KEYS.PASSPORT, JSON.stringify(passportVisits)); } catch (err) {}
+
+      document.getElementById('passport-spot-input').value = '';
+      renderTravelPassport();
+      showToast(`Stamped "${spot}" (+${points} Eco pts, ${carbonKg} kg CO₂)!`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const allowed = initFeaturePageShell({ featureId: 'passport', allowedRoles: ['tourist'] });
+      if (!allowed) return;
+      renderTravelPassport();
+    });
+  </script>
+</body>
+</html>

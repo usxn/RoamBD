@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>RoamBD — Automated Permit &amp; Safety Pass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="js/roambd-shared.js"></script>
+  <link rel="stylesheet" href="css/roambd.css">
+</head>
+<body class="bg-cream-100 text-[#17231E] antialiased selection:bg-forest-700 selection:text-white transition-colors duration-200 min-h-screen flex flex-col">
+
+  <header id="feature-shell-header"></header>
+  <section id="feature-access-denied" class="hidden px-4 sm:px-8 flex-1"></section>
+
+  <main id="feature-main-content" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6 flex-1">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-forest-700 block mb-1">FEATURE 1 OF 6 • TOURIST TRAVEL CLEARANCE</span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Automated Permit &amp; Safety Readiness Pass</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Evaluates exact travel dates, accommodation, nationality, emergency contact, and age groups to issue a printable Digital Travel Clearance Certificate.</p>
+      </div>
+      <a href="index.html?page=planner" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition self-start sm:self-auto">
+        &larr; Back to Trip Planner
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <form onsubmit="generatePermitReadinessPass(event)" class="lg:col-span-6 bg-white p-6 rounded-3xl border border-cream-300 space-y-3.5 text-xs shadow-2xs">
+        <span class="font-extrabold text-slate-900 text-sm block">Enter Trip &amp; Checkpoint Details</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="permit-date-input" class="block font-bold text-slate-700 mb-1">Exact Travel Date</label>
+            <input id="permit-date-input" type="date" value="2026-12-16" required class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+          </div>
+          <div>
+            <label for="permit-stay-input" class="block font-bold text-slate-700 mb-1">Accommodation Location</label>
+            <input id="permit-stay-input" type="text" required value="Ruilui Para Eco-Resort, Sajek" placeholder="Hotel / Resort / Para name" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="permit-dest-input" class="block font-bold text-slate-700 mb-1">Target Destination</label>
+            <select id="permit-dest-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+              <option value="Sajek Valley">Sajek Valley (Rangamati)</option>
+              <option value="Sundarbans">Sundarbans Mangrove (Khulna)</option>
+              <option value="Saint Martin's Island">Saint Martin's Island (Cox's Bazar)</option>
+              <option value="Cox's Bazar Sea Beach">Cox's Bazar Sea Beach</option>
+              <option value="Srimangal">Srimangal Tea Trails (Sylhet)</option>
+            </select>
+          </div>
+          <div>
+            <label for="permit-nationality-input" class="block font-bold text-slate-700 mb-1">Traveler Nationality</label>
+            <select id="permit-nationality-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+              <option value="BD">Bangladeshi Citizen (NID / Birth Cert)</option>
+              <option value="FOREIGN">Foreign National (Passport + Visa)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="permit-emergency-input" class="block font-bold text-slate-700 mb-1">Emergency Contact</label>
+            <input id="permit-emergency-input" type="text" required value="+880 1811-998877" placeholder="+880 1XXX-XXXXXX" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+          </div>
+          <div>
+            <label for="permit-age-input" class="block font-bold text-slate-700 mb-1">Traveler Age Group &amp; Size</label>
+            <select id="permit-age-input" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-semibold">
+              <option value="Adults (18–59)">Adults (18–59 yrs)</option>
+              <option value="Family with Children (<12)">Family with Children (&lt;12 yrs)</option>
+              <option value="Seniors (60+)">Seniors (60+ yrs)</option>
+              <option value="Large Student/Group (12+)">Large Group (12+ Travelers)</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer pt-1">
+          <input id="permit-existing-valid" type="checkbox" class="rounded text-forest-700">
+          <span class="text-slate-600">I already hold an existing BPC / Forest / CHT entry pass</span>
+        </label>
+        <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 rounded-full text-xs transition">
+          Generate Digital Travel Clearance Certificate
+        </button>
+      </form>
+
+      <div id="permit-pass-output" class="lg:col-span-6 p-6 rounded-3xl bg-forest-100/70 border border-forest-200 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-forest-900 text-sm">Digital Travel Clearance Certificate</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white text-forest-800 font-bold text-[10px]">Awaiting Input</span>
+        </div>
+        <p class="text-slate-600 leading-relaxed">Complete the form on the left to generate your printable Digital Clearance Certificate (<code>RBD-PASS-XXXXXX</code>), readiness score, missing document alerts, seasonal monsoon report, and district Tourist Police hotline.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let lastGeneratedPermitPass = null;
+
+    function renderPermitPassCard(p) {
+      const badgeClass = p.statusLabel.includes('SUSPENSION')
+        ? 'bg-red-600 text-white'
+        : p.statusLabel.includes('REQUIRED') || p.statusLabel.includes('MANDATORY')
+          ? 'bg-amber-600 text-white'
+          : 'bg-emerald-700 text-white';
+
+      document.getElementById('permit-pass-output').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest-200 pb-2.5">
+          <div>
+            <span class="font-mono text-[10px] font-bold text-forest-800 block">CERT ID: ${p.certId} • ${p.travelDate}</span>
+            <span class="font-extrabold text-forest-900 text-base">${p.dest} (${p.stay})</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full ${badgeClass} font-bold text-[10px]">${p.statusLabel}</span>
+            <button type="button" onclick="printPermitCertificate()" class="px-3 py-1 rounded-full bg-white hover:bg-cream-100 text-forest-900 border border-forest-300 font-bold text-[10px] transition" title="Print or Save PDF Certificate">
+              <i class="fa-solid fa-print mr-1"></i> Print Pass
+            </button>
+          </div>
+        </div>
+        ${p.missingDocAlert ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-[11px] font-bold"><i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> ${p.missingDocAlert}</div>` : ''}
+        <div class="grid grid-cols-2 gap-2.5 text-[11px] pt-1">
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Readiness Score</span><strong class="text-forest-900 text-base">${p.score}%</strong></div>
+          <div class="bg-white/80 p-2.5 rounded-xl"><span class="text-slate-500 block">Emergency Contact</span><strong class="text-slate-900">${p.emergency}</strong></div>
+        </div>
+        <p class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">${p.seasonalRisk}</p>
+        <ul class="list-disc pl-4 space-y-1 text-slate-700">
+          ${p.checklist.map(r => `<li>${r}</li>`).join('')}
+        </ul>
+        <p class="font-mono text-[11px] font-bold text-forest-900 pt-1"><i class="fa-solid fa-phone-volume mr-1"></i> ${p.hotline}</p>
+      `;
+    }
+
+    function generatePermitReadinessPass(e) {
+      e.preventDefault();
+      const travelDate = document.getElementById('permit-date-input').value;
+      const stay = document.getElementById('permit-stay-input').value.trim();
+      const dest = document.getElementById('permit-dest-input').value;
+      const nationality = document.getElementById('permit-nationality-input').value;
+      const emergency = document.getElementById('permit-emergency-input').value.trim();
+      const ageGroup = document.getElementById('permit-age-input').value;
+      const hasExistingPass = document.getElementById('permit-existing-valid').checked;
+
+      const monthIdx = travelDate ? parseInt(travelDate.split('-')[1], 10) : 12;
+      const isMonsoon = monthIdx >= 6 && monthIdx <= 9;
+
+      let score = hasExistingPass ? 98 : 92;
+      let statusLabel = 'CLEARED FOR TRAVEL';
+      let missingDocAlert = '';
+      const seasonalRisk = isMonsoon
+        ? 'High Monsoon Risk (June–Sept): Flash flood / rough Bay of Bengal tides active.'
+        : 'Low Seasonal Risk (Dry/Winter Window): Clear road, trail, and coastal visibility.';
+      let hotline = 'Tourist Police HQ: +880 1320-169999 • National SOS: 999';
+      const checklist = [];
+
+      if (dest === "Saint Martin's Island" && isMonsoon) {
+        score = 32;
+        statusLabel = 'SEASONAL MARITIME SUSPENSION';
+        missingDocAlert = 'Missing Document / Restriction Alert: Maritime transit permits are suspended during June–September monsoon swells.';
+        checklist.push('Maritime Safety Alert: Teknaf/Cox’s Bazar tourist ships are suspended during monsoon.');
+      }
+
+      if (dest === 'Sajek Valley') {
+        hotline = 'Rangamati Tourist Police: +880 1320-160600 • Baghaihat Checkpost';
+        checklist.push('Mandatory Baghaihat Army Escort Convoy check-in (10:30 AM or 03:00 PM).');
+        checklist.push(`Accommodation Pre-Registration: Confirmed stay at ${stay}.`);
+        if (nationality === 'FOREIGN') {
+          score = hasExistingPass ? 88 : 64;
+          statusLabel = hasExistingPass ? 'FOREIGN PERMIT VERIFIED' : 'MINISTRY PERMIT REQUIRED';
+          if (!hasExistingPass) {
+            missingDocAlert = 'Missing Document Alert: Foreign National CHT Entry Permit (Rangamati DC & Home Ministry clearance) not yet attached.';
+          }
+          checklist.push('Foreign National Rule: Rangamati DC Office & Home Ministry clearance required 7 days prior.');
+        } else {
+          checklist.push('Carry original Smart NID / Birth Certificate for checkpoint verification.');
+        }
+      } else if (dest === 'Sundarbans') {
+        score = hasExistingPass ? 92 : 74;
+        statusLabel = hasExistingPass ? 'FOREST PASS VERIFIED' : 'FOREST PERMIT MANDATORY';
+        if (!hasExistingPass) {
+          missingDocAlert = 'Missing Document Alert: Divisional Forest Office (Khulna/Mongla) entry pass must be obtained before boarding.';
+        }
+        hotline = 'Khulna Forest & Coast Guard: +880 1769-014400';
+        checklist.push('Divisional Forest Office (Khulna/Mongla) entry pass + armed eco-guard escort.');
+      } else {
+        checklist.push('Standard highway/rail ID verification; no restricted-zone permit required.');
+      }
+
+      if (ageGroup.includes('Children') || ageGroup.includes('Seniors')) {
+        checklist.push(`Age-Group Medical Note (${ageGroup}): Carry basic hydration salts, motion-sickness kit & emergency contact (${emergency}).`);
+      } else if (ageGroup.includes('Large')) {
+        checklist.push(`Large Group Rule: Submit group manifest + emergency contact (${emergency}) at district Tourist Police desk.`);
+      }
+
+      const certId = 'RBD-PASS-' + Math.floor(100000 + Math.random() * 900000);
+      lastGeneratedPermitPass = { certId, dest, travelDate, stay, nationality, ageGroup, score, statusLabel, seasonalRisk, emergency, hotline, checklist, missingDocAlert };
+      try {
+        localStorage.setItem(ROAMBD_KEYS.PERMIT, JSON.stringify(lastGeneratedPermitPass));
+      } catch (err) {}
+
+      renderPermitPassCard(lastGeneratedPermitPass);
+      showToast(`Issued Digital Clearance Pass ${certId}!`);
+    }
+
+    function printPermitCertificate() {
+      if (!lastGeneratedPermitPass) return;
+      const p = lastGeneratedPermitPass;
+      const win = window.open('', '_blank', 'width=680,height=640');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.write(`
+        <html><head><title>RoamBD Clearance Pass — ${p.certId}</title>
+        <style>body{font-family:sans-serif;padding:32px;color:#17231E;} .box{border:2px solid #184D38;border-radius:16px;padding:24px;} h1{color:#184D38;margin:0 0 6px;} .badge{display:inline-block;background:#184D38;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:bold;}</style>
+        </head><body>
+        <div class="box">
+          <span class="badge">${p.statusLabel} • READINESS ${p.score}%</span>
+          <h1>RoamBD Digital Travel Clearance Certificate</h1>
+          <p><strong>Certificate ID:</strong> ${p.certId} &nbsp;|&nbsp; <strong>Travel Date:</strong> ${p.travelDate}</p>
+          <p><strong>Destination:</strong> ${p.dest} &nbsp;|&nbsp; <strong>Accommodation:</strong> ${p.stay}</p>
+          <p><strong>Nationality:</strong> ${p.nationality} &nbsp;|&nbsp; <strong>Group Profile:</strong> ${p.ageGroup}</p>
+          <p><strong>Emergency Contact:</strong> ${p.emergency}</p>
+          <hr>
+          <h3>Checkpoint &amp; Safety Checklist</h3>
+          <ul>${p.checklist.map(item => `<li>${item}</li>`).join('')}</ul>
+          <p style="margin-top:20px;font-size:13px;color:#184D38;"><strong>${p.hotline}</strong></p>
+        </div>
+        <script>window.onload=function(){window.print();};<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const allowed = initFeaturePageShell({ featureId: 'permit', allowedRoles: ['tourist'] });
+      if (!allowed) return;
+
+      const session = getActiveSession();
+      if (session && session.emergency && session.emergency !== 'Not Specified') {
+        const emInput = document.getElementById('permit-emergency-input');
+        if (emInput) emInput.value = session.emergency;
+      }
+      try {
+        const savedPass = JSON.parse(localStorage.getItem(ROAMBD_KEYS.PERMIT) || 'null');
+        if (savedPass && savedPass.certId) {
+          lastGeneratedPermitPass = savedPass;
+          renderPermitPassCard(savedPass);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

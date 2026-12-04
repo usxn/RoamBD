@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>RoamBD — Guide Credential Integrity Pipeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="js/roambd-shared.js"></script>
+  <link rel="stylesheet" href="css/roambd.css">
+</head>
+<body class="bg-cream-100 text-[#17231E] antialiased selection:bg-forest-700 selection:text-white transition-colors duration-200 min-h-screen flex flex-col">
+
+  <header id="feature-shell-header"></header>
+  <section id="feature-access-denied" class="hidden px-4 sm:px-8 flex-1"></section>
+
+  <main id="feature-main-content" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6 flex-1">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-purple-700 block mb-1">FEATURE 5 OF 6 • ADMIN GOVERNANCE WORKFLOW</span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Guide Credential Integrity &amp; Trust-Score Pipeline</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Validates Smart NID uniqueness, BPC/CHT license format, supporting documents, trust score (%), and publishes verified guides live to the public directory.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="index.html?page=guides" class="bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold px-4 py-2 rounded-full text-xs transition">
+          View Public Guides Directory &rarr;
+        </a>
+        <a href="index.html?page=admin" class="bg-white hover:bg-cream-50 text-slate-800 border border-cream-300 font-bold px-4 py-2 rounded-full text-xs transition">
+          Admin Desk
+        </a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-2xs">
+      <div class="px-6 py-4 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-sm">BPC &amp; CHT Guide Verification Queue</h3>
+          <p class="text-[11px] text-slate-500">Approve, request revision, or reject incoming Tour Guide credential applications.</p>
+        </div>
+        <span class="text-[11px] font-semibold text-forest-800 bg-forest-100 px-3 py-1 rounded-full">Automated NID &amp; License Integrity Check</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-cream-100 text-slate-500 font-bold border-b border-cream-200">
+            <tr>
+              <th class="px-5 py-3.5">Applicant &amp; NID</th>
+              <th class="px-5 py-3.5">Region &amp; License</th>
+              <th class="px-5 py-3.5">Credential Integrity &amp; Trust Score</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5 text-right">Governance Decision</th>
+            </tr>
+          </thead>
+          <tbody id="admin-guide-verification-tbody" class="divide-y divide-cream-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let guideVerificationQueue = [];
+    let verifiedGuidesList = [];
+
+    function renderAdminGuideVerificationQueue() {
+      const tbody = document.getElementById('admin-guide-verification-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = guideVerificationQueue.map((item, idx) => {
+        const badgeStyle = item.status === 'Verified'
+          ? 'bg-emerald-100 text-emerald-800'
+          : item.status === 'Rejected'
+            ? 'bg-red-100 text-red-700'
+            : item.status === 'Requires Revision'
+              ? 'bg-orange-100 text-orange-800'
+              : 'bg-amber-100 text-amber-800';
+
+        return `
+          <tr>
+            <td class="px-5 py-4">
+              <span class="font-bold text-slate-900 block">${item.name}</span>
+              <span class="font-mono text-[10px] text-slate-500">NID: ${item.nid} • ${item.phone}</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="text-slate-700 font-medium block">${item.region}</span>
+              <span class="font-mono text-[11px] text-forest-700 font-bold">${item.license} (Exp: ${item.expiry})</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block">✓ Unique NID • Trust Score: ${item.trustScore}%</span>
+              <span class="block text-[10px] text-slate-500 mt-1">${item.certStatus}</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="${badgeStyle} px-2.5 py-1 rounded-full font-bold text-[10px]">${item.status}</span>
+            </td>
+            <td class="px-5 py-4 text-right space-x-1.5">
+              ${item.status !== 'Verified' ? `
+                <button onclick="updateGuideVerificationStatus(${idx}, 'Verified')" class="bg-forest-700 hover:bg-forest-800 text-white px-3 py-1.5 rounded-full font-bold">Verify</button>
+                <button onclick="updateGuideVerificationStatus(${idx}, 'Requires Revision')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-full font-bold">Revision</button>
+                <button onclick="updateGuideVerificationStatus(${idx}, 'Rejected')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-full font-bold">Reject</button>
+              ` : `<span class="text-xs font-bold text-forest-700"><i class="fa-solid fa-circle-check mr-1"></i>Published Live</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateGuideVerificationStatus(idx, newStatus) {
+      const app = guideVerificationQueue[idx];
+      if (!app) return;
+      app.status = newStatus;
+      saveGuideVerificationQueue(guideVerificationQueue);
+
+      if (newStatus === 'Verified') {
+        const alreadyExists = verifiedGuidesList.some(g => g.email && g.email.toLowerCase() === (app.email || '').toLowerCase());
+        if (!alreadyExists) {
+          verifiedGuidesList.unshift({
+            name: app.name,
+            region: app.region,
+            trips: "15 trips",
+            rating: "4.9",
+            specialty: "heritage",
+            bio: `BPC-verified local storyteller covering ${app.region}.`,
+            languages: "Bangla, English",
+            phone: app.phone || "+880 1700-112233",
+            email: app.email,
+            license: app.license,
+            img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+            reviews: []
+          });
+          saveStoredGuides(verifiedGuidesList);
+        }
+        showToast(`${app.name} verified & published to Local Guides!`);
+      } else {
+        showToast(`${app.name} status updated to ${newStatus}.`);
+      }
+      renderAdminGuideVerificationQueue();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const allowed = initFeaturePageShell({ featureId: 'verification', allowedRoles: ['admin'] });
+      if (!allowed) return;
+      guideVerificationQueue = loadGuideVerificationQueue();
+      verifiedGuidesList = loadStoredGuides();
+      renderAdminGuideVerificationQueue();
+    });
+  </script>
+</body>
+</html>
