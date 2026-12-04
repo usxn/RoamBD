@@ -2809,6 +2809,36 @@
           renderDestinations(destinations);
         }
 
+        const guidesRes = await withTimeout(fetch(`${NODE_API_BASE}/guides`), 3500);
+        if (guidesRes.ok) {
+          const dbGuides = await guidesRes.json();
+          if (Array.isArray(dbGuides) && dbGuides.length > 0) {
+            dbGuides.forEach(dbG => {
+              const idx = verifiedGuidesList.findIndex(g => g.email.toLowerCase() === (dbG.email || '').toLowerCase());
+              const mappedGuide = {
+                name: dbG.full_name,
+                region: dbG.region,
+                trips: dbG.trips || '142 trips',
+                rating: String(dbG.rating || '4.9'),
+                specialty: dbG.specialty || 'wildlife',
+                bio: dbG.bio || '',
+                languages: dbG.languages || 'Bangla, English',
+                phone: dbG.phone || '',
+                email: dbG.email,
+                license: dbG.license_id || '',
+                img: dbG.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+                reviews: idx > -1 ? (verifiedGuidesList[idx].reviews || []) : []
+              };
+              if (idx > -1) {
+                verifiedGuidesList[idx] = { ...verifiedGuidesList[idx], ...mappedGuide };
+              } else {
+                verifiedGuidesList.unshift(mappedGuide);
+              }
+            });
+            renderGuidesDirectory(verifiedGuidesList);
+          }
+        }
+
         const notesRes = await withTimeout(fetch(`${NODE_API_BASE}/field-notes`), 3500);
         if (notesRes.ok) {
           const dbNotes = await notesRes.json();
@@ -4861,21 +4891,44 @@
 
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = reader.result;
-        const previewEl = document.getElementById('guide-edit-avatar-preview');
-        const fileLabelEl = document.getElementById('guide-avatar-filename');
-        if (previewEl && typeof dataUrl === 'string') previewEl.src = dataUrl;
-        if (fileLabelEl) fileLabelEl.innerText = file.name;
-        if (currentUser && typeof dataUrl === 'string') {
-          currentUser.img = dataUrl;
-          saveRegisteredUsers(registeredUsers);
-        }
-        showToast(`Loaded "${file.name}" — click Save & Sync to publish.`);
+        const imgObj = new Image();
+        imgObj.onload = () => {
+          // Compress & resize avatar to max 320px so it stores cleanly in FreeDB MySQL & localStorage
+          const maxDim = 320;
+          let width = imgObj.width;
+          let height = imgObj.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imgObj, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          const previewEl = document.getElementById('guide-edit-avatar-preview');
+          const fileLabelEl = document.getElementById('guide-avatar-filename');
+          if (previewEl) previewEl.src = compressedDataUrl;
+          if (fileLabelEl) fileLabelEl.innerText = file.name;
+          if (currentUser) {
+            currentUser.img = compressedDataUrl;
+            saveRegisteredUsers(registeredUsers);
+          }
+          showToast(`Loaded "${file.name}" — click Save & Sync to save to MySQL.`);
+        };
+        imgObj.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function saveGuideProfileDetails(e) {
+    async function saveGuideProfileDetails(e) {
       e.preventDefault();
       if (!currentUser) return;
       const previewSrc = document.getElementById('guide-edit-avatar-preview')?.src;
@@ -4894,13 +4947,14 @@
       document.getElementById('guide-portal-name').innerText = currentUser.name;
       document.getElementById('guide-portal-region').innerText = `Primary Region: ${currentUser.region}`;
 
+      const specialtyVal = document.getElementById('guide-edit-specialty').value;
       const dirIdx = verifiedGuidesList.findIndex(g => g.email === currentUser.email);
       if (dirIdx > -1) {
         verifiedGuidesList[dirIdx] = {
           ...verifiedGuidesList[dirIdx],
           name: currentUser.name,
           region: currentUser.region,
-          specialty: document.getElementById('guide-edit-specialty').value,
+          specialty: specialtyVal,
           phone: currentUser.phone,
           languages: currentUser.languages,
           license: currentUser.license,
@@ -4909,7 +4963,35 @@
         };
         renderGuidesDirectory(verifiedGuidesList);
       }
-      showToast('Guide profile & photo synced with public directory!');
+
+      let syncedToMySQL = false;
+      try {
+        const res = await withTimeout(
+          fetch(`${NODE_API_BASE}/guides/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: currentUser.email,
+              full_name: currentUser.name,
+              region: currentUser.region,
+              specialty: specialtyVal,
+              phone: currentUser.phone,
+              languages: currentUser.languages,
+              license_id: currentUser.license,
+              bio: currentUser.bio,
+              avatar_url: previewSrc || ''
+            })
+          }),
+          4000
+        );
+        if (res.ok) syncedToMySQL = true;
+      } catch (err) {}
+
+      showToast(
+        syncedToMySQL
+          ? 'Guide profile & photo saved to FreeDB MySQL!'
+          : 'Guide profile & photo saved locally!'
+      );
     }
 
     function previewMyGuideCard() {
