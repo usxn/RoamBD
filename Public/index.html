@@ -4881,24 +4881,25 @@
 
     function populateGuidePortalData() {
       if (!currentUser) return;
-      const matchedGuide = verifiedGuidesList.find(g => g.email === currentUser.email) || verifiedGuidesList[0];
-      const avatarUrl = currentUser.img || matchedGuide?.img || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80";
+      const matchedGuide = verifiedGuidesList.find(g => g.email && currentUser.email && g.email.toLowerCase() === currentUser.email.toLowerCase());
+      const fallbackInitials = encodeURIComponent(currentUser.name || 'Guide');
+      const avatarUrl = currentUser.img || matchedGuide?.img || `https://placehold.co/300x300/184D38/F8F7F3?text=${fallbackInitials}`;
 
       document.getElementById('guide-portal-name').innerText = currentUser.name;
       document.getElementById('guide-portal-region').innerText = `Primary Region: ${currentUser.region || 'Sundarbans & Bagerhat Heritage'}`;
       document.getElementById('guide-edit-name').value = currentUser.name;
       document.getElementById('guide-edit-region').value = currentUser.region || 'Sundarbans & Bagerhat Heritage';
       document.getElementById('guide-edit-phone').value = currentUser.phone || '+880 1712-987654';
-      document.getElementById('guide-edit-exp').value = currentUser.exp || '11 Years';
+      document.getElementById('guide-edit-exp').value = currentUser.exp || '2 Years';
       document.getElementById('guide-edit-languages').value = currentUser.languages || 'Bangla, English';
-      document.getElementById('guide-edit-license').value = currentUser.license || 'BPC-2018-KHULNA-084';
-      document.getElementById('guide-edit-address').value = currentUser.address || 'Khulna Sadar, Khulna';
+      document.getElementById('guide-edit-license').value = currentUser.license || 'PENDING-LICENSE';
+      document.getElementById('guide-edit-address').value = currentUser.address || 'Dhaka, Bangladesh';
       document.getElementById('guide-edit-bio').value = currentUser.bio || '';
 
       const previewEl = document.getElementById('guide-edit-avatar-preview');
       const fileLabelEl = document.getElementById('guide-avatar-filename');
       if (previewEl) previewEl.src = avatarUrl;
-      if (fileLabelEl) fileLabelEl.innerText = 'Current portrait active';
+      if (fileLabelEl) fileLabelEl.innerText = currentUser.img || matchedGuide?.img ? 'Current portrait active' : 'Default avatar — upload a portrait';
       renderGuideInquiries();
     }
 
@@ -5022,21 +5023,27 @@
       document.getElementById('guide-portal-region').innerText = `Primary Region: ${currentUser.region}`;
 
       const specialtyVal = document.getElementById('guide-edit-specialty').value;
-      const dirIdx = verifiedGuidesList.findIndex(g => g.email === currentUser.email);
+      const dirIdx = verifiedGuidesList.findIndex(g => g.email && currentUser.email && g.email.toLowerCase() === currentUser.email.toLowerCase());
+      const updatedCardData = {
+        name: currentUser.name,
+        region: currentUser.region,
+        specialty: specialtyVal,
+        phone: currentUser.phone,
+        languages: currentUser.languages,
+        license: currentUser.license,
+        bio: currentUser.bio,
+        trips: dirIdx > -1 ? verifiedGuidesList[dirIdx].trips : '1 trip',
+        rating: dirIdx > -1 ? verifiedGuidesList[dirIdx].rating : '5.0',
+        img: previewSrc || (dirIdx > -1 ? verifiedGuidesList[dirIdx].img : `https://placehold.co/300x300/184D38/F8F7F3?text=${encodeURIComponent(currentUser.name)}`),
+        reviews: dirIdx > -1 ? (verifiedGuidesList[dirIdx].reviews || []) : []
+      };
+
       if (dirIdx > -1) {
-        verifiedGuidesList[dirIdx] = {
-          ...verifiedGuidesList[dirIdx],
-          name: currentUser.name,
-          region: currentUser.region,
-          specialty: specialtyVal,
-          phone: currentUser.phone,
-          languages: currentUser.languages,
-          license: currentUser.license,
-          bio: currentUser.bio,
-          ...(previewSrc ? { img: previewSrc } : {})
-        };
-        renderGuidesDirectory(verifiedGuidesList);
+        verifiedGuidesList[dirIdx] = { ...verifiedGuidesList[dirIdx], ...updatedCardData };
+      } else {
+        verifiedGuidesList.unshift({ email: currentUser.email, ...updatedCardData });
       }
+      renderGuidesDirectory(verifiedGuidesList);
 
       let syncedToMySQL = false;
       try {
@@ -5069,8 +5076,32 @@
     }
 
     function previewMyGuideCard() {
-      const idx = currentUser ? verifiedGuidesList.findIndex(g => g.email === currentUser.email) : 0;
-      openGuideContactModal(idx > -1 ? idx : 0);
+      if (!currentUser) {
+        openGuideContactModal(0);
+        return;
+      }
+
+      const idx = verifiedGuidesList.findIndex(
+        g => g.email && currentUser.email && g.email.toLowerCase() === currentUser.email.toLowerCase()
+      );
+
+      if (idx > -1) {
+        openGuideContactModal(idx);
+        return;
+      }
+
+      // Preview the newly registered/unverified guide's own profile directly
+      const phone = currentUser.phone || '+880 1700-000000';
+      document.getElementById('guide-modal-name').innerText = currentUser.name;
+      document.getElementById('guide-modal-region').innerText = `${currentUser.region || 'Bangladesh Regional Trails'} • ${currentUser.languages || 'Bangla, English'}`;
+      document.getElementById('guide-modal-phone').innerText = phone;
+      document.getElementById('guide-modal-call-link').href = `tel:${phone.replace(/\s+/g, '')}`;
+      document.getElementById('guide-modal-email').innerText = currentUser.email;
+      document.getElementById('guide-modal-license').innerText = `License ID: ${currentUser.license || 'PENDING-LICENSE'} (Preview)`;
+
+      renderGuideModalReviews({ reviews: [] });
+      setGuideRating(5);
+      openModal('guide-contact-modal');
     }
 
     function publishGuideFieldTip(e) {
