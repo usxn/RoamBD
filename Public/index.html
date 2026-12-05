@@ -1270,30 +1270,49 @@
     let destinationsList = safeJsonLoad(STORAGE_KEYS.DESTINATIONS, DEFAULT_DESTINATIONS);
     let verifiedGuidesList = safeJsonLoad(STORAGE_KEYS.GUIDES, DEFAULT_GUIDES);
     let guideReviewsMap = safeJsonLoad(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS);
-    let savedSpotIds = safeJsonLoad(STORAGE_KEYS.SAVED, []);
-    let passportData = safeJsonLoad(STORAGE_KEYS.PASSPORT, { visitedDivisions: ['Dhaka', 'Chattogram'], ecoPoints: 85, carbonKg: 26 });
-    let plannerItinerary = safeJsonLoad(STORAGE_KEYS.ITINERARY, {
-      1: [{ time: '08:30 AM', title: "Marine Drive scenic coastal ride (Cox's Bazar)" }, { time: '04:30 PM', title: 'Inani coral beach sunset walk' }],
-      2: [{ time: '07:00 AM', title: "Teknaf jetty boarding for Saint Martin's Island" }, { time: '03:00 PM', title: 'Chhera Dwip low-tide reef exploration' }],
-      3: [{ time: '09:30 AM', title: 'Local Rakhine handicraft market & return transfer' }]
-    });
+
+    const DEFAULT_PASSPORT = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+    const DEFAULT_ITINERARY = { 1: [], 2: [], 3: [] };
+
+    let savedSpotIds = [];
+    let passportData = { ...DEFAULT_PASSPORT, visitedDivisions: [] };
+    let plannerItinerary = { 1: [], 2: [], 3: [] };
     let communityFieldNotes = safeJsonLoad(STORAGE_KEYS.NOTES, [
       { spot: 'Sajek Valley', author: 'Tanvir Ahmed', note: 'Morning Baghaihat convoy departed sharply at 10:30 AM; clear valley clouds!' },
       { spot: 'Tanguar Haor', author: 'Farhana Yasmin', note: 'Water levels are calm; all houseboats enforcing strict zero-plastic bins.' }
     ]);
 
-    function persistDestinations() { localStorage.setItem(STORAGE_KEYS.DESTINATIONS, JSON.stringify(destinationsList)); }
-    function persistGuides() { localStorage.setItem(STORAGE_KEYS.GUIDES, JSON.stringify(verifiedGuidesList)); }
-    function persistReviews() { localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(guideReviewsMap)); }
+    function getUserScopedKey(baseKey, userObj = currentUser) {
+      const uid = userObj?.email || userObj?.id || 'guest';
+      return `${baseKey}__${String(uid).toLowerCase()}`;
+    }
 
-    function showToast(msg) {
-      const banner = document.getElementById('toast-banner');
-      const textEl = document.getElementById('toast-message');
-      if (!banner || !textEl) return;
-      textEl.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
+    function loadUserWorkspaceState(userObj = currentUser) {
+      if (!userObj) {
+        savedSpotIds = [];
+        passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+        plannerItinerary = { 1: [], 2: [], 3: [] };
+        return;
+      }
+
+      if (userObj.isFreshAccount) {
+        savedSpotIds = [];
+        passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+        plannerItinerary = { 1: [], 2: [], 3: [] };
+        persistUserWorkspaceState(userObj);
+        return;
+      }
+
+      savedSpotIds = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.SAVED, userObj), []);
+      passportData = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.PASSPORT, userObj), { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 });
+      plannerItinerary = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.ITINERARY, userObj), { 1: [], 2: [], 3: [] });
+    }
+
+    function persistUserWorkspaceState(userObj = currentUser) {
+      if (!userObj) return;
+      localStorage.setItem(getUserScopedKey(STORAGE_KEYS.SAVED, userObj), JSON.stringify(savedSpotIds));
+      localStorage.setItem(getUserScopedKey(STORAGE_KEYS.PASSPORT, userObj), JSON.stringify(passportData));
+      localStorage.setItem(getUserScopedKey(STORAGE_KEYS.ITINERARY, userObj), JSON.stringify(plannerItinerary));
     }
 
     function openModal(id) {
@@ -1390,11 +1409,13 @@
             role: dbUser.role || stored.role || 'tourist',
             district: stored.district || 'Bangladesh',
             bio: stored.bio || 'Verified RoamBD member.',
-            avatar: stored.avatar || ''
+            avatar: stored.avatar || '',
+            isFreshAccount: Boolean(stored.isFreshAccount)
           };
           isGuestActive = false;
           touristViewOverride = false;
           localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+          loadUserWorkspaceState(currentUser);
           routeAfterLogin();
           showToast(`Signed in via FreeDB MySQL as ${currentUser.name}`);
           return;
@@ -1415,6 +1436,7 @@
       isGuestActive = false;
       touristViewOverride = false;
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+      loadUserWorkspaceState(currentUser);
       routeAfterLogin();
       showToast(`Signed in as ${currentUser.name} (${currentUser.role})`);
     }
@@ -1434,8 +1456,9 @@
         return;
       }
 
+      const newGuideId = `g-${Date.now()}`;
       const newUser = {
-        id: `u-${Date.now()}`,
+        id: role === 'guide' ? newGuideId : `u-${Date.now()}`,
         name,
         email,
         password,
@@ -1443,7 +1466,8 @@
         role,
         district: role === 'guide' ? (document.getElementById('reg-guide-region').value.trim() || 'Bangladesh') : 'Dhaka',
         bio: role === 'guide' ? 'Registered regional tour guide on RoamBD.' : 'RoamBD explorer.',
-        avatar: ''
+        avatar: '',
+        isFreshAccount: true
       };
 
       users[email] = newUser;
@@ -1455,7 +1479,7 @@
         const licenseId = document.getElementById('reg-guide-license').value.trim() || `BPC-${Math.floor(1000 + Math.random() * 9000)}`;
         const specialty = document.getElementById('reg-guide-specialty').value || 'Hill & Trekking';
         verifiedGuidesList.unshift({
-          id: `g-${Date.now()}`,
+          id: newGuideId,
           email,
           name,
           region,
@@ -1469,7 +1493,9 @@
           bio: `Certified ${specialty} specialist operating in ${region}.`,
           avatar: ''
         });
+        guideReviewsMap[newGuideId] = [];
         persistGuides();
+        persistReviews();
       }
 
       try {
@@ -1492,14 +1518,19 @@
       isGuestActive = false;
       touristViewOverride = false;
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+      savedSpotIds = [];
+      passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+      plannerItinerary = { 1: [], 2: [], 3: [] };
+      persistUserWorkspaceState(currentUser);
       routeAfterLogin();
-      showToast(role === 'guide' ? 'Guide account created! Awaiting Admin verification.' : `Welcome to RoamBD, ${name}!`);
+      showToast(role === 'guide' ? 'New guide account created with zero prior history.' : `Welcome, ${name}! Your travel history starts fresh at 0.`);
     }
 
     function continueAsGuest() {
       currentUser = null;
       isGuestActive = true;
       touristViewOverride = false;
+      loadUserWorkspaceState(null);
       openPage('home');
       showToast('Browsing in Guest Mode (Optional discovery features enabled).');
     }
@@ -1857,7 +1888,7 @@
         savedSpotIds.push(id);
         showToast('Saved destination to your Tourist profile!');
       }
-      localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(savedSpotIds));
+      persistUserWorkspaceState(currentUser);
       applyExploreFilters();
       renderHomeDashboard();
     }
@@ -1996,11 +2027,24 @@
       const title = document.getElementById('plan-title').value.trim();
       if (!plannerItinerary[currentPlannerDay]) plannerItinerary[currentPlannerDay] = [];
       plannerItinerary[currentPlannerDay].push({ time, title });
-      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(plannerItinerary));
+      persistUserWorkspaceState(currentUser);
       document.getElementById('plan-time').value = '';
       document.getElementById('plan-title').value = '';
       renderPlannerStops();
       showToast('Added stop to itinerary!');
+    }
+
+    function deletePlannerStop(idx) {
+      plannerItinerary[currentPlannerDay].splice(idx, 1);
+      persistUserWorkspaceState(currentUser);
+      renderPlannerStops();
+    }
+
+    function resetPlannerItinerary() {
+      plannerItinerary = { 1: [], 2: [], 3: [] };
+      persistUserWorkspaceState(currentUser);
+      renderPlannerStops();
+      showToast('Itinerary cleared to empty.');
     }
 
     function deletePlannerStop(idx) {
@@ -2087,7 +2131,13 @@
     // -----------------------------------------------------------------------
     function getGuideAverageRating(guideId) {
       const list = guideReviewsMap[guideId] || [];
-      if (!list.length) return { avg: '4.9', count: 0 };
+      const guideObj = verifiedGuidesList.find(g => g.id === guideId);
+      const isDefaultGuide = guideId === 'g-1' || guideId === 'g-2' || guideId === 'g-3';
+      const userObj = currentUser && currentUser.email === guideObj?.email ? currentUser : null;
+      if (!list.length) {
+        if (userObj?.isFreshAccount || !isDefaultGuide) return { avg: '0.0', count: 0 };
+        return { avg: '4.9', count: 0 };
+      }
       const sum = list.reduce((acc, r) => acc + Number(r.rating || 5), 0);
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
@@ -2233,7 +2283,7 @@
       let rec = verifiedGuidesList.find(g => g.email === currentUser.email || g.name === currentUser.name);
       if (!rec) {
         rec = {
-          id: `g-${Date.now()}`,
+          id: currentUser.id || `g-${Date.now()}`,
           email: currentUser.email,
           name: currentUser.name,
           region: currentUser.district || 'Bangladesh',
@@ -2242,13 +2292,15 @@
           phone: currentUser.phone || '',
           nid: 'Pending NID',
           licenseId: 'BPC-NEW-001',
-          trustScore: 92,
+          trustScore: 0,
           status: 'Pending',
           bio: currentUser.bio || 'Local guide on RoamBD.',
           avatar: currentUser.avatar || ''
         };
         verifiedGuidesList.unshift(rec);
+        guideReviewsMap[rec.id] = [];
         persistGuides();
+        persistReviews();
       }
       return rec;
     }
@@ -2257,12 +2309,10 @@
       const g = getSignedInGuideRecord();
       if (!g) return;
       const stats = getGuideAverageRating(g.id);
+      const isNewGuide = Boolean(currentUser?.isFreshAccount) && g.status === 'Pending';
       document.getElementById('guide-portal-status').textContent = g.status;
-      document.getElementById('guide-portal-avg-rating').textContent = `★ ${stats.avg} / 5.0`;
-      document.getElementById('guide-portal-trust').textContent = `${g.trustScore}%`;
-
-      const prev = document.getElementById('guide-portal-avatar-preview');
-      prev.innerHTML = g.avatar ? `<img src="${g.avatar}" alt="Avatar" class="w-full h-full object-cover" />` : escapeHTML(g.name.slice(0, 2).toUpperCase());
+      document.getElementById('guide-portal-avg-rating').textContent = isNewGuide ? '★ 0.0 / 5.0 (No ratings yet)' : `★ ${stats.avg} / 5.0`;
+      document.getElementById('guide-portal-trust').textContent = isNewGuide ? '0% (Unverified)' : `${g.trustScore}%`;
 
       document.getElementById('gp-name').value = g.name;
       document.getElementById('gp-region').value = g.region;
@@ -2499,7 +2549,7 @@
       passportData.carbonKg += carbonMap[mode] || 20;
       passportData.ecoPoints += (ecoPledge ? 35 : 15) + (mode === 'Train' ? 15 : 0);
 
-      localStorage.setItem(STORAGE_KEYS.PASSPORT, JSON.stringify(passportData));
+      persistUserWorkspaceState(currentUser);
       renderTravelPassport();
       showToast(`Stamped ${div} Division in your Travel Passport!`);
     }
