@@ -310,31 +310,16 @@
   <!-- PAGE 1: AUTHENTICATION (SIGN IN & REGISTER)                           -->
   <!-- ===================================================================== -->
   <div id="page-auth" class="app-page min-h-[calc(100vh-37px)] flex items-center justify-center p-4 sm:p-8">
-    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl border border-cream-300 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-      <!-- Left Editorial Showcase -->
-      <div class="lg:col-span-5 relative bg-forest-800 text-white p-8 sm:p-10 flex flex-col justify-between min-h-[280px] lg:min-h-[600px]">
-        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=1000" referrerpolicy="no-referrer" alt="Lush tea gardens in Srimangal, Bangladesh" class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-luminosity" onerror="this.src='https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1000&q=80'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-forest-900 via-forest-900/55 to-forest-900/35"></div>
-
-        <div class="relative z-10 flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white text-forest-800 flex items-center justify-center font-serif font-bold text-xl">R</div>
-          <span class="font-serif font-bold text-2xl tracking-tight">Roam<span class="text-emerald-300">BD</span></span>
+    <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-cream-300 overflow-hidden p-6 sm:p-10">
+      <div class="flex items-center justify-between mb-6 pb-5 border-b border-cream-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-forest-700 text-white flex items-center justify-center font-serif font-bold text-xl">R</div>
+          <span class="font-serif font-bold text-2xl tracking-tight text-forest-900">Roam<span class="text-forest-600">BD</span></span>
         </div>
-
-        <div class="relative z-10 my-6 lg:my-0">
-          <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-300 bg-forest-900/70 px-3 py-1 rounded-full mb-4 border border-emerald-400/20">Discover Bangladesh</span>
-          <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight mb-3">Stories are waiting beyond the familiar.</h1>
-          <p class="text-cream-200 text-xs sm:text-sm leading-relaxed">Explore all 64 districts with curated itineraries, verified local guides, offline-ready safety passes, and zero booking fees.</p>
-        </div>
-
-        <div class="relative z-10 text-xs text-cream-300 flex items-center justify-between border-t border-white/15 pt-4">
-          <span>64 Districts &bull; 8 Divisions</span>
-          <span>Non-Commercial &amp; Safe</span>
-        </div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">64 Districts &bull; 8 Divisions</span>
       </div>
 
-      <!-- Right Auth Forms -->
-      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+      <div class="flex flex-col justify-center">
         <div class="flex bg-cream-200 p-1 rounded-full mb-6 max-w-xs">
           <button id="tab-btn-signin" onclick="switchAuthTab('signin')" class="flex-1 py-2 text-xs font-bold rounded-full bg-white text-forest-900 shadow-2xs transition">Sign In</button>
           <button id="tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 py-2 text-xs font-bold rounded-full text-slate-500 hover:text-forest-800 transition">Create Account</button>
@@ -1212,12 +1197,12 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-cream-300 p-6 shadow-2xs space-y-4">
+        <div class="bg-white rounded-3xl border border-cream-300 p-6 shadow-2xs space-y-3 text-xs">
           <div class="flex items-center justify-between border-b border-cream-200 pb-3">
-            <h3 class="text-base font-extrabold text-slate-900">Reviews Received on Your Profile</h3>
-            <span id="guide-portal-reviews-badge" class="text-[10px] font-bold bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">0 reviews</span>
+            <h3 class="text-base font-extrabold text-slate-900">Traveler Rating Summary</h3>
+            <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">1–5 ★ Scale</span>
           </div>
-          <div id="guide-portal-reviews-list" class="space-y-3 text-xs max-h-72 overflow-y-auto custom-scrollbar"></div>
+          <p class="text-slate-600 leading-relaxed">Your average traveler rating is displayed above based on verified tourist feedback. Individual traveler comments remain private to maintain unbiased ratings.</p>
         </div>
       </div>
     </div>
@@ -1264,10 +1249,10 @@
         <span class="text-xs text-slate-400">Verified Guides</span>
         <p id="admin-guides-count" class="text-2xl font-extrabold text-slate-900 mt-1">4</p>
       </div>
-      <div class="bg-white rounded-3xl border border-cream-300 p-5 shadow-2xs">
-        <span class="text-xs text-slate-400">Field Notes</span>
-        <p id="admin-reviews-count" class="text-2xl font-extrabold text-amber-600 mt-1">3</p>
-      </div>
+    <div class="bg-white border border-cream-300 rounded-full px-5 py-3 flex items-center gap-3 shadow-2xs">
+      <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+      <input id="guides-search-input" type="text" oninput="applyGuideFilters()" placeholder="Search guides by name, district/region (e.g. Sajek, Sundarbans, Dhaka), specialty, or language..." class="w-full text-xs sm:text-sm bg-transparent focus:outline-none text-slate-800 placeholder:text-slate-400" />
+      <button type="button" onclick="document.getElementById('guides-search-input').value=''; applyGuideFilters();" class="text-xs font-bold text-slate-400 hover:text-forest-700 px-2">Clear</button>
     </div>
 
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -1749,7 +1734,7 @@
         </div>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-300 space-y-2 text-xs">
+      <div id="profile-avatar-upload-section" class="p-3.5 rounded-2xl bg-cream-50 border border-cream-300 space-y-2 text-xs">
         <span class="font-bold text-slate-800 block">Profile Picture (Max 5 MB)</span>
         <div class="flex items-center gap-2">
           <label for="user-avatar-file" class="cursor-pointer bg-forest-700 hover:bg-forest-800 text-white font-bold px-3.5 py-1.5 rounded-full text-[11px] transition">
@@ -1760,8 +1745,8 @@
         </div>
       </div>
 
-      <!-- Editable Personal Info Form for All User Roles -->
-      <form onsubmit="saveUserProfileChanges(event)" class="space-y-3 text-xs border-t border-cream-200 pt-3">
+      <!-- Editable Personal Info Form (Hidden for Guide accounts; Guides manage details in Guide Portal) -->
+      <form id="profile-edit-form" onsubmit="saveUserProfileChanges(event)" class="space-y-3 text-xs border-t border-cream-200 pt-3">
         <span class="font-extrabold text-slate-900 block">Edit Personal Information</span>
         <div>
           <label for="profile-edit-name" class="block font-bold text-slate-700 mb-1">Full Name *</label>
@@ -1783,6 +1768,11 @@
         </div>
         <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-2.5 rounded-full transition">Save Profile Changes</button>
       </form>
+
+      <div id="profile-guide-plain-note" class="hidden p-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs text-slate-600 space-y-2">
+        <p>Manage your public portrait, bio, contact details, and license credentials directly inside your <strong>Tour Guide Portal</strong>.</p>
+        <button type="button" onclick="closeModal('profile-modal'); openPage('guide');" class="bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-2 rounded-full text-[11px] transition">Open Tour Guide Portal &rarr;</button>
+      </div>
 
       <div id="profile-saved-section" class="space-y-2 text-xs border-t border-cream-200 pt-3">
         <span class="font-bold text-slate-800 block">Saved Destinations (<span id="profile-saved-count">0</span>)</span>
@@ -2106,19 +2096,11 @@
       hydratePersistedData();
       checkBackendStatus();
 
-      const savedSession = localStorage.getItem(SESSION_KEY) || localStorage.getItem('roambd_active_session_v2');
-      if (savedSession) {
-        try {
-          currentUser = JSON.parse(savedSession);
-          loadAccountScopedState(currentUser);
-          applyUserUIState();
-          navigateHomeByRole();
-        } catch (e) {
-          openPage('auth');
-        }
-      } else {
-        openPage('auth');
-      }
+      // Always start on the login page when the website opens
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem('roambd_active_session_v2');
+      currentUser = null;
+      openPage('auth');
 
       renderDestinations();
       renderCommunityReviews();
@@ -2475,6 +2457,14 @@
       if (editPhone) editPhone.value = currentUser?.phone || '';
       if (editDistrict) editDistrict.value = currentUser?.district || currentUser?.region || '';
       if (editBio) editBio.value = currentUser?.bio || '';
+
+      const isGuide = role === 'guide';
+      const avatarUploadSec = document.getElementById('profile-avatar-upload-section');
+      const profileEditForm = document.getElementById('profile-edit-form');
+      const guidePlainNote = document.getElementById('profile-guide-plain-note');
+      if (avatarUploadSec) avatarUploadSec.classList.toggle('hidden', isGuide);
+      if (profileEditForm) profileEditForm.classList.toggle('hidden', isGuide);
+      if (guidePlainNote) guidePlainNote.classList.toggle('hidden', !isGuide);
 
       document.getElementById('nav-guest-signin-btn').classList.toggle('hidden', role !== 'guest');
       document.getElementById('nav-guest-signin-btn').classList.toggle('inline-flex', role === 'guest');
@@ -3067,11 +3057,17 @@
     }
 
     function renderGuidesDirectory() {
-      const q = (document.getElementById('guides-search-input')?.value || '').toLowerCase();
+      const q = (document.getElementById('guides-search-input')?.value || '').trim().toLowerCase();
       const list = verifiedGuidesList.filter(g => {
         const isNotDeclined = g.status !== 'Declined';
         const matchSpec = activeGuideSpecialty === 'all' || g.specialty === activeGuideSpecialty;
-        const matchQ = !q || g.name.toLowerCase().includes(q) || g.region.toLowerCase().includes(q) || g.languages.toLowerCase().includes(q) || g.bio.toLowerCase().includes(q);
+        const matchQ = !q ||
+          (g.name || '').toLowerCase().includes(q) ||
+          (g.region || '').toLowerCase().includes(q) ||
+          (g.specialty || '').toLowerCase().includes(q) ||
+          (g.languages || '').toLowerCase().includes(q) ||
+          (g.licenseId || '').toLowerCase().includes(q) ||
+          (g.bio || '').toLowerCase().includes(q);
         return isNotDeclined && matchSpec && matchQ;
       });
 
@@ -3114,16 +3110,28 @@
       const isGuideRole = currentUser?.role === 'guide';
 
       const reviewSection = isGuideRole
-        ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Tour Guide accounts cannot submit reviews on guide profiles.</div>`
+        ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Tour Guide accounts cannot submit or read individual guide reviews.</div>`
         : `<form onsubmit="submitGuideReview(event, '${g.id}')" class="space-y-2.5 pt-3 border-t border-cream-200 text-xs">
-            <span class="font-extrabold text-slate-900 block">Write a Traveler Review</span>
+            <span class="font-extrabold text-slate-900 block">Rate &amp; Review This Guide (1–5 Stars)</span>
             <select id="guide-rev-rating" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
-              <option value="5">★★★★★ (5.0 — Exceptional)</option>
-              <option value="4">★★★★☆ (4.0 — Good)</option>
+              <option value="5">★★★★★ (5 Stars — Exceptional)</option>
+              <option value="4">★★★★☆ (4 Stars — Very Good)</option>
+              <option value="3">★★★☆☆ (3 Stars — Good)</option>
+              <option value="2">★★☆☆☆ (2 Stars — Fair)</option>
+              <option value="1">★☆☆☆☆ (1 Star — Poor)</option>
             </select>
             <textarea id="guide-rev-comment" rows="2" required placeholder="Share your trip experience with ${escapeHTML(g.name)}..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300"></textarea>
             <button type="submit" class="w-full bg-forest-700 text-white font-bold py-2.5 rounded-full">Submit Traveler Review</button>
           </form>`;
+
+      const reviewsListHTML = isGuideRole
+        ? `<div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 text-slate-600">Average Rating: <strong class="text-amber-600">${g.rating > 0 ? '★ ' + g.rating + ' / 5.0' : 'No ratings yet'}</strong> (${reviews.length} total ratings). Individual review comments are hidden for guide accounts.</div>`
+        : `<div class="space-y-2">
+            <span class="font-extrabold text-slate-900 block">Traveler Reviews (${reviews.length}) &bull; Avg: ${g.rating > 0 ? '★ ' + g.rating : 'New'}</span>
+            <div class="space-y-2 max-h-36 overflow-y-auto custom-scrollbar">
+              ${reviews.length ? reviews.map(r => `<div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200"><strong>${escapeHTML(r.author)}</strong> (★ ${r.rating}/5): ${escapeHTML(r.comment)}</div>`).join('') : '<p class="text-slate-400">No traveler reviews yet.</p>'}
+            </div>
+          </div>`;
 
       document.getElementById('guide-detail-modal-body').innerHTML = `
         <div class="flex items-center justify-between border-b border-cream-200 pb-3">
@@ -3139,12 +3147,7 @@
             <span class="font-semibold text-forest-900">Direct Phone / WhatsApp</span>
             <a href="tel:${escapeHTML(g.phone)}" class="font-mono font-bold text-forest-800">${escapeHTML(g.phone)}</a>
           </div>
-          <div class="space-y-2">
-            <span class="font-extrabold text-slate-900 block">Traveler Reviews (${reviews.length})</span>
-            <div class="space-y-2 max-h-36 overflow-y-auto custom-scrollbar">
-              ${reviews.length ? reviews.map(r => `<div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200"><strong>${escapeHTML(r.author)}</strong> (★ ${r.rating}): ${escapeHTML(r.comment)}</div>`).join('') : '<p class="text-slate-400">No traveler reviews yet.</p>'}
-            </div>
-          </div>
+          ${reviewsListHTML}
           ${reviewSection}
         </div>`;
       openModal('guide-detail-modal');
@@ -3215,14 +3218,8 @@
       if (g.avatar) document.getElementById('guide-edit-avatar-preview').src = g.avatar;
 
       document.getElementById('guide-kpi-trips').textContent = g.trips || 0;
-      document.getElementById('guide-kpi-rating').textContent = g.rating > 0 ? `★ ${g.rating}` : '★ New';
+      document.getElementById('guide-kpi-rating').textContent = g.rating > 0 ? `★ ${g.rating} / 5` : '★ New';
       document.getElementById('guide-kpi-inquiries').textContent = g.email === 'mahmud.guide@example.com' ? '2' : '0';
-
-      const myReviews = guideReviewsMap[g.id] || [];
-      document.getElementById('guide-portal-reviews-badge').textContent = `${myReviews.length} reviews`;
-      document.getElementById('guide-portal-reviews-list').innerHTML = myReviews.length
-        ? myReviews.map(r => `<div class="p-3 rounded-2xl bg-cream-50 border border-cream-200"><div class="flex justify-between font-bold"><span>${escapeHTML(r.author)}</span><span class="text-amber-600">★ ${r.rating}</span></div><p class="text-slate-600 mt-1">${escapeHTML(r.comment)}</p></div>`).join('')
-        : `<p class="text-slate-400">No traveler reviews received yet.</p>`;
     }
 
     function handleGuideAvatarUpload(e) {
