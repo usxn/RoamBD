@@ -1517,31 +1517,10 @@
 
         <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-slate-900">Publish Local Trail &amp; Weather Tip</h3>
-            <span class="text-[10px] font-bold bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">Live on Explore</span>
+            <h3 class="text-base font-extrabold text-slate-900">Traveler Reviews About You</h3>
+            <span id="guide-portal-reviews-badge" class="text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">0 reviews</span>
           </div>
-          <form onsubmit="publishGuideFieldTip(event)" class="space-y-2.5">
-            <input id="guide-tip-region" type="text" required placeholder="Trail / Spot (e.g. Karamjal Mangrove Boardwalk, Sundarbans)" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 font-semibold">
-            <textarea id="guide-tip-text" rows="2" required placeholder="e.g. Morning high-tide launch leaves Mongla Jetty at 07:30 AM; bring binoculars for kingfisher sightings." class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 font-medium"></textarea>
-            <button type="submit" class="bg-forest-700 hover:bg-forest-800 text-white font-bold px-5 py-2.5 rounded-full text-xs transition">
-              <i class="fa-solid fa-paper-plane mr-1.5"></i> Post Trail Update
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 space-y-6">
-        <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-extrabold text-slate-900">Traveler Field Inquiries</h3>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full">Active Queue</span>
-          </div>
-          <div id="guide-inquiries-list" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-cream-300 p-6 space-y-3 text-xs">
-          <h3 class="text-base font-extrabold text-slate-900">Recent Traveler Reviews</h3>
-          <div id="guide-portal-reviews-list" class="space-y-2.5"></div>
+          <div id="guide-portal-reviews-list" class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
         </div>
       </div>
     </div>
@@ -4874,6 +4853,9 @@
 
       renderGuideModalReviews(g);
       document.getElementById('guide-review-comment').value = '';
+      if (currentUser && currentUser.role === 'guide') {
+        renderGuideInquiries();
+      }
       showToast(`Review published for ${g.name}!`);
 
       try {
@@ -5248,16 +5230,25 @@
         `).join('');
       }
       if (revEl) {
-        const myReviews = verifiedGuidesList[0]?.reviews || [];
-        revEl.innerHTML = myReviews.map(r => `
-          <div class="p-3 rounded-2xl bg-cream-50 border border-cream-300">
-            <div class="flex justify-between font-bold text-slate-900">
-              <span>${r.author}</span>
-              <span class="text-amber-500">${'★'.repeat(r.rating)}</span>
-            </div>
-            <p class="text-slate-600 mt-1">${r.text}</p>
-          </div>
-        `).join('');
+        const matchedGuide = currentUser && currentUser.email
+          ? verifiedGuidesList.find(g => g.email && g.email.toLowerCase() === currentUser.email.toLowerCase())
+          : verifiedGuidesList[0];
+        const myReviews = matchedGuide?.reviews || [];
+        const badgeEl = document.getElementById('guide-portal-reviews-badge');
+        if (badgeEl) {
+          badgeEl.innerText = `${myReviews.length} review${myReviews.length === 1 ? '' : 's'}`;
+        }
+        revEl.innerHTML = myReviews.length > 0
+          ? myReviews.map(r => `
+              <div class="p-3 rounded-2xl bg-cream-50 border border-cream-300">
+                <div class="flex items-center justify-between font-bold text-slate-900">
+                  <span>${r.author} <span class="text-[10px] font-normal text-slate-400 ml-1">${r.date || ''}</span></span>
+                  <span class="text-amber-500">${'★'.repeat(r.rating)}</span>
+                </div>
+                <p class="text-slate-600 mt-1">${r.text}</p>
+              </div>
+            `).join('')
+          : `<p class="text-[11px] text-slate-500 bg-cream-50 p-3.5 rounded-2xl border border-cream-200">No traveler reviews received yet. Once tourists review your profile in Local Guides, they will appear here automatically.</p>`;
       }
     }
 
@@ -6199,6 +6190,32 @@
               text: n.content
             }));
             renderReviews();
+
+            // Sync guide-specific reviews from field_notes into each guide's profile
+            notes.forEach(n => {
+              if (n.author_role === 'Guide Review' && n.region && n.region.startsWith('Guide: ')) {
+                const targetGuideName = n.region.replace('Guide: ', '').trim();
+                const guideObj = verifiedGuidesList.find(g => g.name.toLowerCase() === targetGuideName.toLowerCase());
+                if (guideObj) {
+                  guideObj.reviews = guideObj.reviews || [];
+                  const starMatch = (n.content || '').match(/^(★+)\s*—\s*(.*)$/);
+                  const parsedRating = starMatch ? starMatch[1].length : 5;
+                  const parsedText = starMatch ? starMatch[2] : n.content;
+                  const alreadyExists = guideObj.reviews.some(r => r.author === n.author_name && r.text === parsedText);
+                  if (!alreadyExists) {
+                    guideObj.reviews.unshift({
+                      author: n.author_name,
+                      rating: parsedRating,
+                      date: 'Recent',
+                      text: parsedText
+                    });
+                  }
+                }
+              }
+            });
+            if (currentUser && currentUser.role === 'guide') {
+              renderGuideInquiries();
+            }
           }
         }
 
