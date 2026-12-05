@@ -1128,17 +1128,23 @@
   <!-- COMPLETE APPLICATION ENGINE (JAVASCRIPT)                              -->
   <!-- ===================================================================== -->
   <script>
-    const API_BASE = 'http://localhost:5000/api';
+    // Auto-detect Express/Render host when served over HTTP(S), or fallback to localhost:5000
+    const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.port !== '5500'
+      ? `${window.location.origin}/api`
+      : 'http://localhost:5000/api';
+
+    let isBackendLive = false;
 
     const STORAGE_KEYS = {
       USERS: 'roambd_users_v3',
-      LEGACY_USERS: ['roambd_registered_users_v2', 'roambd_registered_users_v1', 'roambd_users_v2', 'roambd_users'],
       SESSION: 'roambd_session_v3',
       GUIDES: 'roambd_guides_v3',
       REVIEWS: 'roambd_guide_reviews_v3',
       DESTINATIONS: 'roambd_destinations_v3',
+      SAVED: 'roambd_saved_spots_v3',
       PASSPORT: 'roambd_passport_v3',
-      SAVED: 'roambd_saved_spots_v3'
+      ITINERARY: 'roambd_itinerary_v3',
+      NOTES: 'roambd_notes_v3'
     };
 
     const BUILTIN_ACCOUNTS = {
@@ -1150,7 +1156,7 @@
         role: 'tourist',
         phone: '+880 1711-223344',
         district: 'Dhaka',
-        bio: 'Weekend hill trekker & heritage photographer.',
+        bio: 'Weekend hill & mangrove explorer.',
         avatar: ''
       },
       'mahmud.guide@example.com': {
@@ -1160,149 +1166,85 @@
         password: 'password123',
         role: 'guide',
         phone: '+880 1819-445566',
-        district: 'Khulna & Sundarbans',
-        bio: 'Certified Sundarbans mangrove & wildlife naturalist with 9 years of expedition leadership.',
+        district: 'Rangamati, Chattogram',
+        bio: 'Certified CHT hill trekking & Sajek convoy specialist.',
         avatar: ''
       },
       'admin@roambd.com': {
         id: 'u-admin-1',
-        name: 'Nadia Chowdhury',
+        name: 'RoamBD Governance Admin',
         email: 'admin@roambd.com',
         password: 'admin123',
         role: 'admin',
-        phone: '+880 1911-778899',
-        district: 'Dhaka',
-        bio: 'National Tourism Governance & Safety Moderator.',
+        phone: '+880 1320-169999',
+        district: 'Dhaka HQ',
+        bio: 'National tourism safety & verification administrator.',
         avatar: ''
       }
     };
 
+    const ALL_DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'];
+
     const DEFAULT_DESTINATIONS = [
-      { id: 'd-1', name: "Cox's Bazar Sea Beach", district: "Cox's Bazar", division: 'Chattogram', category: 'Coast & Islands', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: 'Open year-round; check red flag tide zones.', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-2', name: "Saint Martin's Island", district: "Cox's Bazar", division: 'Chattogram', category: 'Coast & Islands', rating: 4.9, bestSeason: 'Nov–Feb', permitNote: 'Vessels suspended June–Sept monsoon.', img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-3', name: 'Sajek Valley', district: 'Rangamati', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.9, bestSeason: 'Oct–Mar', permitNote: 'Baghaihat army escort convoy at 10:30 AM & 3:00 PM.', img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-4', name: 'Boga Lake & Keokradong', district: 'Bandarban', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.9, bestSeason: 'Oct–Feb', permitNote: 'Ruma Bazar police & army camp registration mandatory.', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-5', name: 'Srimangal Tea Estates', district: 'Moulvibazar', division: 'Sylhet', category: 'Tea Gardens', rating: 4.8, bestSeason: 'Oct–Apr', permitNote: 'Lawachara trail entry ticket required.', img: 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-6', name: 'Tanguar Haor', district: 'Sunamganj', division: 'Sylhet', category: 'Forest & Wetlands', rating: 4.9, bestSeason: 'Jul–Oct', permitNote: 'Life jackets mandatory on houseboats.', img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-7', name: 'Ratargul Swamp Forest', district: 'Sylhet', division: 'Sylhet', category: 'Forest & Wetlands', rating: 4.7, bestSeason: 'Jul–Oct', permitNote: 'Non-motorized country boats only inside core zone.', img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-8', name: 'Sundarbans Mangrove Forest', district: 'Khulna', division: 'Khulna', category: 'Forest & Wetlands', rating: 4.9, bestSeason: 'Nov–Feb', permitNote: 'Forest Department pass & armed guard required.', img: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-9', name: 'Sixty Dome Mosque', district: 'Bagerhat', division: 'Khulna', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: 'UNESCO World Heritage monument.', img: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-10', name: 'Ahsan Manzil & Old Dhaka', district: 'Dhaka', division: 'Dhaka', category: 'Heritage & Culture', rating: 4.6, bestSeason: 'Nov–Feb', permitNote: 'Closed on Thursdays.', img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-11', name: 'Sonargaon & Panam City', district: 'Narayanganj', division: 'Dhaka', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Preserved 19th-century merchant street.', img: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-12', name: 'Somapura Mahavihara (Paharpur)', district: 'Naogaon', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: '8th-century Buddhist Vihara UNESCO site.', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-13', name: 'Mahasthangarh Citadel', district: 'Bogura', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Ancient Pundranagara archaeological ruins.', img: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-14', name: 'Kuakata Sea Beach', district: 'Patuakhali', division: 'Barishal', category: 'Coast & Islands', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Panoramic sunrise and sunset over Bay of Bengal.', img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-15', name: 'Tajhat Palace & Kantajew Temple', district: 'Rangpur & Dinajpur', division: 'Rangpur', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: 'Terracotta temple architecture & royal museum.', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80' },
-      { id: 'd-16', name: 'Birishiri Ceramic Hills', district: 'Netrokona', division: 'Mymensingh', category: 'Hills & Trekking', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Someshwari river crossing & Garo cultural villages.', img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80' }
+      { id: 'd-1', name: "Cox's Bazar Sea Beach", district: "Cox's Bazar", division: 'Chattogram', category: 'Coast & Islands', rating: 4.9, bestSeason: 'Nov–Mar', permitNote: 'Open year-round; observe red flag rip-current zones.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=800' },
+      { id: 'd-2', name: 'Sundarbans Mangrove Reserve', district: 'Khulna / Bagerhat', division: 'Khulna', category: 'Forest & Wetlands', rating: 4.8, bestSeason: 'Nov–Feb', permitNote: 'Forest Department transit pass & armed guard mandatory.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=800' },
+      { id: 'd-3', name: 'Sajek Valley', district: 'Rangamati', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.8, bestSeason: 'Oct–Mar', permitNote: 'Baghaihat Army escort convoy required (10:30 AM / 3:00 PM).', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=800' },
+      { id: 'd-4', name: 'Srimangal Tea Estates', district: 'Moulvibazar', division: 'Sylhet', category: 'Tea Gardens', rating: 4.9, bestSeason: 'Year-round', permitNote: 'Lawachara entry ticket at gate; silent trail rules apply.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=800' },
+      { id: 'd-5', name: "Saint Martin's Island", district: "Cox's Bazar", division: 'Chattogram', category: 'Coast & Islands', rating: 4.9, bestSeason: 'Nov–Feb', permitNote: 'Ships suspended June–Sept monsoon; travel registration required.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Martin%27s_Island.JPG?width=800' },
+      { id: 'd-6', name: 'Tanguar Haor & Niladri Lake', district: 'Sunamganj', division: 'Sylhet', category: 'Forest & Wetlands', rating: 4.9, bestSeason: 'Jul–Oct', permitNote: 'Life jackets mandatory on houseboats; zero-plastic zone.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tanguar_Haor.jpg?width=800' },
+      { id: 'd-7', name: 'Sixty Dome Mosque', district: 'Bagerhat', division: 'Khulna', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: 'UNESCO World Heritage monument; open 9 AM–5 PM.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Shat_Gambuj_Mosque.jpg?width=800' },
+      { id: 'd-8', name: 'Paharpur Buddhist Vihara', district: 'Naogaon', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: '8th-century Somapura Mahavihara UNESCO site.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Somapura_Mahavihara.jpg?width=800' },
+      { id: 'd-9', name: 'Kuakata Sea Beach', district: 'Patuakhali', division: 'Barishal', category: 'Coast & Islands', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Sunrise & sunset beach; check tidal forecasts for Fatrar Char.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Kuakata_Beach.jpg?width=800' },
+      { id: 'd-10', name: 'Lalbagh Fort & Old Dhaka', district: 'Dhaka', division: 'Dhaka', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Year-round', permitNote: 'Closed Sundays; morning visits recommended.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lalbagh_Fort,_Dhaka,_Bangladesh.jpg?width=800' },
+      { id: 'd-11', name: 'Birishiri Ceramic Hills', district: 'Netrokona', division: 'Mymensingh', category: 'Hills & Trekking', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'White kaolin clay hills & Someshwari River crossing.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Birishiri,_Netrokona.jpg?width=800' },
+      { id: 'd-12', name: 'Tajhat Palace', district: 'Rangpur', division: 'Rangpur', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: 'Early 20th-century heritage palace & Rangpur museum.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tajhat_Palace,_Rangpur.jpg?width=800' },
+      { id: 'd-13', name: 'Kantajew Temple', district: 'Dinajpur', division: 'Rangpur', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: '18th-century terracotta Navaratna temple.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kantajew_Temple_Dinajpur.jpg?width=800' },
+      { id: 'd-14', name: 'Ratargul Swamp Forest', district: 'Sylhet', division: 'Sylhet', category: 'Forest & Wetlands', rating: 4.8, bestSeason: 'Jul–Oct', permitNote: 'Country-boat paddles only; motorized boats prohibited.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ratargul_Swamp_Forest,_Sylhet.jpg?width=800' },
+      { id: 'd-15', name: 'Boga Lake & Keokradong', district: 'Bandarban', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.9, bestSeason: 'Nov–Feb', permitNote: 'Ruma Bazar Army checkpoint & registered guide required.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Boga_Lake,_Bandarban.jpg?width=800' },
+      { id: 'd-16', name: 'Mahasthangarh Citadel', district: 'Bogura', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: '3rd-century BCE ancient Pundranagara archaeological site.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mahasthangarh_Bogra.jpg?width=800' }
     ];
 
     const DEFAULT_GUIDES = [
-      { id: 'g-1', email: 'mahmud.guide@example.com', name: 'Mahmudul Hasan', region: 'Khulna & Sundarbans', specialty: 'Forest & Wildlife', languages: 'Bangla, English', phone: '+880 1819-445566', nid: '1991269044112', licenseId: 'BPC-2022-KHULNA-014', trustScore: 98, status: 'Verified', bio: 'Certified Sundarbans mangrove & wildlife naturalist with 9 years of expedition leadership.', avatar: '' },
-      { id: 'g-2', email: 'ruma.guide@example.com', name: 'Ruma Chakma', region: 'Rangamati & Sajek', specialty: 'Hill & Trekking', languages: 'Bangla, English, Chakma', phone: '+880 1552-331199', nid: '1994841029384', licenseId: 'CHT-2023-RANGAMATI-041', trustScore: 97, status: 'Verified', bio: 'Indigenous hill-tract specialist leading Sajek and Kaptai eco-cultural trails.', avatar: '' },
-      { id: 'g-3', email: 'farhan.guide@example.com', name: 'Farhan Sadik', region: 'Sylhet & Srimangal', specialty: 'Tea & Wetlands', languages: 'Bangla, English, Sylheti', phone: '+880 1712-887766', nid: '1992911038475', licenseId: 'BPC-2021-SYLHET-088', trustScore: 96, status: 'Verified', bio: 'Lawachara rainforest & Tanguar Haor wetland birding guide.', avatar: '' },
-      { id: 'g-4', email: 'nusrat.guide@example.com', name: 'Nusrat Jahan', region: 'Dhaka & Rajshahi', specialty: 'Heritage & Culture', languages: 'Bangla, English', phone: '+880 1670-554433', nid: '1995269088771', licenseId: 'BPC-2023-DHAKA-119', trustScore: 95, status: 'Verified', bio: 'Architectural historian covering Old Dhaka, Sonargaon, Paharpur, and Mahasthangarh.', avatar: '' },
-      { id: 'g-5', email: 'kamrul.guide@example.com', name: 'Kamrul Islam', region: "Cox's Bazar & Saint Martin's", specialty: 'Coastal & Marine', languages: 'Bangla, English', phone: '+880 1815-667788', nid: '1990221099882', licenseId: 'BPC-2020-COXS-032', trustScore: 96, status: 'Verified', bio: 'Marine safety & coastal conservation guide for Cox’s Bazar and Chera Dwip.', avatar: '' },
-      { id: 'g-6', email: 'shanto.guide@example.com', name: 'Shanto Roy', region: 'Rangpur & Dinajpur', specialty: 'Heritage & Culture', languages: 'Bangla, English', phone: '+880 1733-990011', nid: '1993851044332', licenseId: 'BPC-2024-RANGPUR-019', trustScore: 94, status: 'Verified', bio: 'Northern Bengal heritage guide specializing in Kantajew Temple and Tajhat Palace.', avatar: '' }
+      { id: 'g-1', email: 'mahmud.guide@example.com', name: 'Mahmudul Hasan', region: 'Sajek & Rangamati, Chattogram', specialty: 'Hill & Trekking', languages: 'Bangla, English, Chakma', phone: '+880 1819-445566', nid: '1991269401234', licenseId: 'BPC-CHT-2041', trustScore: 98, status: 'Verified', bio: '8+ years leading Sajek convoys, Kaptai boat trails, and CHT cultural homestays.', avatar: '' },
+      { id: 'g-2', email: 'farhana.sylhet@example.com', name: 'Farhana Yasmin', region: 'Srimangal & Tanguar Haor, Sylhet', specialty: 'Tea & Wetlands', languages: 'Bangla, English, Sylheti', phone: '+880 1712-889900', nid: '1994918203456', licenseId: 'BPC-SYL-1189', trustScore: 97, status: 'Verified', bio: 'Naturalist guide specializing in Lawachara rainforest walks and sustainable haor houseboats.', avatar: '' },
+      { id: 'g-3', email: 'rafiq.sundarbans@example.com', name: 'Rafiqul Islam', region: 'Mongla & Sundarbans, Khulna', specialty: 'Forest & Wildlife', languages: 'Bangla, English', phone: '+880 1911-334455', nid: '1988471209876', licenseId: 'BPC-KHL-0942', trustScore: 99, status: 'Verified', bio: 'Licensed Sundarbans eco-vessel captain and Royal Bengal Tiger habitat tracker.', avatar: '' },
+      { id: 'g-4', email: 'tanmoy.heritage@example.com', name: 'Tanmoy Barua', region: 'Paharpur & Mahasthangarh, Rajshahi', specialty: 'Heritage & Culture', languages: 'Bangla, English, Hindi', phone: '+880 1615-772211', nid: '1992811905432', licenseId: 'BPC-RAJ-1504', trustScore: 95, status: 'Verified', bio: 'Archaeology enthusiast guiding Varendra terracotta temples and Pala Buddhist monasteries.', avatar: '' },
+      { id: 'g-5', email: 'nusrat.coast@example.com', name: 'Nusrat Jahan', region: "Cox's Bazar & Saint Martin's, Chattogram", specialty: 'Coastal & Marine', languages: 'Bangla, English', phone: '+880 1511-664422', nid: '1995221407654', licenseId: 'BPC-COX-2218', trustScore: 96, status: 'Verified', bio: 'Marine conservation educator leading Chhera Dwip reef walks and Marine Drive cycling tours.', avatar: '' },
+      { id: 'g-6', email: 'shafiul.north@example.com', name: 'Shafiul Alam', region: 'Rangpur & Dinajpur, Rangpur', specialty: 'Heritage & Culture', languages: 'Bangla, English', phone: '+880 1718-990011', nid: '1990851403321', licenseId: 'BPC-RNG-1077', trustScore: 94, status: 'Verified', bio: 'Northern Bengal historian covering Kantajew Temple, Tajhat Palace, and Ramsagar.', avatar: '' }
     ];
 
-    const DEFAULT_GUIDE_REVIEWS = [
-      { id: 'rev-1', guideId: 'g-1', author: 'Tanvir Ahmed', rating: 5, comment: 'Extremely knowledgeable about Sundarbans tides and safety gear. Felt secure the entire trip!', date: '2026-11-18' },
-      { id: 'rev-2', guideId: 'g-2', author: 'Sadia Islam', rating: 5, comment: 'Ruma handled all Sajek convoy timings effortlessly and introduced us to local weaving villages.', date: '2026-11-22' },
-      { id: 'rev-3', guideId: 'g-3', author: 'Arif Rahman', rating: 4, comment: 'Great sunrise trail in Lawachara and super helpful arranging our Tanguar Haor boat.', date: '2026-11-29' }
-    ];
-
-    const MAP_PRESETS = {
-      coxs: { center: [21.4272, 92.0058], zoom: 11, hotline: "+880 1320-158999 (Cox's Bazar Zone)", pins: [
-        { name: 'Laboni & Kolatoli Beach', lat: 21.4175, lng: 91.9815, note: 'Main sea beach & lifeguard zone' },
-        { name: 'Himchari National Park', lat: 21.3532, lng: 92.0255, note: 'Marine Drive hill viewpoint' },
-        { name: 'Inani Coral Beach', lat: 21.2356, lng: 92.0472, note: 'Tidal stone beach' }
-      ]},
-      sylhet: { center: [24.3065, 91.7296], zoom: 10, hotline: '+880 1320-162999 (Sylhet Zone)', pins: [
-        { name: 'Lawachara National Park', lat: 24.3278, lng: 91.7875, note: 'Tropical rainforest & hoolock gibbon habitat' },
-        { name: 'Ratargul Swamp Forest', lat: 25.0112, lng: 91.9261, note: 'Freshwater swamp forest' }
-      ]},
-      sajek: { center: [23.3818, 92.2938], zoom: 11, hotline: '+880 1320-160999 (Rangamati Zone)', pins: [
-        { name: 'Ruilui Para Viewpoint', lat: 23.3818, lng: 92.2938, note: 'Cloud valley ridge' },
-        { name: 'Konglak Hill Peak', lat: 23.3935, lng: 92.2882, note: 'Highest point in Sajek' }
-      ]},
-      bandarban: { center: [21.9796, 92.3134], zoom: 11, hotline: '+880 1320-161999 (Bandarban Zone)', pins: [
-        { name: 'Boga Lake', lat: 21.9796, lng: 92.3134, note: 'High-altitude natural mountain lake' },
-        { name: 'Nilgiri Hill Resort', lat: 21.9125, lng: 92.3238, note: 'Scenic ridge viewpoint' }
-      ]},
-      sundarbans: { center: [22.2985, 89.5892], zoom: 10, hotline: '+880 1320-164999 (Khulna Zone)', pins: [
-        { name: 'Karamjal Wildlife Center', lat: 22.4285, lng: 89.5912, note: 'Mangrove boardwalk & crocodile breeding center' },
-        { name: 'Sixty Dome Mosque', lat: 22.6744, lng: 89.7419, note: 'Bagerhat UNESCO heritage mosque' }
-      ]},
-      dhaka: { center: [23.7086, 90.4060], zoom: 12, hotline: '+880 1320-156999 (Dhaka Metro Zone)', pins: [
-        { name: 'Ahsan Manzil Pink Palace', lat: 23.7086, lng: 90.4060, note: 'Buriganga riverfront museum' },
-        { name: 'Panam City, Sonargaon', lat: 23.6458, lng: 90.5986, note: 'Historic 19th-century merchant street' }
-      ]},
-      rajshahi: { center: [25.0315, 88.9767], zoom: 10, hotline: '+880 1320-166999 (Rajshahi Zone)', pins: [
-        { name: 'Somapura Mahavihara (Paharpur)', lat: 25.0315, lng: 88.9767, note: 'UNESCO 8th-century Buddhist monastery' },
-        { name: 'Mahasthangarh Citadel', lat: 24.9611, lng: 89.3428, note: 'Bogura ancient archaeological site' }
-      ]},
-      barishal: { center: [21.8165, 90.1195], zoom: 11, hotline: '+880 1320-165999 (Barishal & Kuakata Zone)', pins: [
-        { name: 'Kuakata Sunrise & Sunset Point', lat: 21.8165, lng: 90.1195, note: '18 km panoramic sandy beach' }
-      ]},
-      rangpur: { center: [25.7294, 89.2611], zoom: 10, hotline: '+880 1320-167999 (Rangpur Zone)', pins: [
-        { name: 'Tajhat Palace Museum', lat: 25.7294, lng: 89.2611, note: 'Early 20th-century royal palace' },
-        { name: 'Kantajew Terracotta Temple', lat: 25.7925, lng: 88.6694, note: 'Dinajpur intricate terracotta architecture' }
-      ]},
-      mymensingh: { center: [25.1250, 90.6625], zoom: 11, hotline: '+880 1320-168999 (Mymensingh Zone)', pins: [
-        { name: 'Birishiri China Clay Hills', lat: 25.1250, lng: 90.6625, note: 'Turquoise lakes & Someshwari river' }
-      ]}
+    const DEFAULT_REVIEWS = {
+      'g-1': [{ author: 'Tanvir Ahmed', rating: 5, comment: 'Punctual at Baghaihat checkpoint and super knowledgeable about local trails.', date: '2026-11-18' }],
+      'g-2': [{ author: 'Nadia Rahman', rating: 5, comment: 'Best tea-estate and Tanguar Haor sunset experience with zero plastic waste!', date: '2026-11-22' }],
+      'g-3': [{ author: 'Samiul Karim', rating: 5, comment: 'Very safety-conscious with life jackets and Forest Department permits.', date: '2026-11-10' }]
     };
 
-    const ALL_DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'];
+    const MAP_PRESETS = {
+      coxs: { center: [21.4272, 92.0058], zoom: 11, police: "+880 1320-158999 (Cox's Bazar Zone)", spots: [{ name: "Cox's Bazar Laboni Beach", lat: 21.4272, lng: 91.9702, type: 'Coast' }, { name: 'Himchari Waterfall', lat: 21.3563, lng: 92.0245, type: 'Nature' }, { name: 'Inani Coral Beach', lat: 21.2361, lng: 92.0475, type: 'Coast' }] },
+      sylhet: { center: [24.5300, 91.8300], zoom: 10, police: '+880 1320-149999 (Sylhet Zone)', spots: [{ name: 'Srimangal Tea Gardens', lat: 24.3065, lng: 91.7296, type: 'Tea' }, { name: 'Lawachara National Park', lat: 24.3248, lng: 91.7875, type: 'Forest' }, { name: 'Ratargul Swamp Forest', lat: 25.0029, lng: 91.9261, type: 'Wetland' }] },
+      sajek: { center: [23.3820, 92.2938], zoom: 11, police: '+880 1320-161999 (Rangamati Hill Zone)', spots: [{ name: 'Ruilui Para Ridge, Sajek', lat: 23.3820, lng: 92.2938, type: 'Hill' }, { name: 'Konglak Peak', lat: 23.3915, lng: 92.2889, type: 'Hill' }, { name: 'Kaptai Hanging Bridge', lat: 22.6413, lng: 92.1951, type: 'Lake' }] },
+      bandarban: { center: [21.9814, 92.3236], zoom: 11, police: '+880 1320-162999 (Bandarban Zone)', spots: [{ name: 'Boga Lake', lat: 21.9814, lng: 92.4701, type: 'Lake' }, { name: 'Nilgiri Hills', lat: 21.9167, lng: 92.3236, type: 'Hill' }] },
+      sundarbans: { center: [22.3500, 89.6500], zoom: 10, police: '+880 1320-142999 (Khulna & Sundarbans Zone)', spots: [{ name: 'Karamjal Wildlife Center', lat: 22.4281, lng: 89.5912, type: 'Forest' }, { name: 'Sixty Dome Mosque, Bagerhat', lat: 22.6744, lng: 89.7419, type: 'Heritage' }] },
+      dhaka: { center: [23.7189, 90.3882], zoom: 12, police: '+880 1320-136999 (Dhaka Metro Zone)', spots: [{ name: 'Lalbagh Fort', lat: 23.7189, lng: 90.3882, type: 'Heritage' }, { name: 'Ahsan Manzil', lat: 23.7086, lng: 90.4060, type: 'Heritage' }, { name: 'Panam City, Sonargaon', lat: 23.6447, lng: 90.6011, type: 'Heritage' }] },
+      rajshahi: { center: [24.9600, 89.1500], zoom: 10, police: '+880 1320-152999 (Rajshahi Zone)', spots: [{ name: 'Paharpur Buddhist Vihara', lat: 25.0310, lng: 88.9767, type: 'Heritage' }, { name: 'Mahasthangarh Citadel', lat: 24.9611, lng: 89.3428, type: 'Heritage' }] },
+      barishal: { center: [21.8167, 90.1167], zoom: 11, police: '+880 1320-146999 (Kuakata & Barishal Zone)', spots: [{ name: 'Kuakata Zero Point Beach', lat: 21.8167, lng: 90.1167, type: 'Coast' }, { name: 'Guthia Mosque', lat: 22.7561, lng: 90.2647, type: 'Heritage' }] },
+      rangpur: { center: [25.7300, 89.2600], zoom: 10, police: '+880 1320-155999 (Rangpur Zone)', spots: [{ name: 'Tajhat Palace', lat: 25.7294, lng: 89.2797, type: 'Heritage' }, { name: 'Kantajew Temple', lat: 25.7928, lng: 88.6656, type: 'Heritage' }] },
+      mymensingh: { center: [25.1250, 90.6750], zoom: 11, police: '+880 1320-157999 (Mymensingh Zone)', spots: [{ name: 'Birishiri Ceramic Hills', lat: 25.1250, lng: 90.6750, type: 'Hills' }, { name: 'Shashi Lodge', lat: 24.7564, lng: 90.4036, type: 'Heritage' }] }
+    };
 
     const TRANSLATIONS = {
       EN: { nav_home: 'Home', nav_explore: 'Explore', nav_planner: 'Trip planner', nav_map: 'Nearby map', nav_guides: 'Local guides' },
-      BN: { nav_home: 'হোম', nav_explore: 'ঘুরে দেখুন', nav_planner: 'ট্রিপ প্ল্যানার', nav_map: 'ম্যাপ', nav_guides: 'লোকাল গাইড' }
+      BN: { nav_home: 'হোম', nav_explore: 'ঘুরে দেখুন', nav_planner: 'ট্রিপ প্ল্যানার', nav_map: 'মানচিত্র', nav_guides: 'স্থানীয় গাইড' }
     };
 
-    // Global State
-    let currentUser = null;
-    let isGuestActive = false;
-    let touristViewOverride = false;
-    let currentPage = 'auth';
-    let currentLanguage = 'EN';
-    let activeExploreCategory = 'all';
-    let currentPlannerDay = 1;
-    let activeMapRegion = 'coxs';
-    let activeGuideSpecialty = 'all';
-    let leafletMap = null;
-    let mapMarkersGroup = null;
-    let mapRoutePolyline = null;
-
-    let destinationsList = JSON.parse(localStorage.getItem(STORAGE_KEYS.DESTINATIONS) || 'null') || [...DEFAULT_DESTINATIONS];
-    let verifiedGuidesList = JSON.parse(localStorage.getItem(STORAGE_KEYS.GUIDES) || 'null') || [...DEFAULT_GUIDES];
-    let guideReviewsList = JSON.parse(localStorage.getItem(STORAGE_KEYS.REVIEWS) || 'null') || [...DEFAULT_GUIDE_REVIEWS];
-    let savedSpotIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '["d-1","d-3"]');
-    let passportData = JSON.parse(localStorage.getItem(STORAGE_KEYS.PASSPORT) || 'null') || {
-      visitedDivisions: ['Dhaka', 'Chattogram'],
-      ecoPoints: 85,
-      carbonKg: 26
-    };
-
-    let plannerItinerary = {
-      1: [
-        { time: '08:30 AM', title: 'Arrive at Cox’s Bazar & Hotel Check-in' },
-        { time: '03:30 PM', title: 'Marine Drive Sunset Walk at Inani Beach' }
-      ],
-      2: [
-        { time: '07:00 AM', title: 'Himchari Waterfall & Hill Viewpoint' },
-        { time: '06:30 PM', title: 'Burmese Market & Seafood Dinner' }
-      ],
-      3: [
-        { time: '09:30 AM', title: 'Ramu Buddhist Temple Heritage Visit' },
-        { time: '04:00 PM', title: 'Return Express Coach to Dhaka' }
-      ]
-    };
-
-    let communityFieldNotes = [
-      { spot: 'Sajek Valley', author: 'Tanvir Ahmed', note: 'Morning convoy left Baghaihat sharply at 10:30 AM. Clear skies at Ruilui Para.' },
-      { spot: 'Tanguar Haor', author: 'Nusrat Jahan', note: 'Water level is ideal for watchtower boat rides; carry a light windbreaker.' }
-    ];
+    function safeJsonLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
 
     function escapeHTML(str) {
       return String(str ?? '')
@@ -1313,11 +1255,42 @@
         .replace(/'/g, '&#39;');
     }
 
+    let currentUser = null;
+    let isGuestActive = false;
+    let touristViewOverride = false;
+    let currentLanguage = 'EN';
+    let activeExploreCategory = 'all';
+    let activeGuideSpecialty = 'all';
+    let currentPlannerDay = 1;
+    let activeMapRegion = 'coxs';
+    let leafletMap = null;
+    let mapMarkersGroup = null;
+    let mapRoutePolyline = null;
+
+    let destinationsList = safeJsonLoad(STORAGE_KEYS.DESTINATIONS, DEFAULT_DESTINATIONS);
+    let verifiedGuidesList = safeJsonLoad(STORAGE_KEYS.GUIDES, DEFAULT_GUIDES);
+    let guideReviewsMap = safeJsonLoad(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS);
+    let savedSpotIds = safeJsonLoad(STORAGE_KEYS.SAVED, []);
+    let passportData = safeJsonLoad(STORAGE_KEYS.PASSPORT, { visitedDivisions: ['Dhaka', 'Chattogram'], ecoPoints: 85, carbonKg: 26 });
+    let plannerItinerary = safeJsonLoad(STORAGE_KEYS.ITINERARY, {
+      1: [{ time: '08:30 AM', title: "Marine Drive scenic coastal ride (Cox's Bazar)" }, { time: '04:30 PM', title: 'Inani coral beach sunset walk' }],
+      2: [{ time: '07:00 AM', title: "Teknaf jetty boarding for Saint Martin's Island" }, { time: '03:00 PM', title: 'Chhera Dwip low-tide reef exploration' }],
+      3: [{ time: '09:30 AM', title: 'Local Rakhine handicraft market & return transfer' }]
+    });
+    let communityFieldNotes = safeJsonLoad(STORAGE_KEYS.NOTES, [
+      { spot: 'Sajek Valley', author: 'Tanvir Ahmed', note: 'Morning Baghaihat convoy departed sharply at 10:30 AM; clear valley clouds!' },
+      { spot: 'Tanguar Haor', author: 'Farhana Yasmin', note: 'Water levels are calm; all houseboats enforcing strict zero-plastic bins.' }
+    ]);
+
+    function persistDestinations() { localStorage.setItem(STORAGE_KEYS.DESTINATIONS, JSON.stringify(destinationsList)); }
+    function persistGuides() { localStorage.setItem(STORAGE_KEYS.GUIDES, JSON.stringify(verifiedGuidesList)); }
+    function persistReviews() { localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(guideReviewsMap)); }
+
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
-      const text = document.getElementById('toast-message');
-      if (!banner || !text) return;
-      text.textContent = msg;
+      const textEl = document.getElementById('toast-message');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
       banner.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
@@ -1333,67 +1306,65 @@
       if (el) el.classList.add('hidden');
     }
 
-    function persistGuides() {
-      localStorage.setItem(STORAGE_KEYS.GUIDES, JSON.stringify(verifiedGuidesList));
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      document.getElementById('dark-mode-label').textContent = isDark ? 'Light' : 'Dark';
+      document.getElementById('dark-mode-icon').className = isDark ? 'fa-solid fa-sun text-amber-400 text-[11px]' : 'fa-solid fa-moon text-forest-700 text-[11px]';
     }
 
-    function persistReviews() {
-      localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(guideReviewsList));
+    function toggleWireframeMode() {
+      const isWire = document.body.classList.toggle('wireframe-mode');
+      document.getElementById('wireframe-label').textContent = isWire ? 'Wireframe' : 'High-Fi';
     }
 
-    function persistDestinations() {
-      localStorage.setItem(STORAGE_KEYS.DESTINATIONS, JSON.stringify(destinationsList));
+    function toggleLanguagePill() {
+      currentLanguage = currentLanguage === 'EN' ? 'BN' : 'EN';
+      document.getElementById('lang-label').textContent = currentLanguage;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (TRANSLATIONS[currentLanguage][key]) el.textContent = TRANSLATIONS[currentLanguage][key];
+      });
+      showToast(currentLanguage === 'BN' ? 'ভাষা বাংলায় পরিবর্তন করা হয়েছে' : 'Language switched to English');
     }
 
-    // -----------------------------------------------------------------------
-    // AUTHENTICATION & USER STORAGE (ALWAYS OPENS ON LOGIN PAGE FIRST)
-    // -----------------------------------------------------------------------
     function getAllStoredUsers() {
+      const legacyKeys = [
+        STORAGE_KEYS.USERS,
+        'roambd_registered_users_v2',
+        'roambd_registered_users_v1',
+        'roambd_users_v2',
+        'roambd_users'
+      ];
       const merged = { ...BUILTIN_ACCOUNTS };
-      const keysToCheck = [STORAGE_KEYS.USERS, ...STORAGE_KEYS.LEGACY_USERS];
-      keysToCheck.forEach(k => {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            parsed.forEach(u => { if (u && u.email) merged[u.email.toLowerCase()] = u; });
-          } else if (parsed && typeof parsed === 'object') {
-            Object.values(parsed).forEach(u => { if (u && u.email) merged[u.email.toLowerCase()] = u; });
-          }
-        } catch (e) {}
+      legacyKeys.forEach(k => {
+        const data = safeJsonLoad(k, null);
+        if (data && typeof data === 'object') {
+          Object.entries(data).forEach(([emailKey, uObj]) => {
+            if (uObj && typeof uObj === 'object') {
+              const normEmail = (uObj.email || emailKey).trim().toLowerCase();
+              merged[normEmail] = { ...merged[normEmail], ...uObj, email: normEmail };
+            }
+          });
+        }
       });
       return merged;
     }
 
-    function saveCustomUser(userObj) {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
-      existing[userObj.email.toLowerCase()] = userObj;
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(existing));
-    }
-
     function switchAuthMode(mode) {
-      const signinForm = document.getElementById('signin-form');
-      const regForm = document.getElementById('register-form');
-      const tabIn = document.getElementById('auth-tab-signin');
-      const tabReg = document.getElementById('auth-tab-register');
-      if (mode === 'signin') {
-        signinForm.classList.remove('hidden');
-        regForm.classList.add('hidden');
-        tabIn.className = 'py-2 rounded-full text-xs font-bold bg-forest-700 text-white shadow-xs transition';
-        tabReg.className = 'py-2 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      } else {
-        signinForm.classList.add('hidden');
-        regForm.classList.remove('hidden');
-        tabReg.className = 'py-2 rounded-full text-xs font-bold bg-forest-700 text-white shadow-xs transition';
-        tabIn.className = 'py-2 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      }
+      const isSignIn = mode === 'signin';
+      document.getElementById('signin-form').classList.toggle('hidden', !isSignIn);
+      document.getElementById('register-form').classList.toggle('hidden', isSignIn);
+      document.getElementById('auth-tab-signin').className = isSignIn
+        ? 'py-2 rounded-full text-xs font-bold bg-forest-700 text-white shadow-xs transition'
+        : 'py-2 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('auth-tab-register').className = !isSignIn
+        ? 'py-2 rounded-full text-xs font-bold bg-forest-700 text-white shadow-xs transition'
+        : 'py-2 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition';
     }
 
     function toggleGuideRegFields() {
       const role = document.querySelector('input[name="reg-role"]:checked')?.value;
-      const box = document.getElementById('guide-reg-fields');
-      if (box) box.classList.toggle('hidden', role !== 'guide');
+      document.getElementById('guide-reg-fields').classList.toggle('hidden', role !== 'guide');
     }
 
     async function handleSignIn(event) {
@@ -1401,30 +1372,40 @@
       const email = document.getElementById('signin-email').value.trim().toLowerCase();
       const password = document.getElementById('signin-password').value;
 
+      // 1. Try FreeDB MySQL /api/login first when backend is live
+      try {
+        const res = await fetch(`${API_BASE}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (res.ok) {
+          const dbUser = await res.json();
+          const stored = getAllStoredUsers()[email] || {};
+          currentUser = {
+            id: `db-u-${dbUser.id}`,
+            name: dbUser.full_name || stored.name || email.split('@')[0],
+            email: dbUser.email,
+            phone: dbUser.phone || stored.phone || '',
+            role: dbUser.role || stored.role || 'tourist',
+            district: stored.district || 'Bangladesh',
+            bio: stored.bio || 'Verified RoamBD member.',
+            avatar: stored.avatar || ''
+          };
+          isGuestActive = false;
+          touristViewOverride = false;
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+          routeAfterLogin();
+          showToast(`Signed in via FreeDB MySQL as ${currentUser.name}`);
+          return;
+        }
+      } catch (err) {}
+
+      // 2. Fallback to Local Cache Accounts
       const users = getAllStoredUsers();
-      let matched = users[email];
-
-      if (matched && matched.password && matched.password !== password) {
-        showToast('Incorrect password. Please try again.');
-        return;
-      }
-
-      if (!matched) {
-        try {
-          const res = await fetch(`${API_BASE}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            matched = data.user || data;
-          }
-        } catch (err) {}
-      }
-
-      if (!matched) {
-        showToast('Account not found. Check your email or create a new account.');
+      const matched = users[email];
+      if (!matched || matched.password !== password) {
+        showToast('Invalid email or password.');
         return;
       }
 
@@ -1435,25 +1416,7 @@
       touristViewOverride = false;
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
       routeAfterLogin();
-      showToast(`Welcome back, ${currentUser.name}!`);
-    }
-
-    function quickDemoLogin(role) {
-      const map = {
-        tourist: BUILTIN_ACCOUNTS['tanvir.ahmed@example.com'],
-        guide: BUILTIN_ACCOUNTS['mahmud.guide@example.com'],
-        admin: BUILTIN_ACCOUNTS['admin@roambd.com']
-      };
-      const demo = map[role];
-      if (!demo) return;
-      const safeSessionUser = { ...demo };
-      delete safeSessionUser.password;
-      currentUser = safeSessionUser;
-      isGuestActive = false;
-      touristViewOverride = false;
-      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
-      routeAfterLogin();
-      showToast(`Signed in as ${currentUser.name} (${currentUser.role.toUpperCase()})`);
+      showToast(`Signed in as ${currentUser.name} (${currentUser.role})`);
     }
 
     async function handleRegister(event) {
@@ -1464,29 +1427,35 @@
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const password = document.getElementById('reg-password').value;
 
+      const users = getAllStoredUsers();
+      if (users[email]) {
+        showToast('An account with this email already exists. Please sign in.');
+        switchAuthMode('signin');
+        return;
+      }
+
       const newUser = {
-        id: `${role === 'guide' ? 'g' : 'u'}-${Date.now()}`,
+        id: `u-${Date.now()}`,
         name,
         email,
         password,
-        role,
         phone,
+        role,
         district: role === 'guide' ? (document.getElementById('reg-guide-region').value.trim() || 'Bangladesh') : 'Dhaka',
-        bio: role === 'guide' ? 'Newly registered local guide on RoamBD.' : 'RoamBD explorer.',
+        bio: role === 'guide' ? 'Registered regional tour guide on RoamBD.' : 'RoamBD explorer.',
         avatar: ''
       };
 
-      saveCustomUser(newUser);
+      users[email] = newUser;
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
 
       if (role === 'guide') {
         const region = document.getElementById('reg-guide-region').value.trim() || 'Bangladesh';
-        const nid = document.getElementById('reg-guide-nid').value.trim() || '1996000000000';
-        const licenseId = document.getElementById('reg-guide-license').value.trim() || `BPC-2026-${Math.floor(100 + Math.random() * 900)}`;
-        const specialty = document.getElementById('reg-guide-specialty').value;
-        const isDuplicateNid = verifiedGuidesList.some(g => g.nid === nid);
-
+        const nid = document.getElementById('reg-guide-nid').value.trim() || 'Pending NID';
+        const licenseId = document.getElementById('reg-guide-license').value.trim() || `BPC-${Math.floor(1000 + Math.random() * 9000)}`;
+        const specialty = document.getElementById('reg-guide-specialty').value || 'Hill & Trekking';
         verifiedGuidesList.unshift({
-          id: newUser.id,
+          id: `g-${Date.now()}`,
           email,
           name,
           region,
@@ -1495,9 +1464,9 @@
           phone,
           nid,
           licenseId,
-          trustScore: isDuplicateNid ? 62 : 94,
+          trustScore: 92,
           status: 'Pending',
-          bio: `Local specialist operating in ${region}.`,
+          bio: `Certified ${specialty} specialist operating in ${region}.`,
           avatar: ''
         });
         persistGuides();
@@ -1507,7 +1476,13 @@
         await fetch(`${API_BASE}/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newUser)
+          body: JSON.stringify({
+            full_name: name,
+            email,
+            password,
+            phone,
+            role
+          })
         });
       } catch (err) {}
 
@@ -1518,7 +1493,7 @@
       touristViewOverride = false;
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
       routeAfterLogin();
-      showToast(role === 'guide' ? 'Guide account created! Submitted for Admin verification.' : 'Account created! Welcome to RoamBD.');
+      showToast(role === 'guide' ? 'Guide account created! Awaiting Admin verification.' : `Welcome to RoamBD, ${name}!`);
     }
 
     function continueAsGuest() {
@@ -1526,7 +1501,17 @@
       isGuestActive = true;
       touristViewOverride = false;
       openPage('home');
-      showToast('Exploring as Guest (Optional discovery features only).');
+      showToast('Browsing in Guest Mode (Optional discovery features enabled).');
+    }
+
+    function routeAfterLogin() {
+      if (!currentUser) {
+        openPage('auth');
+        return;
+      }
+      if (currentUser.role === 'guide') openPage('guide');
+      else if (currentUser.role === 'admin') openPage('admin');
+      else openPage('home');
     }
 
     function signOut() {
@@ -1542,237 +1527,158 @@
       showToast('Signed out.');
     }
 
-    function routeAfterLogin() {
-      if (!currentUser) { openPage('auth'); return; }
-      if (currentUser.role === 'guide') openPage('guide');
-      else if (currentUser.role === 'admin') openPage('admin');
-      else openPage('home');
-    }
-
     function handleBrandLogoClick() {
-      if (currentPage === 'auth' && !currentUser && !isGuestActive) return;
-      if (currentUser?.role === 'guide' && !touristViewOverride) openPage('guide');
-      else if (currentUser?.role === 'admin' && !touristViewOverride) openPage('admin');
+      if (!currentUser && !isGuestActive) {
+        openPage('auth');
+        return;
+      }
+      if (currentUser && currentUser.role === 'guide' && !touristViewOverride) openPage('guide');
+      else if (currentUser && currentUser.role === 'admin' && !touristViewOverride) openPage('admin');
       else openPage('home');
     }
 
-    // -----------------------------------------------------------------------
-    // ROLE-BASED HEADER & NAVIGATION (LOGIN PAGE HIDES ALL FEATURES; GUESTS SEE OPTIONAL ONLY)
-    // -----------------------------------------------------------------------
     function toggleTouristViewMode() {
+      if (!currentUser || (currentUser.role !== 'guide' && currentUser.role !== 'admin')) return;
       touristViewOverride = !touristViewOverride;
-      applyRoleUI();
       if (touristViewOverride) {
         openPage('home');
         showToast('Switched to Tourist View.');
       } else {
-        routeAfterLogin();
-        showToast(`Returned to ${currentUser.role === 'guide' ? 'Guide' : 'Admin'} Workspace.`);
+        openPage(currentUser.role === 'guide' ? 'guide' : 'admin');
+        showToast(`Returned to ${currentUser.role === 'guide' ? 'Tour Guide' : 'Admin'} Workspace.`);
       }
     }
 
-    function applyRoleUI() {
-      const isOnAuthPage = currentPage === 'auth' && !currentUser && !isGuestActive;
-      const role = currentUser?.role || (isGuestActive ? 'guest' : 'none');
+    function updateNavigationVisibility(activePageId) {
+      const isAuthScreen = activePageId === 'auth' && !currentUser && !isGuestActive;
+      const role = currentUser ? currentUser.role : (isGuestActive ? 'guest' : 'none');
 
-      // Determine which nav groups should be visible
-      const showOptional = !isOnAuthPage && (role === 'guest' || role === 'tourist' || ((role === 'guide' || role === 'admin') && touristViewOverride));
-      const showTouristMain = !isOnAuthPage && role === 'tourist';
-      const showGuideMain = !isOnAuthPage && role === 'guide' && !touristViewOverride;
-      const showAdminMain = !isOnAuthPage && role === 'admin' && !touristViewOverride;
+      // Show/hide nav groups
+      document.querySelectorAll('.nav-page-btn').forEach(btn => {
+        const group = btn.getAttribute('data-nav-group');
+        const page = btn.getAttribute('data-page');
+        let visible = false;
 
-      document.querySelectorAll('[data-nav-group]').forEach(link => {
-        const group = link.getAttribute('data-nav-group');
-        const visible =
-          (group === 'optional' && showOptional) ||
-          (group === 'tourist-main' && showTouristMain) ||
-          (group === 'guide-main' && showGuideMain) ||
-          (group === 'admin-main' && showAdminMain);
-        link.classList.toggle('hidden', !visible);
+        if (!isAuthScreen) {
+          if (role === 'guest') {
+            visible = group === 'optional';
+          } else if (role === 'tourist') {
+            visible = group === 'optional' || group === 'tourist-main';
+          } else if (role === 'guide') {
+            visible = touristViewOverride ? group === 'optional' : group === 'guide-main';
+          } else if (role === 'admin') {
+            visible = touristViewOverride ? group === 'optional' : group === 'admin-main';
+          }
+        }
+
+        btn.classList.toggle('hidden', !visible);
+        if (visible && page === activePageId) {
+          btn.classList.add('text-forest-700', 'font-bold', 'border-forest-700');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('text-forest-700', 'font-bold', 'border-forest-700');
+          btn.classList.add('border-transparent');
+        }
       });
 
-      // Mobile drawer button hidden on Login page
-      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-      if (mobileMenuBtn) {
-        mobileMenuBtn.classList.toggle('hidden', isOnAuthPage);
-        mobileMenuBtn.classList.toggle('flex', !isOnAuthPage);
-      }
-
-      // Tourist View toggle pill for Guide & Admin
+      // Tourist View switcher for Guide/Admin
       const tvBtn = document.getElementById('tourist-view-toggle-btn');
       const tvLabel = document.getElementById('tourist-view-toggle-label');
       if (tvBtn && tvLabel) {
-        if (role === 'guide' || role === 'admin') {
+        if (!isAuthScreen && (role === 'guide' || role === 'admin')) {
           tvBtn.classList.remove('hidden');
           tvBtn.classList.add('inline-flex');
-          tvLabel.textContent = touristViewOverride
-            ? (role === 'guide' ? 'Back to Guide View' : 'Back to Admin View')
-            : 'Tourist View';
+          tvLabel.textContent = touristViewOverride ? (role === 'guide' ? 'Guide Workspace' : 'Admin Workspace') : 'Tourist View';
         } else {
           tvBtn.classList.add('hidden');
           tvBtn.classList.remove('inline-flex');
         }
       }
 
-      // Header User Pill & Sign Out Button
+      // Header user pill & signout button
       const userLabel = document.getElementById('header-user-label');
-      const signoutBtn = document.getElementById('header-signout-btn');
       const avatarWrap = document.getElementById('header-user-avatar-wrap');
+      const signOutBtn = document.getElementById('header-signout-btn');
+      const mobileBtn = document.getElementById('mobile-menu-btn');
 
       if (currentUser) {
-        userLabel.textContent = role === 'guide' ? 'Profile' : currentUser.name.split(' ')[0];
-        signoutBtn.classList.remove('hidden');
-        signoutBtn.classList.add('inline-flex');
+        userLabel.textContent = `Profile (${currentUser.name.split(' ')[0]})`;
         if (currentUser.avatar) {
-          avatarWrap.innerHTML = `<img src="${escapeHTML(currentUser.avatar)}" alt="Avatar" class="w-full h-full object-cover" />`;
+          avatarWrap.innerHTML = `<img src="${currentUser.avatar}" alt="Avatar" class="w-full h-full object-cover" />`;
         } else {
-          const initials = currentUser.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
-          avatarWrap.innerHTML = `<span class="text-[10px] font-bold">${escapeHTML(initials)}</span>`;
+          avatarWrap.innerHTML = `<span class="font-bold text-[10px]">${escapeHTML(currentUser.name.slice(0, 2).toUpperCase())}</span>`;
         }
+        signOutBtn.classList.remove('hidden');
+        signOutBtn.classList.add('inline-flex');
+      } else if (isGuestActive) {
+        userLabel.textContent = 'Guest (Sign In)';
+        avatarWrap.innerHTML = '<i class="fa-solid fa-user"></i>';
+        signOutBtn.classList.add('hidden');
+        signOutBtn.classList.remove('inline-flex');
       } else {
         userLabel.textContent = 'Sign in';
-        signoutBtn.classList.add('hidden');
-        signoutBtn.classList.remove('inline-flex');
-        avatarWrap.innerHTML = `<i class="fa-solid fa-user"></i>`;
+        avatarWrap.innerHTML = '<i class="fa-solid fa-user"></i>';
+        signOutBtn.classList.add('hidden');
+        signOutBtn.classList.remove('inline-flex');
       }
 
-      // Home Greeting, Role Pill & Planner Shortcuts
-      const greeting = document.getElementById('home-greeting');
-      const rolePill = document.getElementById('home-role-pill');
-      const shortcutBtn = document.getElementById('home-workspace-shortcut');
-      const plannerShortcuts = document.getElementById('planner-tourist-shortcuts');
-
-      if (plannerShortcuts) {
-        plannerShortcuts.classList.toggle('hidden', role !== 'tourist');
-        plannerShortcuts.classList.toggle('flex', role === 'tourist');
+      if (mobileBtn) {
+        mobileBtn.classList.toggle('hidden', isAuthScreen);
+        mobileBtn.classList.toggle('flex', !isAuthScreen);
+        mobileBtn.classList.add('md:hidden');
       }
-
-      if (greeting && rolePill && shortcutBtn) {
-        if (currentUser) {
-          greeting.textContent = `Welcome back, ${currentUser.name.split(' ')[0]} — where to next?`;
-          rolePill.innerHTML = `<i class="fa-solid fa-shield-check mr-1"></i> ${currentUser.role.toUpperCase()}`;
-          if (currentUser.role === 'guide') {
-            shortcutBtn.textContent = 'Open Guide Portal →';
-            shortcutBtn.onclick = () => openPage('guide');
-          } else if (currentUser.role === 'admin') {
-            shortcutBtn.textContent = 'Open Admin Desk →';
-            shortcutBtn.onclick = () => openPage('admin');
-          } else {
-            shortcutBtn.textContent = 'Open Trip Planner →';
-            shortcutBtn.onclick = () => openPage('planner');
-          }
-        } else {
-          greeting.textContent = 'Where to next across Bangladesh?';
-          rolePill.innerHTML = `<i class="fa-solid fa-compass mr-1"></i> Guest Explorer`;
-          shortcutBtn.textContent = 'Open Trip Planner →';
-          shortcutBtn.onclick = () => openPage('planner');
-        }
-      }
-
-      renderHomeToolsGrid();
-      renderMobileDrawerLinks({ showOptional, showTouristMain, showGuideMain, showAdminMain });
     }
 
     function openPage(pageId) {
-      // Guard role-specific main features from unauthorized roles or guests
-      const role = currentUser?.role || 'guest';
-      const touristOnlyPages = ['feature-permit', 'feature-route', 'feature-passport'];
-      const guideOnlyPages = ['feature-briefing', 'guide'];
-      const adminOnlyPages = ['feature-coverage', 'admin'];
-
-      if (touristOnlyPages.includes(pageId) && role !== 'tourist') {
-        showToast('Sign in as a Tourist account to access this feature.');
-        return;
-      }
-      if (guideOnlyPages.includes(pageId) && role !== 'guide') {
-        showToast('Sign in as a Tour Guide account to access this feature.');
-        return;
-      }
-      if (adminOnlyPages.includes(pageId) && role !== 'admin') {
-        showToast('Sign in as a System Admin account to access this feature.');
-        return;
-      }
-      if (pageId === 'feature-verification' && role !== 'guide' && role !== 'admin') {
-        showToast('Sign in as a Tour Guide or Admin to access credential verification.');
-        return;
-      }
-
-      currentPage = pageId;
       document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
       const target = document.getElementById(`page-${pageId}`);
       if (target) target.classList.add('active');
-
-      applyRoleUI();
-
-      // Highlight active desktop nav link
-      document.querySelectorAll('.nav-page-btn').forEach(btn => {
-        const isMatch = btn.getAttribute('data-page') === pageId;
-        btn.classList.toggle('text-forest-700', isMatch);
-        btn.classList.toggle('font-semibold', isMatch);
-        btn.classList.toggle('border-forest-700', isMatch);
-        btn.classList.toggle('border-transparent', !isMatch);
-      });
-
-      if (pageId === 'home') { renderHomeFeaturedDestinations(); renderHomeToolsGrid(); }
-      if (pageId === 'explore') { applyExploreFilters(); renderStaysAndFood(); renderFieldNotes(); }
-      if (pageId === 'planner') { renderPlannerStops(); }
-      if (pageId === 'map') { setTimeout(() => initOrRefreshLeafletMap(), 60); }
-      if (pageId === 'guides') { applyGuideFilters(); }
-      if (pageId === 'guide') { populateGuidePortal(); }
-      if (pageId === 'admin') { updateAdminCounters(); }
-      if (pageId === 'feature-passport') { renderTravelPassport(); }
-      if (pageId === 'feature-verification') { renderGuideVerificationTable(); }
-      if (pageId === 'feature-coverage') { renderAdminDivisionCoverage(); }
-
+      updateNavigationVisibility(pageId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (pageId === 'home') renderHomeDashboard();
+      if (pageId === 'explore') renderExplorePage();
+      if (pageId === 'planner') renderPlannerPage();
+      if (pageId === 'map') initOrRefreshLeafletMap();
+      if (pageId === 'guides') applyGuideFilters();
+      if (pageId === 'guide') populateGuidePortal();
+      if (pageId === 'admin') updateAdminCounters();
+      if (pageId === 'feature-passport') renderTravelPassport();
+      if (pageId === 'feature-verification') renderGuideVerificationTable();
+      if (pageId === 'feature-coverage') renderAdminDivisionCoverage();
     }
 
-    // -----------------------------------------------------------------------
-    // PROFILE MODAL (PLAIN + SIGN OUT FOR GUIDE, EDITABLE FOR TOURIST & ADMIN)
-    // -----------------------------------------------------------------------
     function handleHeaderUserClick() {
       if (!currentUser) {
         openPage('auth');
         return;
       }
+      document.getElementById('profile-modal-name').textContent = currentUser.name;
+      document.getElementById('profile-modal-role').textContent = currentUser.role === 'guide' ? 'Tour Guide' : (currentUser.role === 'admin' ? 'System Administrator' : 'Tourist Explorer');
+      document.getElementById('profile-modal-email').textContent = currentUser.email;
 
-      const nameEl = document.getElementById('profile-modal-name');
-      const roleEl = document.getElementById('profile-modal-role');
-      const emailEl = document.getElementById('profile-modal-email');
-      const avatarEl = document.getElementById('profile-modal-avatar');
-      const guideNote = document.getElementById('profile-guide-plain-note');
-      const editForm = document.getElementById('profile-editable-form');
+      const modalAvatar = document.getElementById('profile-modal-avatar');
+      modalAvatar.innerHTML = currentUser.avatar
+        ? `<img src="${currentUser.avatar}" alt="Avatar" class="w-full h-full object-cover" />`
+        : escapeHTML(currentUser.name.slice(0, 2).toUpperCase());
 
-      nameEl.textContent = currentUser.name;
-      roleEl.textContent = currentUser.role === 'guide' ? 'Tour Guide' : (currentUser.role === 'admin' ? 'System Admin' : 'Tourist / Explorer');
-      emailEl.textContent = currentUser.email;
+      const isGuide = currentUser.role === 'guide';
+      document.getElementById('profile-guide-plain-note').classList.toggle('hidden', !isGuide);
+      document.getElementById('profile-editable-form').classList.toggle('hidden', isGuide);
 
-      if (currentUser.avatar) {
-        avatarEl.innerHTML = `<img src="${escapeHTML(currentUser.avatar)}" alt="Avatar" class="w-full h-full object-cover" />`;
-      } else {
-        const initials = currentUser.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
-        avatarEl.textContent = initials;
-      }
-
-      if (currentUser.role === 'guide') {
-        guideNote.classList.remove('hidden');
-        editForm.classList.add('hidden');
-      } else {
-        guideNote.classList.add('hidden');
-        editForm.classList.remove('hidden');
+      if (!isGuide) {
         document.getElementById('prof-edit-name').value = currentUser.name || '';
         document.getElementById('prof-edit-phone').value = currentUser.phone || '';
         document.getElementById('prof-edit-district').value = currentUser.district || '';
         document.getElementById('prof-edit-bio').value = currentUser.bio || '';
       }
-
       openModal('profile-modal');
     }
 
-    function compressImageToDataURL(file, callback) {
+    function compressImageFile(file, callback) {
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
-        showToast('Image exceeds 5 MB limit.');
+        showToast('Image must be under 5 MB.');
         return;
       }
       const reader = new FileReader();
@@ -1780,13 +1686,11 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxDim = 320;
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const scale = Math.min(1, 320 / Math.max(img.width, img.height));
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          callback(canvas.toDataURL('image/jpeg', 0.85));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
         };
         img.src = e.target.result;
       };
@@ -1794,96 +1698,133 @@
     }
 
     function handleProfileAvatarUpload(event) {
-      const file = event.target.files?.[0];
-      compressImageToDataURL(file, dataUrl => {
+      compressImageFile(event.target.files[0], dataUrl => {
         if (!currentUser) return;
         currentUser.avatar = dataUrl;
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
-        saveCustomUser(currentUser);
-        document.getElementById('profile-modal-avatar').innerHTML = `<img src="${escapeHTML(dataUrl)}" alt="Avatar" class="w-full h-full object-cover" />`;
-        applyRoleUI();
-        showToast('Profile photo updated.');
+        document.getElementById('profile-modal-avatar').innerHTML = `<img src="${dataUrl}" alt="Avatar" class="w-full h-full object-cover" />`;
+        updateNavigationVisibility(document.querySelector('.page-section.active')?.id.replace('page-', '') || 'home');
+        showToast('Profile picture updated!');
       });
     }
 
     function saveUserProfileDetails(event) {
       event.preventDefault();
       if (!currentUser) return;
-      currentUser.name = document.getElementById('prof-edit-name').value.trim();
+      currentUser.name = document.getElementById('prof-edit-name').value.trim() || currentUser.name;
       currentUser.phone = document.getElementById('prof-edit-phone').value.trim();
       currentUser.district = document.getElementById('prof-edit-district').value.trim();
       currentUser.bio = document.getElementById('prof-edit-bio').value.trim();
-
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
-      saveCustomUser(currentUser);
-      applyRoleUI();
+
+      const users = getAllStoredUsers();
+      if (users[currentUser.email]) {
+        users[currentUser.email] = { ...users[currentUser.email], ...currentUser };
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
       closeModal('profile-modal');
-      showToast('Personal profile saved.');
+      updateNavigationVisibility(document.querySelector('.page-section.active')?.id.replace('page-', '') || 'home');
+      showToast('Personal profile information saved!');
     }
 
-    // -----------------------------------------------------------------------
-    // HOME & EXPLORE RENDERING
-    // -----------------------------------------------------------------------
-    function renderHomeToolsGrid() {
-      const section = document.getElementById('home-role-tools-section');
-      const grid = document.getElementById('home-role-tools-grid');
-      const heading = document.getElementById('home-tools-heading');
-      if (!grid || !section) return;
+    function openMobileDrawer() {
+      const container = document.getElementById('mobile-drawer-links');
+      if (container) {
+        const visibleLinks = Array.from(document.querySelectorAll('.nav-page-btn:not(.hidden)'));
+        container.innerHTML = visibleLinks.map(a => `
+          <button onclick="closeMobileDrawer(); openPage('${a.getAttribute('data-page')}');" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-cream-200/70 text-slate-800 block">${escapeHTML(a.textContent)}</button>
+        `).join('');
+      }
+      openModal('mobile-drawer');
+    }
 
-      const role = currentUser?.role || 'guest';
+    function closeMobileDrawer() { closeModal('mobile-drawer'); }
 
-      // Guests only see optional discovery features (no role-specific main tools section)
-      if (role === 'guest') {
-        section.classList.add('hidden');
-        return;
+    // -----------------------------------------------------------------------
+    // HOME DASHBOARD
+    // -----------------------------------------------------------------------
+    function renderHomeDashboard() {
+      const greetingEl = document.getElementById('home-greeting');
+      const rolePill = document.getElementById('home-role-pill');
+      const toolsSection = document.getElementById('home-role-tools-section');
+      const toolsGrid = document.getElementById('home-role-tools-grid');
+      const toolsHeading = document.getElementById('home-tools-heading');
+
+      if (currentUser) {
+        greetingEl.textContent = `Welcome back, ${currentUser.name.split(' ')[0]} — where to next?`;
+        rolePill.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${escapeHTML(currentUser.role.toUpperCase())}`;
+      } else {
+        greetingEl.textContent = 'Where to next across Bangladesh?';
+        rolePill.innerHTML = '<i class="fa-solid fa-compass mr-1"></i> Guest Explorer';
       }
 
-      section.classList.remove('hidden');
-      let tools = [];
-      if (role === 'tourist') {
-        if (heading) heading.textContent = 'Your Explorer Travel Tools';
-        tools = [
-          { title: 'Automated Permit & Safety Pass', desc: 'Check monsoon closures, hill-tract convoy rules, and generate a clearance certificate.', page: 'feature-permit', icon: 'fa-file-shield' },
-          { title: 'Smart Route & Transit Analyzer', desc: 'Compare Rail, Coach, Launch, and Flight fares in BDT with a +20% congestion buffer.', page: 'feature-route', icon: 'fa-route' },
-          { title: '8-Division Travel Passport', desc: 'Stamp visited divisions across Bangladesh and track Eco-Steward points & carbon impact.', page: 'feature-passport', icon: 'fa-passport' }
-        ];
-      } else if (role === 'guide') {
-        if (heading) heading.textContent = 'Your Tour Guide Workspace Tools';
-        tools = [
-          { title: 'Expedition Safety Briefing', desc: 'Verify 1:8 guide-to-traveler ratios, check life jackets/kits, and copy group safety checklists.', page: 'feature-briefing', icon: 'fa-life-ring' },
-          { title: 'Credential Verification Status', desc: 'Inspect your Smart NID, BPC/CHT license ID, and trust score status.', page: 'feature-verification', icon: 'fa-id-card-clip' },
-          { title: 'Tour Guide Portal', desc: 'Update your public portrait, operating district, bio, and check your average traveler rating.', page: 'guide', icon: 'fa-compass' }
-        ];
-      } else if (role === 'admin') {
-        if (heading) heading.textContent = 'System Admin Governance Tools';
-        tools = [
-          { title: 'Guide Verification Queue', desc: 'Accept or decline tour guide requests and audit Smart NID & BPC/CHT license records.', page: 'feature-verification', icon: 'fa-user-check' },
-          { title: '8-Division Coverage Analyzer', desc: 'Monitor destination density and verified guide distribution across all 8 divisions.', page: 'feature-coverage', icon: 'fa-chart-pie' },
-          { title: 'Admin Governance Desk', desc: 'Add new destinations, broadcast live safety advisories, and manage national records.', page: 'admin', icon: 'fa-sliders' }
-        ];
-      }
-
-      grid.innerHTML = tools.map(t => `
-        <div onclick="openPage('${t.page}')" class="cursor-pointer bg-white rounded-3xl p-5 border border-cream-200 hover:border-forest-600 shadow-card transition group">
-          <div class="w-10 h-10 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mb-3 group-hover:bg-forest-700 group-hover:text-white transition">
-            <i class="fa-solid ${t.icon}"></i>
+      // Guests only see optional features — hide main role tools launcher
+      if (!currentUser) {
+        toolsSection.classList.add('hidden');
+      } else {
+        toolsSection.classList.remove('hidden');
+        let cards = [];
+        if (currentUser.role === 'tourist') {
+          toolsHeading.textContent = 'Your Explorer Travel Tools';
+          cards = [
+            { page: 'feature-permit', icon: 'fa-shield-halved', title: 'Permit & Safety Pass', desc: 'Verify monsoon advisories, CHT convoy timings & generate digital clearance.' },
+            { page: 'feature-route', icon: 'fa-route', title: 'Route & Transit Analyzer', desc: 'Compare Rail, Coach, Launch & Flight fares in BDT with +20% traffic buffer.' },
+            { page: 'feature-passport', icon: 'fa-passport', title: '8-Division Travel Passport', desc: 'Stamp all 8 divisions and track Eco-Steward points & carbon footprint.' }
+          ];
+        } else if (currentUser.role === 'guide') {
+          toolsHeading.textContent = 'Tour Guide Workspace Tools';
+          cards = [
+            { page: 'feature-briefing', icon: 'fa-life-ring', title: 'Expedition Safety Briefing', desc: 'Check 1:8 guide ratios, life-jacket counts & generate group briefings.' },
+            { page: 'feature-verification', icon: 'fa-id-card', title: 'Credential Verification Status', desc: 'Inspect your Smart NID, BPC/CHT license ID & trust score status.' },
+            { page: 'guide', icon: 'fa-user-tie', title: 'Tour Guide Portal', desc: 'Update your public guide profile, portrait & view average traveler rating.' }
+          ];
+        } else {
+          toolsHeading.textContent = 'System Admin Governance Tools';
+          cards = [
+            { page: 'feature-verification', icon: 'fa-user-check', title: 'Guide Verification Queue', desc: 'Accept or decline tour guide requests and audit BPC credentials.' },
+            { page: 'feature-coverage', icon: 'fa-chart-pie', title: '8-Division Coverage Analyzer', desc: 'Identify destination and guide gaps across all 8 divisions.' },
+            { page: 'admin', icon: 'fa-sliders', title: 'Admin Governance Desk', desc: 'Publish live travel safety banners and curate national destinations.' }
+          ];
+        }
+        toolsGrid.innerHTML = cards.map(c => `
+          <div onclick="openPage('${c.page}')" class="cursor-pointer bg-white rounded-3xl p-5 border border-cream-200 hover:border-forest-700 shadow-card transition group">
+            <div class="w-10 h-10 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mb-3 group-hover:bg-forest-700 group-hover:text-white transition">
+              <i class="fa-solid ${c.icon}"></i>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-slate-900">${c.title}</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${c.desc}</p>
           </div>
-          <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHTML(t.title)}</h3>
-          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHTML(t.desc)}</p>
-        </div>
-      `).join('');
+        `).join('');
+      }
+
+      const featuredGrid = document.getElementById('home-featured-grid');
+      if (featuredGrid) {
+        featuredGrid.innerHTML = destinationsList.slice(0, 8).map(d => renderDestinationCardHTML(d)).join('');
+      }
     }
 
-    function renderDestinationCard(d) {
+    function runHomeQuickSearch() {
+      const q = document.getElementById('home-quick-search').value.trim();
+      openPage('explore');
+      const expInput = document.getElementById('explore-search-input');
+      if (expInput) {
+        expInput.value = q;
+        applyExploreFilters();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // EXPLORE DIRECTORY
+    // -----------------------------------------------------------------------
+    function renderDestinationCardHTML(d) {
       const isSaved = savedSpotIds.includes(d.id);
-      const isTourist = currentUser?.role === 'tourist';
       return `
-        <article class="bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-card flex flex-col justify-between group">
+        <div class="bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-card flex flex-col justify-between group">
           <div>
-            <div class="relative h-44 overflow-hidden bg-cream-200">
-              <img src="${escapeHTML(d.img)}" alt="${escapeHTML(d.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-bold text-forest-800">${escapeHTML(d.division)}</span>
-              <button onclick="toggleSaveDestination('${d.id}')" title="Save Destination (Tourists)" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-xs ${isSaved ? 'text-red-500' : 'text-slate-600'} shadow-xs">
+            <div class="relative h-44 bg-cream-200 overflow-hidden">
+              <img src="${escapeHTML(d.img)}" alt="${escapeHTML(d.name)}" onerror="this.src='https://placehold.co/600x400/1B4332/FDFBF7?text=RoamBD'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-forest-800 text-[10px] font-bold">${escapeHTML(d.division)}</span>
+              <button onclick="toggleSaveDestination('${d.id}')" title="Save Destination (Tourists)" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-xs ${isSaved ? 'text-red-600' : 'text-slate-600'} shadow-xs">
                 <i class="fa-${isSaved ? 'solid' : 'regular'} fa-heart"></i>
               </button>
             </div>
@@ -1892,158 +1833,161 @@
                 <span>${escapeHTML(d.district)}</span>
                 <span class="font-bold text-amber-600">★ ${d.rating}</span>
               </div>
-              <h3 class="font-serif text-base font-bold text-slate-900 leading-snug">${escapeHTML(d.name)}</h3>
-              <p class="text-[11px] text-slate-500 mt-1.5">${escapeHTML(d.permitNote)}</p>
+              <h3 class="font-serif font-bold text-base text-slate-900">${escapeHTML(d.name)}</h3>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHTML(d.permitNote)}</p>
             </div>
           </div>
-          <div class="px-4 pb-4 pt-2 border-t border-cream-100 flex items-center justify-between text-[11px]">
-            <span class="font-semibold text-forest-700">Best: ${escapeHTML(d.bestSeason)}</span>
-            ${isTourist ? `<button onclick="openPage('feature-permit')" class="font-bold text-slate-700 hover:text-forest-700">Check Permit &rarr;</button>` : `<span class="text-slate-400">${escapeHTML(d.category)}</span>`}
+          <div class="px-4 pb-4 pt-1 flex items-center justify-between text-[11px]">
+            <span class="px-2.5 py-0.5 rounded-full bg-cream-100 text-slate-700 font-semibold">${escapeHTML(d.category)}</span>
+            <span class="text-forest-700 font-bold">${escapeHTML(d.bestSeason)}</span>
           </div>
-        </article>
+        </div>
       `;
-    }
-
-    function renderHomeFeaturedDestinations() {
-      const grid = document.getElementById('home-featured-grid');
-      if (!grid) return;
-      const sample = [destinationsList[0], destinationsList[2], destinationsList[5], destinationsList[14]].filter(Boolean);
-      grid.innerHTML = sample.map(renderDestinationCard).join('');
-    }
-
-    function setExploreCategory(cat, btn) {
-      activeExploreCategory = cat;
-      document.querySelectorAll('.explore-cat-pill').forEach(p => {
-        p.className = 'explore-cat-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0';
-      });
-      if (btn) btn.className = 'explore-cat-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0';
-      applyExploreFilters();
-    }
-
-    function applyExploreFilters() {
-      const grid = document.getElementById('explore-destinations-grid');
-      if (!grid) return;
-      const q = (document.getElementById('explore-search-input')?.value || '').trim().toLowerCase();
-      const div = document.getElementById('explore-division-filter')?.value || 'all';
-
-      const filtered = destinationsList.filter(d => {
-        const matchCat = activeExploreCategory === 'all' || d.category === activeExploreCategory;
-        const matchDiv = div === 'all' || d.division === div;
-        const matchQ = !q || d.name.toLowerCase().includes(q) || d.district.toLowerCase().includes(q) || d.division.toLowerCase().includes(q);
-        return matchCat && matchDiv && matchQ;
-      });
-
-      grid.innerHTML = filtered.length
-        ? filtered.map(renderDestinationCard).join('')
-        : `<p class="col-span-full text-center text-xs text-slate-500 py-8">No destinations matched your current filter.</p>`;
-    }
-
-    function runHomeQuickSearch() {
-      const q = document.getElementById('home-quick-search')?.value || '';
-      openPage('explore');
-      const exInput = document.getElementById('explore-search-input');
-      if (exInput) {
-        exInput.value = q;
-        applyExploreFilters();
-      }
     }
 
     function toggleSaveDestination(id) {
       if (!currentUser || currentUser.role !== 'tourist') {
-        showToast('Sign in as a Tourist account to save destinations.');
+        showToast('Sign in as a Tourist to save favorite destinations.');
         return;
       }
       if (savedSpotIds.includes(id)) {
-        savedSpotIds = savedSpotIds.filter(item => item !== id);
+        savedSpotIds = savedSpotIds.filter(x => x !== id);
         showToast('Removed from saved destinations.');
       } else {
         savedSpotIds.push(id);
         showToast('Saved destination to your Tourist profile!');
       }
       localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(savedSpotIds));
-      renderHomeFeaturedDestinations();
+      applyExploreFilters();
+      renderHomeDashboard();
+    }
+
+    function setExploreCategory(cat, btnEl) {
+      activeExploreCategory = cat;
+      document.querySelectorAll('.explore-cat-pill').forEach(p => {
+        p.className = 'explore-cat-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0';
+      });
+      if (btnEl) btnEl.className = 'explore-cat-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0';
       applyExploreFilters();
     }
 
-    function renderStaysAndFood() {
-      const staysEl = document.getElementById('explore-stays-list');
-      const foodEl = document.getElementById('explore-food-list');
-      if (staysEl) {
-        staysEl.innerHTML = [
-          { name: 'Ruilui Para Eco-Resort', loc: 'Sajek Valley, Rangamati', tag: 'Solar-Powered Hill Cottage' },
-          { name: 'DuSai Resort & Spa', loc: 'Moulvibazar, Sylhet', tag: 'Tea Estate Eco-Stay' },
-          { name: 'Sundarbans Eco-Houseboat', loc: 'Mongla, Khulna', tag: 'Forest Dept. Registered Vessel' }
-        ].map(s => `
-          <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs">
-            <div><p class="font-bold text-slate-900">${s.name}</p><p class="text-slate-500">${s.loc}</p></div>
-            <span class="px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 font-semibold text-[10px]">${s.tag}</span>
-          </div>
-        `).join('');
-      }
-      if (foodEl) {
-        foodEl.innerHTML = [
-          { name: 'Seven-Layer Tea & Shatkora Beef', loc: 'Sylhet & Srimangal', tag: 'Citrus & Tea Heritage' },
-          { name: 'Bamboo Chicken & Jum Rice', loc: 'Rangamati & Bandarban', tag: 'Indigenous Hill Cuisine' },
-          { name: 'Kacchi Biryani & Bakarkhani', loc: 'Old Dhaka', tag: 'Mughal Culinary Tradition' }
-        ].map(f => `
-          <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs">
-            <div><p class="font-bold text-slate-900">${f.name}</p><p class="text-slate-500">${f.loc}</p></div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 font-semibold text-[10px]">${f.tag}</span>
-          </div>
-        `).join('');
+    function applyExploreFilters() {
+      const q = (document.getElementById('explore-search-input')?.value || '').trim().toLowerCase();
+      const div = document.getElementById('explore-division-filter')?.value || 'all';
+      const filtered = destinationsList.filter(d => {
+        const matchCat = activeExploreCategory === 'all' || d.category === activeExploreCategory;
+        const matchDiv = div === 'all' || d.division === div;
+        const matchQ = !q || `${d.name} ${d.district} ${d.division} ${d.category}`.toLowerCase().includes(q);
+        return matchCat && matchDiv && matchQ;
+      });
+      const grid = document.getElementById('explore-destinations-grid');
+      if (grid) {
+        grid.innerHTML = filtered.length
+          ? filtered.map(d => renderDestinationCardHTML(d)).join('')
+          : '<p class="col-span-full text-center text-xs text-slate-500 py-8">No destinations match your filter.</p>';
       }
     }
 
+    function renderExplorePage() {
+      applyExploreFilters();
+      const staysEl = document.getElementById('explore-stays-list');
+      if (staysEl) {
+        staysEl.innerHTML = [
+          { name: 'Ruilui Para Cloud Eco-Resort', loc: 'Sajek Valley, Rangamati', tag: 'Solar & Rainwater Harvested' },
+          { name: 'Srimangal Tea Garden Bungalow', loc: 'Moulvibazar, Sylhet', tag: 'Heritage Estate Stay' },
+          { name: 'Sundarbans Eco-Houseboat', loc: 'Mongla, Khulna', tag: 'Forest Dept Certified' }
+        ].map(s => `<div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs"><div><p class="font-bold text-slate-900">${s.name}</p><p class="text-slate-500">${s.loc}</p></div><span class="px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 font-bold text-[10px]">${s.tag}</span></div>`).join('');
+      }
+      const foodEl = document.getElementById('explore-food-list');
+      if (foodEl) {
+        foodEl.innerHTML = [
+          { name: 'Seven-Layer Spiced Tea (Srimangal)', desc: 'Signature layered tea infusion in Sylhet tea country.' },
+          { name: 'Mezbani Beef & Kala Bhuna (Chattogram)', desc: 'Slow-cooked traditional aromatic spice heritage.' },
+          { name: 'Bogura Doi & Mahasthangarh Kataktaki', desc: 'Famous earthen-pot sweet yogurt of northern Bengal.' }
+        ].map(f => `<div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 text-xs"><p class="font-bold text-slate-900">${f.name}</p><p class="text-slate-500 mt-0.5">${f.desc}</p></div>`).join('');
+      }
+      renderFieldNotes();
+    }
+
     function renderFieldNotes() {
-      const el = document.getElementById('explore-notes-list');
-      if (!el) return;
-      el.innerHTML = communityFieldNotes.map(n => `
+      const listEl = document.getElementById('explore-notes-list');
+      if (!listEl) return;
+      listEl.innerHTML = communityFieldNotes.map(n => `
         <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200 text-xs">
-          <div class="flex items-center justify-between font-bold text-forest-800 mb-1">
-            <span>${escapeHTML(n.spot)}</span>
-            <span class="text-slate-400 font-normal">by ${escapeHTML(n.author)}</span>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-forest-800">${escapeHTML(n.spot)}</span>
+            <span class="text-[11px] text-slate-400">by ${escapeHTML(n.author)}</span>
           </div>
-          <p class="text-slate-600">${escapeHTML(n.note)}</p>
+          <p class="text-slate-700">${escapeHTML(n.note)}</p>
         </div>
       `).join('');
     }
 
-    function submitFieldNote(event) {
+    async function submitFieldNote(event) {
       event.preventDefault();
       const spot = document.getElementById('note-spot').value.trim();
       const note = document.getElementById('note-text').value.trim();
-      communityFieldNotes.unshift({ spot, author: currentUser?.name || 'Guest Explorer', note });
+      const author = currentUser ? currentUser.name : 'Guest Traveler';
+      const authorRole = currentUser ? currentUser.role : 'guest';
+
+      communityFieldNotes.unshift({ spot, author, note });
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(communityFieldNotes));
       document.getElementById('note-spot').value = '';
       document.getElementById('note-text').value = '';
       renderFieldNotes();
-      showToast('Field note posted!');
+
+      try {
+        await fetch(`${API_BASE}/field-notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            author_name: author,
+            author_role: authorRole,
+            region: spot,
+            content: note
+          })
+        });
+        showToast('Field note saved to FreeDB MySQL!');
+      } catch (err) {
+        showToast('Field note posted!');
+      }
     }
 
     // -----------------------------------------------------------------------
     // TRIP PLANNER
     // -----------------------------------------------------------------------
-    function switchPlannerDay(day, btn) {
+    function renderPlannerPage() {
+      const shortcuts = document.getElementById('planner-tourist-shortcuts');
+      if (shortcuts) {
+        const isTourist = currentUser && currentUser.role === 'tourist';
+        shortcuts.classList.toggle('hidden', !isTourist);
+        shortcuts.classList.toggle('flex', isTourist);
+      }
+      renderPlannerStops();
+    }
+
+    function switchPlannerDay(day, btnEl) {
       currentPlannerDay = day;
       document.querySelectorAll('.planner-day-btn').forEach(b => {
         b.className = 'planner-day-btn px-4 py-2 rounded-full bg-cream-100 text-slate-700 text-xs font-bold';
       });
-      if (btn) btn.className = 'planner-day-btn px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold';
+      if (btnEl) btnEl.className = 'planner-day-btn px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold';
       renderPlannerStops();
     }
 
     function renderPlannerStops() {
-      const el = document.getElementById('planner-stops-list');
-      if (!el) return;
-      const items = plannerItinerary[currentPlannerDay] || [];
-      el.innerHTML = items.map((item, idx) => `
+      const list = document.getElementById('planner-stops-list');
+      if (!list) return;
+      const stops = plannerItinerary[currentPlannerDay] || [];
+      list.innerHTML = stops.length ? stops.map((s, idx) => `
         <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs">
           <div class="flex items-center gap-3">
-            <span class="px-2.5 py-1 rounded-full bg-forest-700 text-white font-mono font-bold text-[11px]">${escapeHTML(item.time)}</span>
-            <span class="font-bold text-slate-900">${escapeHTML(item.title)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-forest-700 text-white font-mono text-[11px] font-bold">${escapeHTML(s.time)}</span>
+            <span class="font-semibold text-slate-800">${escapeHTML(s.title)}</span>
           </div>
-          <button onclick="removePlannerStop(${idx})" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="deletePlannerStop(${idx})" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-      `).join('');
+      `).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No stops scheduled for this day yet.</p>';
     }
 
     function addPlannerStop(event) {
@@ -2052,32 +1996,35 @@
       const title = document.getElementById('plan-title').value.trim();
       if (!plannerItinerary[currentPlannerDay]) plannerItinerary[currentPlannerDay] = [];
       plannerItinerary[currentPlannerDay].push({ time, title });
+      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(plannerItinerary));
       document.getElementById('plan-time').value = '';
       document.getElementById('plan-title').value = '';
       renderPlannerStops();
-      showToast(`Added stop to Day ${currentPlannerDay}.`);
+      showToast('Added stop to itinerary!');
     }
 
-    function removePlannerStop(idx) {
+    function deletePlannerStop(idx) {
       plannerItinerary[currentPlannerDay].splice(idx, 1);
+      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(plannerItinerary));
       renderPlannerStops();
     }
 
     function resetPlannerItinerary() {
-      plannerItinerary[1] = [
-        { time: '08:30 AM', title: 'Arrive at Cox’s Bazar & Hotel Check-in' },
-        { time: '03:30 PM', title: 'Marine Drive Sunset Walk at Inani Beach' }
-      ];
+      localStorage.removeItem(STORAGE_KEYS.ITINERARY);
+      plannerItinerary = {
+        1: [{ time: '08:30 AM', title: "Marine Drive scenic coastal ride (Cox's Bazar)" }, { time: '04:30 PM', title: 'Inani coral beach sunset walk' }],
+        2: [{ time: '07:00 AM', title: "Teknaf jetty boarding for Saint Martin's Island" }, { time: '03:00 PM', title: 'Chhera Dwip low-tide reef exploration' }],
+        3: [{ time: '09:30 AM', title: 'Local Rakhine handicraft market & return transfer' }]
+      };
       renderPlannerStops();
-      showToast('Itinerary reset.');
+      showToast('Itinerary restored to default.');
     }
 
     // -----------------------------------------------------------------------
-    // INTERACTIVE LEAFLET MAP
+    // NEARBY LEAFLET MAP
     // -----------------------------------------------------------------------
     function initOrRefreshLeafletMap() {
-      const container = document.getElementById('leaflet-map');
-      if (!container || typeof L === 'undefined') return;
+      if (typeof L === 'undefined') return;
       if (!leafletMap) {
         leafletMap = L.map('leaflet-map').setView([21.4272, 92.0058], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -2085,57 +2032,46 @@
         }).addTo(leafletMap);
         mapMarkersGroup = L.layerGroup().addTo(leafletMap);
       }
-      leafletMap.invalidateSize();
+      setTimeout(() => leafletMap.invalidateSize(), 120);
       switchMapRegion(activeMapRegion);
     }
 
     function switchMapRegion(regionKey) {
       activeMapRegion = regionKey;
       const preset = MAP_PRESETS[regionKey] || MAP_PRESETS.coxs;
-      const hotlineEl = document.getElementById('map-police-hotline');
-      if (hotlineEl) hotlineEl.textContent = preset.hotline;
+      const policeEl = document.getElementById('map-police-hotline');
+      if (policeEl) policeEl.textContent = preset.police;
 
       if (leafletMap && mapMarkersGroup) {
         leafletMap.setView(preset.center, preset.zoom);
         mapMarkersGroup.clearLayers();
-        preset.pins.forEach(p => {
-          L.marker([p.lat, p.lng]).addTo(mapMarkersGroup).bindPopup(`<strong>${escapeHTML(p.name)}</strong><br/>${escapeHTML(p.note)}`);
+        preset.spots.forEach(s => {
+          L.marker([s.lat, s.lng]).addTo(mapMarkersGroup).bindPopup(`<strong>${escapeHTML(s.name)}</strong><br/><span style="font-size:11px">${escapeHTML(s.type)}</span>`);
         });
       }
 
       const sidebar = document.getElementById('map-pins-sidebar');
       if (sidebar) {
-        sidebar.innerHTML = preset.pins.map((p, idx) => `
-          <div onclick="focusMapPin(${idx})" class="cursor-pointer p-3 rounded-2xl bg-cream-50 hover:bg-forest-50 border border-cream-200 transition text-xs">
-            <p class="font-bold text-slate-900">${escapeHTML(p.name)}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(p.note)}</p>
+        sidebar.innerHTML = preset.spots.map(s => `
+          <div onclick="if(leafletMap) leafletMap.setView([${s.lat}, ${s.lng}], 13)" class="cursor-pointer p-3 rounded-2xl bg-cream-50 hover:bg-forest-50 border border-cream-200 transition text-xs">
+            <p class="font-bold text-slate-900">${escapeHTML(s.name)}</p>
+            <p class="text-[11px] text-forest-700 font-semibold mt-0.5">${escapeHTML(s.type)} • ${s.lat.toFixed(3)}, ${s.lng.toFixed(3)}</p>
           </div>
         `).join('');
       }
     }
 
-    function focusMapPin(idx) {
-      const preset = MAP_PRESETS[activeMapRegion];
-      const pin = preset?.pins?.[idx];
-      if (pin && leafletMap) leafletMap.setView([pin.lat, pin.lng], 14);
-    }
-
     function locateUserOnMap() {
-      if (!navigator.geolocation) {
-        showToast('Geolocation not supported in this browser.');
+      if (!navigator.geolocation || !leafletMap) {
+        showToast('GPS location unavailable in this browser.');
         return;
       }
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude } = pos.coords;
-          if (leafletMap) {
-            leafletMap.setView([latitude, longitude], 13);
-            L.circleMarker([latitude, longitude], { radius: 8, color: '#1B4332', fillOpacity: 0.9 }).addTo(mapMarkersGroup).bindPopup('Your Current Location').openPopup();
-          }
-          showToast('Centered map on your live GPS coordinates.');
-        },
-        () => showToast('Location permission denied; showing regional preset.')
-      );
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        leafletMap.setView([latitude, longitude], 13);
+        L.marker([latitude, longitude]).addTo(mapMarkersGroup).bindPopup('Your Current Location').openPopup();
+        showToast('Centered map on your GPS coordinates.');
+      }, () => showToast('Unable to access GPS permissions.'));
     }
 
     function clearMapRouteOverlay() {
@@ -2147,135 +2083,124 @@
     }
 
     // -----------------------------------------------------------------------
-    // LOCAL GUIDES DIRECTORY + 1-5 STAR TOURIST REVIEWS
+    // LOCAL GUIDES DIRECTORY (SEARCH + 1-5 STAR REVIEWS)
     // -----------------------------------------------------------------------
     function getGuideAverageRating(guideId) {
-      const revs = guideReviewsList.filter(r => r.guideId === guideId);
-      if (!revs.length) return { avg: '4.9', count: 0 };
-      const sum = revs.reduce((acc, r) => acc + Number(r.rating || 5), 0);
-      return { avg: (sum / revs.length).toFixed(1), count: revs.length };
+      const list = guideReviewsMap[guideId] || [];
+      if (!list.length) return { avg: '4.9', count: 0 };
+      const sum = list.reduce((acc, r) => acc + Number(r.rating || 5), 0);
+      return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
-    function setGuideSpecialty(spec, btn) {
+    function setGuideSpecialty(spec, btnEl) {
       activeGuideSpecialty = spec;
       document.querySelectorAll('.guide-spec-pill').forEach(p => {
         p.className = 'guide-spec-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0';
       });
-      if (btn) btn.className = 'guide-spec-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0';
+      if (btnEl) btnEl.className = 'guide-spec-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0';
       applyGuideFilters();
     }
 
     function clearGuideSearch() {
-      const input = document.getElementById('guides-search-input');
-      if (input) input.value = '';
-      activeGuideSpecialty = 'all';
+      const inp = document.getElementById('guides-search-input');
+      if (inp) inp.value = '';
       applyGuideFilters();
     }
 
     function applyGuideFilters() {
-      const grid = document.getElementById('guides-directory-grid');
-      if (!grid) return;
       const q = (document.getElementById('guides-search-input')?.value || '').trim().toLowerCase();
-
-      const filtered = verifiedGuidesList.filter(g => {
-        if (g.status === 'Declined') return false;
+      const publicGuides = verifiedGuidesList.filter(g => g.status === 'Verified').filter(g => {
         const matchSpec = activeGuideSpecialty === 'all' || g.specialty === activeGuideSpecialty;
-        const matchQ = !q ||
-          g.name.toLowerCase().includes(q) ||
-          g.region.toLowerCase().includes(q) ||
-          (g.specialty || '').toLowerCase().includes(q) ||
-          (g.languages || '').toLowerCase().includes(q) ||
-          (g.licenseId || '').toLowerCase().includes(q) ||
-          (g.bio || '').toLowerCase().includes(q);
+        const matchQ = !q || `${g.name} ${g.region} ${g.specialty} ${g.languages} ${g.licenseId} ${g.bio}`.toLowerCase().includes(q);
         return matchSpec && matchQ;
       });
 
-      grid.innerHTML = filtered.length ? filtered.map(g => {
+      const grid = document.getElementById('guides-directory-grid');
+      if (!grid) return;
+      grid.innerHTML = publicGuides.length ? publicGuides.map(g => {
         const stats = getGuideAverageRating(g.id);
-        const initials = g.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
         return `
           <div class="bg-white rounded-3xl p-5 border border-cream-200 shadow-card flex flex-col justify-between">
             <div>
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-12 h-12 rounded-2xl bg-forest-700 text-white flex items-center justify-center font-serif font-bold text-base overflow-hidden shrink-0">
-                    ${g.avatar ? `<img src="${escapeHTML(g.avatar)}" alt="${escapeHTML(g.name)}" class="w-full h-full object-cover" />` : escapeHTML(initials)}
-                  </div>
-                  <div>
-                    <h3 class="font-serif text-base font-bold text-slate-900">${escapeHTML(g.name)}</h3>
-                    <p class="text-[11px] text-slate-500">${escapeHTML(g.region)}</p>
-                  </div>
+              <div class="flex items-center gap-3.5 mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-forest-700 text-white flex items-center justify-center font-serif font-bold text-base overflow-hidden shrink-0">
+                  ${g.avatar ? `<img src="${g.avatar}" alt="${escapeHTML(g.name)}" class="w-full h-full object-cover" />` : escapeHTML(g.name.slice(0, 2).toUpperCase())}
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${g.status === 'Verified' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">
-                  ${g.status === 'Verified' ? 'Verified local' : escapeHTML(g.status)}
-                </span>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-serif font-bold text-base text-slate-900">${escapeHTML(g.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">Verified</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">${escapeHTML(g.region)}</p>
+                </div>
               </div>
-              <p class="text-xs text-slate-600 line-clamp-2 mb-3">${escapeHTML(g.bio)}</p>
-              <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600 mb-3">
-                <span class="px-2.5 py-1 rounded-full bg-cream-100">${escapeHTML(g.specialty)}</span>
-                <span class="px-2.5 py-1 rounded-full bg-cream-100">${escapeHTML(g.languages)}</span>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">${escapeHTML(g.bio)}</p>
+              <div class="flex flex-wrap gap-1.5 text-[10px] mb-4">
+                <span class="px-2.5 py-1 rounded-full bg-cream-100 text-slate-700 font-bold">${escapeHTML(g.specialty)}</span>
+                <span class="px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 font-mono">${escapeHTML(g.licenseId)}</span>
               </div>
             </div>
-            <div class="pt-3 border-t border-cream-100 flex items-center justify-between text-xs">
-              <span class="font-bold text-amber-600">★ ${stats.avg} <span class="text-slate-400 font-normal">(${stats.count})</span></span>
-              <button onclick="openGuideDetailModal('${g.id}')" class="px-4 py-1.5 rounded-full bg-forest-700 hover:bg-forest-800 text-white text-[11px] font-bold transition">View &amp; Rate</button>
+            <div class="pt-3 border-t border-cream-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-600">★ ${stats.avg} (${stats.count} reviews)</span>
+              <button onclick="openGuideDetailModal('${g.id}')" class="px-3.5 py-1.5 rounded-full bg-forest-700 hover:bg-forest-800 text-white font-bold text-[11px] transition">Details &amp; Rate</button>
             </div>
           </div>
         `;
-      }).join('') : `<p class="col-span-full text-center text-xs text-slate-500 py-8">No guides found matching your search.</p>`;
+      }).join('') : '<p class="col-span-full text-center text-xs text-slate-500 py-8">No verified guides match your search.</p>';
     }
 
     function openGuideDetailModal(guideId) {
       const g = verifiedGuidesList.find(item => item.id === guideId);
       if (!g) return;
       const stats = getGuideAverageRating(g.id);
-      const revs = guideReviewsList.filter(r => r.guideId === g.id);
-      const isGuideUser = currentUser?.role === 'guide';
+      const reviews = guideReviewsMap[g.id] || [];
+      const canReview = currentUser && currentUser.role === 'tourist';
 
-      const container = document.getElementById('guide-detail-content');
-      container.innerHTML = `
-        <div class="space-y-4">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">${escapeHTML(g.status)} • ${escapeHTML(g.licenseId)}</span>
-            <h3 class="font-serif text-2xl font-bold text-slate-900 mt-1.5">${escapeHTML(g.name)}</h3>
-            <p class="text-xs text-slate-500">${escapeHTML(g.region)} • ${escapeHTML(g.specialty)} • ★ ${stats.avg} / 5.0</p>
+      document.getElementById('guide-detail-content').innerHTML = `
+        <div class="flex items-center gap-3.5 mb-4">
+          <div class="w-14 h-14 rounded-2xl bg-forest-700 text-white flex items-center justify-center font-serif font-bold text-lg overflow-hidden shrink-0">
+            ${g.avatar ? `<img src="${g.avatar}" alt="${escapeHTML(g.name)}" class="w-full h-full object-cover" />` : escapeHTML(g.name.slice(0, 2).toUpperCase())}
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(g.bio)}</p>
-          <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs">
-            <span>Direct Phone: <strong>${escapeHTML(g.phone)}</strong></span>
-            <a href="tel:${escapeHTML(g.phone)}" class="px-3.5 py-1.5 rounded-full bg-forest-700 text-white font-bold">Call Guide</a>
-          </div>
-
-          ${!isGuideUser ? `
-            <form onsubmit="submitGuideReview(event, '${g.id}')" class="p-4 rounded-2xl bg-forest-50/70 border border-forest-100 space-y-2.5">
-              <p class="text-xs font-bold text-forest-900">Rate &amp; Review ${escapeHTML(g.name)} (1–5 Stars)</p>
-              <div class="grid grid-cols-3 gap-2">
-                <select id="review-star-select" class="px-3 py-2 rounded-xl bg-white border border-cream-300 text-xs font-bold text-amber-600">
-                  <option value="5">★★★★★ (5 Stars)</option>
-                  <option value="4">★★★★☆ (4 Stars)</option>
-                  <option value="3">★★★☆☆ (3 Stars)</option>
-                  <option value="2">★★☆☆☆ (2 Stars)</option>
-                  <option value="1">★☆☆☆☆ (1 Star)</option>
-                </select>
-                <input id="review-comment-input" type="text" required placeholder="Share your trip experience..." class="col-span-2 px-3 py-2 rounded-xl bg-white border border-cream-300 text-xs" />
-              </div>
-              <button type="submit" class="px-4 py-2 rounded-full bg-forest-700 hover:bg-forest-800 text-white text-[11px] font-bold transition">Submit Traveler Review</button>
-            </form>
-          ` : ''}
-
           <div>
-            <p class="text-xs font-bold text-slate-800 mb-2">Traveler Reviews (${revs.length})</p>
-            <div class="space-y-2 max-h-44 overflow-y-auto">
-              ${revs.length ? revs.map(r => `
-                <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 text-xs">
-                  <div class="flex items-center justify-between font-bold text-slate-800">
-                    <span>${escapeHTML(r.author)}</span>
-                    <span class="text-amber-600">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-                  </div>
-                  <p class="text-slate-600 mt-1">${escapeHTML(r.comment)}</p>
+            <h3 class="font-serif text-xl font-bold text-slate-900">${escapeHTML(g.name)}</h3>
+            <p class="text-xs text-slate-500">${escapeHTML(g.region)} • ${escapeHTML(g.specialty)}</p>
+            <p class="text-xs font-bold text-amber-600 mt-0.5">★ ${stats.avg} / 5.0 (${stats.count} traveler reviews)</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 text-xs space-y-1 mb-4">
+          <p><strong>BPC/CHT License:</strong> <span class="font-mono">${escapeHTML(g.licenseId)}</span></p>
+          <p><strong>Languages:</strong> ${escapeHTML(g.languages)}</p>
+          <p><strong>Direct Phone:</strong> ${escapeHTML(g.phone)}</p>
+          <p class="text-slate-600 pt-1">${escapeHTML(g.bio)}</p>
+        </div>
+
+        ${canReview ? `
+          <form onsubmit="submitGuideReview(event, '${g.id}')" class="p-4 rounded-2xl bg-forest-50/70 border border-forest-100 space-y-2.5 mb-4">
+            <p class="text-xs font-bold text-forest-900">Rate Your Experience with ${escapeHTML(g.name)}</p>
+            <select id="guide-review-stars" class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 text-xs font-bold">
+              <option value="5">★★★★★ (5 Stars — Exceptional)</option>
+              <option value="4">★★★★☆ (4 Stars — Great)</option>
+              <option value="3">★★★☆☆ (3 Stars — Good)</option>
+              <option value="2">★★☆☆☆ (2 Stars — Fair)</option>
+              <option value="1">★☆☆☆☆ (1 Star — Needs Improvement)</option>
+            </select>
+            <textarea id="guide-review-text" rows="2" required placeholder="Write a helpful review for fellow travelers..." class="w-full px-3 py-2 rounded-xl bg-white border border-cream-300 text-xs"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold">Submit Review</button>
+          </form>
+        ` : `<p class="text-[11px] text-slate-500 mb-4 italic">${currentUser?.role === 'guide' ? 'Guide accounts cannot submit reviews on directory profiles.' : 'Sign in as a Tourist to leave a 1–5 star review.'}</p>`}
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Traveler Reviews</h4>
+          <div class="space-y-2 max-h-44 overflow-y-auto">
+            ${reviews.length ? reviews.map(r => `
+              <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 text-xs">
+                <div class="flex items-center justify-between font-bold">
+                  <span>${escapeHTML(r.author)}</span>
+                  <span class="text-amber-600">${'★'.repeat(Number(r.rating))}</span>
                 </div>
-              `).join('') : `<p class="text-xs text-slate-400">No traveler reviews yet. Be the first to rate!</p>`}
-            </div>
+                <p class="text-slate-600 mt-1">${escapeHTML(r.comment)}</p>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400">No written reviews yet.</p>'}
           </div>
         </div>
       `;
@@ -2284,156 +2209,240 @@
 
     function submitGuideReview(event, guideId) {
       event.preventDefault();
-      if (!currentUser || currentUser.role !== 'tourist') {
-        showToast('Please sign in as a Tourist to submit a guide review.');
-        return;
-      }
-      const rating = Number(document.getElementById('review-star-select').value);
-      const comment = document.getElementById('review-comment-input').value.trim();
-      guideReviewsList.unshift({
-        id: `rev-${Date.now()}`,
-        guideId,
+      if (!currentUser || currentUser.role !== 'tourist') return;
+      const rating = Number(document.getElementById('guide-review-stars').value);
+      const comment = document.getElementById('guide-review-text').value.trim();
+      if (!guideReviewsMap[guideId]) guideReviewsMap[guideId] = [];
+      guideReviewsMap[guideId].unshift({
         author: currentUser.name,
-        rating: Math.min(5, Math.max(1, rating)),
+        rating,
         comment,
         date: new Date().toISOString().slice(0, 10)
       });
       persistReviews();
-      applyGuideFilters();
       openGuideDetailModal(guideId);
-      showToast('Thank you! Your 1–5 star review has been published.');
+      applyGuideFilters();
+      showToast('Thank you! Your review has been posted.');
     }
 
     // -----------------------------------------------------------------------
-    // TOUR GUIDE PORTAL (SHOWS AVERAGE RATING ONLY — NO READABLE REVIEWS)
+    // TOUR GUIDE PORTAL (AVG RATING ONLY — NO READABLE REVIEWS)
     // -----------------------------------------------------------------------
-    function getLoggedInGuideRecord() {
-      if (!currentUser || currentUser.role !== 'guide') return null;
-      return verifiedGuidesList.find(g => g.email?.toLowerCase() === currentUser.email.toLowerCase() || g.id === currentUser.id) || verifiedGuidesList[0];
+    function getSignedInGuideRecord() {
+      if (!currentUser) return verifiedGuidesList[0];
+      let rec = verifiedGuidesList.find(g => g.email === currentUser.email || g.name === currentUser.name);
+      if (!rec) {
+        rec = {
+          id: `g-${Date.now()}`,
+          email: currentUser.email,
+          name: currentUser.name,
+          region: currentUser.district || 'Bangladesh',
+          specialty: 'Hill & Trekking',
+          languages: 'Bangla, English',
+          phone: currentUser.phone || '',
+          nid: 'Pending NID',
+          licenseId: 'BPC-NEW-001',
+          trustScore: 92,
+          status: 'Pending',
+          bio: currentUser.bio || 'Local guide on RoamBD.',
+          avatar: currentUser.avatar || ''
+        };
+        verifiedGuidesList.unshift(rec);
+        persistGuides();
+      }
+      return rec;
     }
 
     function populateGuidePortal() {
-      const g = getLoggedInGuideRecord();
+      const g = getSignedInGuideRecord();
       if (!g) return;
       const stats = getGuideAverageRating(g.id);
       document.getElementById('guide-portal-status').textContent = g.status;
       document.getElementById('guide-portal-avg-rating').textContent = `★ ${stats.avg} / 5.0`;
-      document.getElementById('guide-portal-trust').textContent = `${g.trustScore || 95}%`;
+      document.getElementById('guide-portal-trust').textContent = `${g.trustScore}%`;
 
-      document.getElementById('gp-name').value = g.name || '';
-      document.getElementById('gp-region').value = g.region || '';
-      document.getElementById('gp-specialty').value = g.specialty || 'Hill & Trekking';
-      document.getElementById('gp-languages').value = g.languages || '';
-      document.getElementById('gp-phone').value = g.phone || '';
-      document.getElementById('gp-bio').value = g.bio || '';
+      const prev = document.getElementById('guide-portal-avatar-preview');
+      prev.innerHTML = g.avatar ? `<img src="${g.avatar}" alt="Avatar" class="w-full h-full object-cover" />` : escapeHTML(g.name.slice(0, 2).toUpperCase());
 
-      const preview = document.getElementById('guide-portal-avatar-preview');
-      if (g.avatar) {
-        preview.innerHTML = `<img src="${escapeHTML(g.avatar)}" alt="Portrait" class="w-full h-full object-cover" />`;
-      } else {
-        preview.textContent = g.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
-      }
+      document.getElementById('gp-name').value = g.name;
+      document.getElementById('gp-region').value = g.region;
+      document.getElementById('gp-specialty').value = g.specialty;
+      document.getElementById('gp-languages').value = g.languages;
+      document.getElementById('gp-phone').value = g.phone;
+      document.getElementById('gp-bio').value = g.bio;
     }
 
     function handleGuideAvatarUpload(event) {
-      const file = event.target.files?.[0];
-      compressImageToDataURL(file, dataUrl => {
-        const g = getLoggedInGuideRecord();
-        if (!g) return;
+      compressImageFile(event.target.files[0], dataUrl => {
+        const g = getSignedInGuideRecord();
         g.avatar = dataUrl;
-        persistGuides();
         if (currentUser) {
           currentUser.avatar = dataUrl;
           localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
         }
+        persistGuides();
         populateGuidePortal();
-        applyRoleUI();
-        showToast('Guide portrait updated!');
+        updateNavigationVisibility('guide');
+        showToast('Guide portrait uploaded!');
       });
     }
 
     function saveGuidePortalProfile(event) {
       event.preventDefault();
-      const g = getLoggedInGuideRecord();
-      if (!g) return;
+      const g = getSignedInGuideRecord();
       g.name = document.getElementById('gp-name').value.trim();
       g.region = document.getElementById('gp-region').value.trim();
       g.specialty = document.getElementById('gp-specialty').value;
       g.languages = document.getElementById('gp-languages').value.trim();
       g.phone = document.getElementById('gp-phone').value.trim();
       g.bio = document.getElementById('gp-bio').value.trim();
-
       persistGuides();
+
       if (currentUser) {
         currentUser.name = g.name;
+        currentUser.phone = g.phone;
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
       }
-      applyRoleUI();
       populateGuidePortal();
-      showToast('Guide profile updated and synced!');
+      updateNavigationVisibility('guide');
+      showToast('Guide profile saved & synced!');
     }
 
     function previewOwnGuideCard() {
-      const g = getLoggedInGuideRecord();
+      const g = getSignedInGuideRecord();
       if (g) openGuideDetailModal(g.id);
     }
 
     // -----------------------------------------------------------------------
-    // 6 SMART FEATURES & ADMIN GOVERNANCE (ACCEPT / DECLINE GUIDES)
+    // ADMIN DESK & 6 SMART FEATURES
     // -----------------------------------------------------------------------
+    function updateAdminCounters() {
+      const spotsEl = document.getElementById('admin-kpi-spots');
+      const guidesEl = document.getElementById('admin-kpi-guides');
+      const pendingEl = document.getElementById('admin-kpi-pending');
+      if (spotsEl) spotsEl.textContent = destinationsList.length;
+      if (guidesEl) guidesEl.textContent = verifiedGuidesList.filter(g => g.status === 'Verified').length;
+      if (pendingEl) pendingEl.textContent = verifiedGuidesList.filter(g => g.status === 'Pending').length;
+    }
+
+    function publishGlobalAdvisory(event) {
+      event.preventDefault();
+      const txt = document.getElementById('admin-advisory-input').value.trim();
+      document.getElementById('global-advisory-text').textContent = txt;
+      document.getElementById('global-advisory-banner').classList.remove('hidden');
+      document.getElementById('admin-advisory-input').value = '';
+      showToast('Live travel safety advisory broadcasted!');
+    }
+
+    async function adminAddDestination(event) {
+      event.preventDefault();
+      const name = document.getElementById('admin-spot-name').value.trim();
+      const district = document.getElementById('admin-spot-district').value.trim();
+      const division = document.getElementById('admin-spot-division').value;
+      const category = document.getElementById('admin-spot-category').value;
+      const defaultImg = 'https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=800';
+
+      const newSpot = {
+        id: `d-${Date.now()}`,
+        name,
+        district,
+        division,
+        category,
+        rating: 4.8,
+        bestSeason: 'Nov–Mar',
+        permitNote: 'Curated by RoamBD Governance Admin.',
+        img: defaultImg
+      };
+
+      destinationsList.unshift(newSpot);
+      persistDestinations();
+      updateAdminCounters();
+      document.getElementById('admin-spot-name').value = '';
+      document.getElementById('admin-spot-district').value = '';
+
+      try {
+        const res = await fetch(`${API_BASE}/destinations`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: name,
+            district: `${district}, ${division}`,
+            category: category.toLowerCase(),
+            image_url: defaultImg,
+            description: 'Curated by RoamBD Governance Admin.'
+          })
+        });
+        if (res.ok) {
+          showToast(`Added "${name}" to FreeDB MySQL & National Directory!`);
+          return;
+        }
+      } catch (err) {}
+
+      showToast(`Added "${name}" to National Directory!`);
+    }
+
     function generatePermitReadinessPass(event) {
       event.preventDefault();
       const dest = document.getElementById('permit-dest').value;
       const dateVal = document.getElementById('permit-date').value;
       const nationality = document.getElementById('permit-nationality').value;
-      const stay = document.getElementById('permit-stay').value;
-      const emergency = document.getElementById('permit-emergency').value;
-      const month = Number((dateVal.split('-')[1]) || 12);
-      const isMonsoon = month >= 6 && month <= 9;
+      const ageGroup = document.getElementById('permit-age').value;
+      const stay = document.getElementById('permit-stay').value.trim();
+      const emergency = document.getElementById('permit-emergency').value.trim();
 
+      const month = Number((dateVal || '2026-12-16').split('-')[1]);
+      const isMonsoon = month >= 6 && month <= 9;
       const warnings = [];
-      if (dest === "Saint Martin's Island" && isMonsoon) warnings.push('MONSOON SUSPENSION: Tourist vessels do not operate June–September.');
-      if (dest === 'Sajek Valley') warnings.push('Baghaihat Army Escort Convoy departs strictly at 10:30 AM & 3:00 PM.');
-      if (nationality === 'Foreign National') warnings.push('Foreign nationals require prior DC / Home Ministry clearance for hill-tract & border zones.');
+      if (isMonsoon && dest.includes("Saint Martin's")) {
+        warnings.push('MONSOON MARITIME SUSPENSION: Teknaf–Saint Martin’s ships do not operate June–Sept due to rough sea.');
+      }
+      if (dest === 'Sajek Valley') {
+        warnings.push('Baghaihat Army Escort Convoy departs strictly at 10:30 AM & 03:00 PM. Carry original Smart NID.');
+      }
+      if (nationality === 'Foreign National') {
+        warnings.push('Foreign Nationals require 7-day prior DC Office / Home Ministry clearance for CHT & Sundarbans.');
+      }
 
       const passId = `RBD-PASS-${Math.floor(100000 + Math.random() * 900000)}`;
-      const score = warnings.length > 1 || (dest === "Saint Martin's Island" && isMonsoon) ? 62 : 98;
+      const readiness = (isMonsoon && dest.includes("Saint Martin's")) ? 60 : 98;
 
       document.getElementById('permit-pass-output').innerHTML = `
         <div class="w-full text-left space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-mono text-xs font-bold text-forest-800">${passId}</span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${score >= 90 ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-900'}">Readiness: ${score}%</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${readiness >= 90 ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-900'}">Readiness: ${readiness}%</span>
           </div>
-          <h3 class="font-serif text-xl font-bold text-slate-900">${escapeHTML(dest)}</h3>
-          <p class="text-xs text-slate-600">Date: <strong>${escapeHTML(dateVal)}</strong> • Basecamp: <strong>${escapeHTML(stay)}</strong> • Emergency: <strong>${escapeHTML(emergency)}</strong></p>
-          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
-            ${warnings.length ? warnings.map(w => `<p>• ${escapeHTML(w)}</p>`).join('') : '<p>• Standard Smart NID / Passport check at regional checkpoint.</p>'}
+          <h3 class="font-serif text-xl font-bold text-slate-900">${escapeHTML(dest)} Clearance</h3>
+          <div class="text-xs text-slate-600 space-y-1">
+            <p><strong>Date:</strong> ${escapeHTML(dateVal)} • <strong>Nationality:</strong> ${escapeHTML(nationality)}</p>
+            <p><strong>Group:</strong> ${escapeHTML(ageGroup)} • <strong>Stay:</strong> ${escapeHTML(stay)}</p>
+            <p><strong>Emergency Contact:</strong> ${escapeHTML(emergency)}</p>
           </div>
+          ${warnings.map(w => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-medium">${escapeHTML(w)}</div>`).join('')}
           <button onclick="window.print()" class="px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold">Print Clearance Pass</button>
         </div>
       `;
-      showToast(`Generated clearance pass ${passId}.`);
+      showToast(`Generated clearance pass ${passId}`);
     }
 
     function analyzeRouteFeasibility(event) {
       event.preventDefault();
       const origin = document.getElementById('route-origin').value;
-      const days = Number(document.getElementById('route-days').value || 4);
-      const budget = Number(document.getElementById('route-budget').value || 12000);
+      const days = Math.max(1, Number(document.getElementById('route-days').value));
+      const budget = Number(document.getElementById('route-budget').value);
       const stops = Array.from(document.querySelectorAll('input[name="route-stop"]:checked')).map(cb => cb.value);
 
       if (!stops.length) {
-        showToast('Select at least one corridor destination.');
+        showToast('Please select at least one destination stop.');
         return;
       }
 
-      const sequence = [origin, ...stops, origin].join(' → ');
-      const count = stops.length;
+      const corridor = [origin, ...stops, origin].join(' → ');
+      const n = stops.length;
       const modes = [
-        { name: 'Intercity Express Rail + Transfer', cost: count * 2200, hours: Math.round(count * 7.5 * 1.2) },
-        { name: 'AC Highway Coach', cost: count * 2800, hours: Math.round(count * 8.5 * 1.2) },
-        { name: 'Domestic Flight + Local Transfer', cost: count * 6500, hours: Math.round(count * 3.5 * 1.2) }
+        { name: 'Intercity Express Rail + Transfer', cost: 2200 * n, hours: +(7.5 * n * 1.2).toFixed(1) },
+        { name: 'AC Highway Coach', cost: 2800 * n, hours: +(8.5 * n * 1.2).toFixed(1) },
+        { name: 'Domestic Flight + Local Transfer', cost: 6500 * n, hours: +(3.0 * n * 1.2).toFixed(1) }
       ];
       const best = modes.find(m => m.cost <= budget) || modes[0];
       const transitLoad = Math.min(100, Math.round((best.hours / (days * 14)) * 100));
@@ -2441,33 +2450,21 @@
       document.getElementById('route-feasibility-output').innerHTML = `
         <div class="w-full text-left space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-forest-800">Optimized Corridor (+20% Buffer)</span>
+            <span class="text-xs font-bold text-forest-800">Corridor Sequence (+20% Buffer)</span>
             <span class="px-3 py-1 rounded-full text-xs font-bold ${transitLoad > 60 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">Transit Load: ${transitLoad}%</span>
           </div>
-          <p class="font-serif text-base font-bold text-slate-900">${escapeHTML(sequence)}</p>
+          <p class="text-xs font-bold text-slate-900 bg-cream-50 p-2.5 rounded-xl border border-cream-200">${escapeHTML(corridor)}</p>
           <div class="space-y-2 text-xs">
             ${modes.map(m => `
-              <div class="p-3 rounded-2xl border ${m.cost <= budget ? 'bg-cream-50 border-forest-300' : 'bg-red-50/50 border-red-200'} flex items-center justify-between">
-                <span class="font-bold">${escapeHTML(m.name)}</span>
-                <span>৳${m.cost.toLocaleString()} • ${m.hours} hrs</span>
+              <div class="p-2.5 rounded-xl border ${m.name === best.name ? 'border-forest-700 bg-forest-50/70' : 'border-cream-200'} flex items-center justify-between">
+                <span class="font-semibold">${m.name} (${m.hours} hrs)</span>
+                <span class="font-bold ${m.cost > budget ? 'text-red-600' : 'text-forest-800'}">৳${m.cost.toLocaleString()}</span>
               </div>
             `).join('')}
           </div>
-          <button onclick="plotDemoRouteOnMap()" class="px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold">View Route on Map</button>
+          <button onclick="openPage('map')" class="px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold">View Corridor on Map &rarr;</button>
         </div>
       `;
-    }
-
-    function plotDemoRouteOnMap() {
-      openPage('map');
-      setTimeout(() => {
-        if (!leafletMap) return;
-        clearMapRouteOverlay();
-        const coords = [[23.8103, 90.4125], [21.4272, 92.0058], [20.6237, 92.3234]];
-        mapRoutePolyline = L.polyline(coords, { color: '#1B4332', weight: 4, dashArray: '8,8' }).addTo(leafletMap);
-        leafletMap.fitBounds(mapRoutePolyline.getBounds(), { padding: [30, 30] });
-        document.getElementById('clear-route-overlay-btn')?.classList.remove('hidden');
-      }, 150);
     }
 
     function renderTravelPassport() {
@@ -2480,12 +2477,10 @@
       grid.innerHTML = ALL_DIVISIONS.map(div => {
         const stamped = passportData.visitedDivisions.includes(div);
         return `
-          <div class="p-4 rounded-3xl border ${stamped ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-200'} shadow-card flex items-center justify-between">
-            <div>
-              <p class="font-serif text-base font-bold">${div}</p>
-              <p class="text-[10px] ${stamped ? 'text-cream-200' : 'text-slate-400'}">${stamped ? 'Stamped & Verified' : 'Not yet stamped'}</p>
-            </div>
-            <i class="fa-solid ${stamped ? 'fa-stamp text-amber-300' : 'fa-lock text-slate-300'} text-lg"></i>
+          <div class="p-4 rounded-2xl border ${stamped ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-200'} shadow-2xs text-center">
+            <i class="fa-solid ${stamped ? 'fa-stamp text-amber-300' : 'fa-lock text-slate-300'} text-lg mb-1.5"></i>
+            <p class="font-serif font-bold text-sm">${div}</p>
+            <p class="text-[10px] opacity-80 mt-0.5">${stamped ? 'Stamped & Verified' : 'Unexplored'}</p>
           </div>
         `;
       }).join('');
@@ -2497,9 +2492,11 @@
       const mode = document.getElementById('passport-mode-select').value;
       const ecoPledge = document.getElementById('passport-eco-pledge').checked;
 
-      if (!passportData.visitedDivisions.includes(div)) passportData.visitedDivisions.push(div);
-      const co2Map = { Train: 12, Launch: 18, Bus: 24, Flight: 65 };
-      passportData.carbonKg += (co2Map[mode] || 20);
+      if (!passportData.visitedDivisions.includes(div)) {
+        passportData.visitedDivisions.push(div);
+      }
+      const carbonMap = { Train: 12, Launch: 18, Bus: 24, Flight: 65 };
+      passportData.carbonKg += carbonMap[mode] || 20;
       passportData.ecoPoints += (ecoPledge ? 35 : 15) + (mode === 'Train' ? 15 : 0);
 
       localStorage.setItem(STORAGE_KEYS.PASSPORT, JSON.stringify(passportData));
@@ -2511,63 +2508,54 @@
       event.preventDefault();
       const zone = document.getElementById('brief-zone').value;
       const date = document.getElementById('brief-date').value;
-      const start = document.getElementById('brief-start').value;
-      const size = Number(document.getElementById('brief-size').value || 12);
-      const gear = Number(document.getElementById('brief-gear').value || 10);
+      const start = document.getElementById('brief-start').value.trim();
+      const size = Number(document.getElementById('brief-size').value);
+      const gear = Number(document.getElementById('brief-gear').value);
 
       const reqGuides = Math.max(1, Math.ceil(size / 8));
       const reqGear = size + reqGuides;
       const shortage = Math.max(0, reqGear - gear);
       const risk = shortage > 0 ? 'HIGH' : (size > 12 ? 'MODERATE' : 'LOW');
-      const summary = `RoamBD Safety Briefing | Zone: ${zone} | Date: ${date} | Start: ${start} | Travelers: ${size} | Required Guides (1:8): ${reqGuides} | Gear Needed: ${reqGear} (${shortage > 0 ? 'SHORTAGE: -' + shortage : 'OK'})`;
+      const briefingText = `ROAMBD SAFETY BRIEFING | Zone: ${zone} | Date: ${date} | Base: ${start} | Group: ${size} | Guides Needed (1:8): ${reqGuides} | Gear Status: ${shortage > 0 ? `SHORTAGE (-${shortage} units)` : 'OK'} | Risk: ${risk}`;
 
       document.getElementById('guide-briefing-output').innerHTML = `
-        <div class="w-full text-left space-y-3">
+        <div class="w-full text-left space-y-3 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-xs text-forest-800">1:8 Ratio &amp; Gear Audit</span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${risk === 'HIGH' ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">Risk: ${risk}</span>
+            <span class="font-bold text-slate-900">1:8 Supervision &amp; Gear Audit</span>
+            <span class="px-3 py-1 rounded-full font-bold ${risk === 'HIGH' ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">Risk: ${risk}</span>
           </div>
-          <p class="text-xs text-slate-700">Required Certified Guides: <strong>${reqGuides}</strong> • Required Life Jackets/Kits: <strong>${reqGear}</strong></p>
-          ${shortage > 0 ? `<p class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800">Shortage: -${shortage} Units missing before departure!</p>` : ''}
-          <textarea id="brief-copy-area" rows="3" readonly class="w-full p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-[11px] font-mono">${escapeHTML(summary)}</textarea>
-          <button onclick="copyGuideBriefingText()" class="px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold">Copy Briefing for Group</button>
+          <p>Required Guides (1:8): <strong>${reqGuides}</strong> • Required Life Jackets/Kits: <strong>${reqGear}</strong></p>
+          ${shortage > 0 ? `<p class="text-red-600 font-bold">Shortage: -${shortage} Units (Procure before boarding)</p>` : '<p class="text-emerald-700 font-bold">All safety gear requirements satisfied.</p>'}
+          <textarea id="briefing-copy-box" rows="3" readonly class="w-full p-2.5 rounded-xl bg-cream-50 border border-cream-300 font-mono text-[11px]">${escapeHTML(briefingText)}</textarea>
+          <button onclick="copyGuideBriefingText()" class="px-4 py-2 rounded-full bg-forest-700 text-white font-bold">Copy Briefing for Group</button>
         </div>
       `;
     }
 
     function copyGuideBriefingText() {
-      const area = document.getElementById('brief-copy-area');
-      if (!area) return;
-      navigator.clipboard?.writeText(area.value);
-      showToast('Copied safety briefing to clipboard!');
+      const box = document.getElementById('briefing-copy-box');
+      if (!box) return;
+      box.select();
+      document.execCommand('copy');
+      showToast('Expedition briefing copied to clipboard!');
     }
 
-    // Feature 5: Admin Accept / Decline Guide Requests
     function renderGuideVerificationTable() {
       const tbody = document.getElementById('guide-verification-tbody');
       if (!tbody) return;
-      const isAdmin = currentUser?.role === 'admin';
-
+      const isAdmin = currentUser && currentUser.role === 'admin';
       tbody.innerHTML = verifiedGuidesList.map(g => `
         <tr>
-          <td class="px-6 py-3.5">
-            <p class="font-extrabold text-slate-900">${escapeHTML(g.name)}</p>
-            <p class="text-[11px] text-slate-500">${escapeHTML(g.region)}</p>
-          </td>
+          <td class="px-6 py-3.5"><p class="font-extrabold text-slate-900">${escapeHTML(g.name)}</p><p class="text-[11px] text-slate-500">${escapeHTML(g.region)}</p></td>
           <td class="px-6 py-3.5 font-mono">${escapeHTML(g.nid || 'N/A')}</td>
           <td class="px-6 py-3.5 font-mono">${escapeHTML(g.licenseId)}</td>
           <td class="px-6 py-3.5 font-bold text-forest-800">${g.trustScore || 95}%</td>
-          <td class="px-6 py-3.5">
-            <span class="px-2.5 py-0.5 rounded-full font-bold ${
-              g.status === 'Verified' ? 'bg-emerald-100 text-emerald-900' :
-              (g.status === 'Declined' ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-900')
-            }">${escapeHTML(g.status)}</span>
-          </td>
+          <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full ${g.status === 'Verified' ? 'bg-emerald-100 text-emerald-900' : (g.status === 'Declined' ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-900')} font-bold">${escapeHTML(g.status)}</span></td>
           <td class="px-6 py-3.5 text-right space-x-1.5">
             ${isAdmin ? `
-              <button onclick="setGuideStatus('${g.id}', 'Verified')" class="px-3 py-1 rounded-full bg-forest-700 hover:bg-forest-800 text-white font-bold transition">Accept</button>
-              <button onclick="setGuideStatus('${g.id}', 'Declined')" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold transition">Decline</button>
-            ` : `<span class="text-slate-400 font-semibold">Read-Only</span>`}
+              <button onclick="setGuideStatus('${g.id}', 'Verified')" class="px-3 py-1 rounded-full bg-forest-700 hover:bg-forest-800 text-white font-bold">Accept</button>
+              <button onclick="setGuideStatus('${g.id}', 'Declined')" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold">Decline</button>
+            ` : '<span class="text-slate-400 font-semibold">Read-Only</span>'}
           </td>
         </tr>
       `).join('');
@@ -2584,154 +2572,109 @@
       showToast(status === 'Verified' ? `Accepted ${g.name} into verified guides.` : `Declined ${g.name}'s guide request.`);
     }
 
-    // Feature 6: 8-Division Coverage Analyzer
     function renderAdminDivisionCoverage() {
       const grid = document.getElementById('admin-division-coverage-grid');
       if (!grid) return;
       let covered = 0;
-
       grid.innerHTML = ALL_DIVISIONS.map(div => {
-        const spots = destinationsList.filter(d => d.division === div);
-        const guides = verifiedGuidesList.filter(g => g.status === 'Verified' && g.region.toLowerCase().includes(div.toLowerCase()));
-        const isGap = spots.length === 0;
+        const spotCount = destinationsList.filter(d => d.division === div).length;
+        const guideCount = verifiedGuidesList.filter(g => g.status === 'Verified' && g.region.toLowerCase().includes(div.toLowerCase())).length;
+        const isGap = spotCount === 0;
         if (!isGap) covered++;
-
         return `
-          <div class="bg-white rounded-3xl p-5 border ${isGap ? 'border-amber-300' : 'border-cream-200'} shadow-card">
+          <div class="bg-white rounded-3xl p-5 border ${isGap ? 'border-amber-300' : 'border-cream-200'} shadow-card text-xs">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="font-serif text-lg font-bold text-slate-900">${div}</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isGap ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
-                ${isGap ? 'Gap Alert' : 'Covered'}
-              </span>
+              <h3 class="font-serif font-bold text-base text-slate-900">${div}</h3>
+              ${isGap ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">Gap Alert</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">Active</span>'}
             </div>
-            <p class="text-xs text-slate-600">Curated Spots: <strong>${spots.length}</strong></p>
-            <p class="text-xs text-slate-600 mt-0.5">Regional Guides: <strong>${guides.length}</strong></p>
+            <p class="text-slate-600">Curated Spots: <strong>${spotCount}</strong></p>
+            <p class="text-slate-600 mt-0.5">Regional Guides: <strong>${guideCount}</strong></p>
           </div>
         `;
       }).join('');
-
       const idxEl = document.getElementById('coverage-index-val');
       if (idxEl) idxEl.textContent = `${((covered / ALL_DIVISIONS.length) * 100).toFixed(1)}%`;
     }
 
-    // Admin Desk Helpers
-    function updateAdminCounters() {
-      const spotsEl = document.getElementById('admin-kpi-spots');
-      const guidesEl = document.getElementById('admin-kpi-guides');
-      const pendEl = document.getElementById('admin-kpi-pending');
-      if (spotsEl) spotsEl.textContent = destinationsList.length;
-      if (guidesEl) guidesEl.textContent = verifiedGuidesList.filter(g => g.status === 'Verified').length;
-      if (pendEl) pendEl.textContent = verifiedGuidesList.filter(g => g.status === 'Pending').length;
-    }
-
-    function publishGlobalAdvisory(event) {
-      event.preventDefault();
-      const msg = document.getElementById('admin-advisory-input').value.trim();
-      if (!msg) return;
-      document.getElementById('global-advisory-text').textContent = msg;
-      document.getElementById('global-advisory-banner').classList.remove('hidden');
-      document.getElementById('admin-advisory-input').value = '';
-      showToast('Published live global travel safety advisory.');
-    }
-
-    function adminAddDestination(event) {
-      event.preventDefault();
-      const name = document.getElementById('admin-spot-name').value.trim();
-      const district = document.getElementById('admin-spot-district').value.trim();
-      const division = document.getElementById('admin-spot-division').value;
-      const category = document.getElementById('admin-spot-category').value;
-
-      destinationsList.unshift({
-        id: `d-${Date.now()}`,
-        name,
-        district,
-        division,
-        category,
-        rating: 4.8,
-        bestSeason: 'Nov–Mar',
-        permitNote: 'Verified by RoamBD Governance Desk.',
-        img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80'
-      });
-      persistDestinations();
-      updateAdminCounters();
-      event.target.reset();
-      showToast(`Added ${name} (${division}) to national directory.`);
-    }
-
     // -----------------------------------------------------------------------
-    // UTILITY BAR TOGGLES & DRAWER
+    // FREEDB MYSQL BACKEND CONNECTION & HYDRATION
     // -----------------------------------------------------------------------
-    function toggleDarkMode() {
-      const isDark = document.body.classList.toggle('dark-mode');
-      document.getElementById('dark-mode-label').textContent = isDark ? 'Light' : 'Dark';
+    function inferDivisionFromDistrict(districtStr) {
+      const s = String(districtStr || '').toLowerCase();
+      if (s.includes('sylhet') || s.includes('sunamganj') || s.includes('moulvibazar') || s.includes('habiganj')) return 'Sylhet';
+      if (s.includes('khulna') || s.includes('bagerhat') || s.includes('satkhira')) return 'Khulna';
+      if (s.includes('rajshahi') || s.includes('naogaon') || s.includes('bogura')) return 'Rajshahi';
+      if (s.includes('barishal') || s.includes('patuakhali')) return 'Barishal';
+      if (s.includes('rangpur') || s.includes('dinajpur')) return 'Rangpur';
+      if (s.includes('mymensingh') || s.includes('netrokona')) return 'Mymensingh';
+      if (s.includes('dhaka') || s.includes('narayanganj')) return 'Dhaka';
+      return 'Chattogram';
     }
 
-    function toggleWireframeMode() {
-      const isWf = document.body.classList.toggle('wireframe-mode');
-      document.getElementById('wireframe-label').textContent = isWf ? 'Wireframe' : 'High-Fi';
+    function mapDbCategoryToUi(cat) {
+      const c = String(cat || '').toLowerCase();
+      if (c.includes('beach') || c.includes('coast')) return 'Coast & Islands';
+      if (c.includes('hill')) return 'Hills & Trekking';
+      if (c.includes('forest')) return 'Forest & Wetlands';
+      if (c.includes('tea')) return 'Tea Gardens';
+      return 'Heritage & Culture';
     }
 
-    function toggleLanguagePill() {
-      currentLanguage = currentLanguage === 'EN' ? 'BN' : 'EN';
-      document.getElementById('lang-label').textContent = currentLanguage;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (TRANSLATIONS[currentLanguage]?.[key]) el.textContent = TRANSLATIONS[currentLanguage][key];
-      });
-      showToast(currentLanguage === 'BN' ? 'ভাষা বাংলায় পরিবর্তন করা হয়েছে' : 'Switched language to English');
+    async function checkAndSyncBackend() {
+      const badge = document.getElementById('db-connection-badge');
+      try {
+        const res = await fetch(`${API_BASE}/destinations`);
+        if (!res.ok) throw new Error('API unavailable');
+        const dbRows = await res.json();
+        isBackendLive = true;
+
+        if (badge) {
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> FreeDB MySQL Connected';
+        }
+
+        // Merge any new DB destinations with our 8-division curated dataset
+        if (Array.isArray(dbRows) && dbRows.length > 0) {
+          const existingTitles = new Set(destinationsList.map(d => d.name.toLowerCase()));
+          dbRows.forEach(row => {
+            if (row.title && !existingTitles.has(row.title.toLowerCase())) {
+              destinationsList.push({
+                id: `db-d-${row.id}`,
+                name: row.title,
+                district: row.district || 'Bangladesh',
+                division: inferDivisionFromDistrict(row.district),
+                category: mapDbCategoryToUi(row.category),
+                rating: Number(row.rating || 4.8),
+                bestSeason: row.season || 'Nov–Mar',
+                permitNote: row.description || row.subtitle || 'Verified destination.',
+                img: row.image_url || 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80'
+              });
+            }
+          });
+          persistDestinations();
+        }
+
+        // Hydrate field notes from `/api/field-notes`
+        const notesRes = await fetch(`${API_BASE}/field-notes`);
+        if (notesRes.ok) {
+          const notesRows = await notesRes.json();
+          if (Array.isArray(notesRows) && notesRows.length > 0) {
+            communityFieldNotes = notesRows.map(n => ({
+              spot: n.region || 'Bangladesh',
+              author: n.author_name || 'Explorer',
+              note: n.content || ''
+            }));
+          }
+        }
+      } catch (err) {
+        isBackendLive = false;
+        if (badge) {
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Local Cache Mode';
+        }
+      }
     }
-
-    function renderMobileDrawerLinks(flags) {
-      const box = document.getElementById('mobile-drawer-links');
-      if (!box) return;
-      const items = [];
-      if (flags.showOptional) {
-        items.push(
-          { page: 'home', label: 'Home' },
-          { page: 'explore', label: 'Explore' },
-          { page: 'planner', label: 'Trip Planner' },
-          { page: 'map', label: 'Nearby Map' }
-        );
-      }
-      if (flags.showTouristMain) {
-        items.push(
-          { page: 'feature-permit', label: 'Permit Pass' },
-          { page: 'feature-route', label: 'Route Analyzer' },
-          { page: 'feature-passport', label: '8-Division Passport' }
-        );
-      }
-      if (flags.showOptional) {
-        items.push({ page: 'guides', label: 'Local Guides' });
-      }
-      if (flags.showGuideMain) {
-        items.push(
-          { page: 'guide', label: 'Guide Portal' },
-          { page: 'feature-briefing', label: 'Safety Briefing' },
-          { page: 'feature-verification', label: 'Credential Status' }
-        );
-      }
-      if (flags.showAdminMain) {
-        items.push(
-          { page: 'admin', label: 'Admin Desk' },
-          { page: 'feature-verification', label: 'Guide Verification' },
-          { page: 'feature-coverage', label: 'Coverage Analyzer' }
-        );
-      }
-
-      box.innerHTML = items.map(item => `
-        <button onclick="closeMobileDrawer(); openPage('${item.page}');" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-cream-200/70 text-slate-800 block">${item.label}</button>
-      `).join('');
-    }
-
-    function openMobileDrawer() { document.getElementById('mobile-drawer')?.classList.remove('hidden'); }
-    function closeMobileDrawer() { document.getElementById('mobile-drawer')?.classList.add('hidden'); }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        ['profile-modal', 'guide-detail-modal', 'sos-modal', 'mobile-drawer'].forEach(closeModal);
-      }
-    });
-
+// ... existing code ... -->
     // Always start on Login Page (#page-auth) when website opens
     document.addEventListener('DOMContentLoaded', () => {
       const dateEl = document.getElementById('home-live-date');
@@ -2742,6 +2685,7 @@
       isGuestActive = false;
       touristViewOverride = false;
       openPage('auth');
+      checkAndSyncBackend();
     });
   </script>
 </body>
