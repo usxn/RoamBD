@@ -1175,11 +1175,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label for="guide-edit-languages" class="block font-bold text-slate-700 mb-1">Languages Spoken</label>
-              <input id="guide-edit-languages" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold" />
+              <input id="guide-edit-languages" type="text" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold" />
             </div>
             <div>
               <label for="guide-edit-license" class="block font-bold text-slate-700 mb-1">BPC / CHT License ID</label>
-              <input id="guide-edit-license" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold" />
+              <input id="guide-edit-license" type="text" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 font-semibold" />
             </div>
           </div>
 
@@ -1922,6 +1922,7 @@
 
     const SESSION_KEY = 'roambd_session_v3';
     const USERS_KEY = 'roambd_users_v3';
+    const LEGACY_USERS_KEYS = ['roambd_users_v3', 'roambd_registered_users_v2', 'roambd_registered_users_v1', 'roambd_users_v2', 'roambd_users'];
     const GUIDES_KEY = 'roambd_guides_v3';
     const GUIDE_REVIEWS_KEY = 'roambd_guide_reviews_v3';
     const SAVED_PREFIX = 'roambd_saved_v3_';
@@ -2078,7 +2079,7 @@
       hydratePersistedData();
       checkBackendStatus();
 
-      const savedSession = localStorage.getItem(SESSION_KEY);
+      const savedSession = localStorage.getItem(SESSION_KEY) || localStorage.getItem('roambd_active_session_v2');
       if (savedSession) {
         try {
           currentUser = JSON.parse(savedSession);
@@ -2110,7 +2111,7 @@
 
     function hydratePersistedData() {
       try {
-        const storedGuides = JSON.parse(localStorage.getItem(GUIDES_KEY) || '[]');
+        const storedGuides = JSON.parse(localStorage.getItem(GUIDES_KEY) || localStorage.getItem('roambd_custom_guides_v1') || '[]');
         if (Array.isArray(storedGuides) && storedGuides.length) {
           storedGuides.forEach(sg => {
             const idx = verifiedGuidesList.findIndex(g => g.id === sg.id || (g.email && g.email === sg.email));
@@ -2118,13 +2119,28 @@
             else verifiedGuidesList.push(sg);
           });
         }
-        const storedGuideReviews = JSON.parse(localStorage.getItem(GUIDE_REVIEWS_KEY) || 'null');
+        const storedGuideReviews = JSON.parse(localStorage.getItem(GUIDE_REVIEWS_KEY) || localStorage.getItem('roambd_guide_reviews_v1') || 'null');
         if (storedGuideReviews && typeof storedGuideReviews === 'object') {
           guideReviewsMap = { ...guideReviewsMap, ...storedGuideReviews };
         }
       } catch (err) {
         console.warn('Storage hydration notice:', err);
       }
+    }
+
+    function getAllStoredUsers() {
+      const merged = { ...BUILTIN_ACCOUNTS };
+      LEGACY_USERS_KEYS.forEach(k => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+          if (parsed && typeof parsed === 'object') {
+            Object.entries(parsed).forEach(([em, obj]) => {
+              merged[em.toLowerCase()] = obj;
+            });
+          }
+        } catch (e) {}
+      });
+      return merged;
     }
 
     function loadAccountScopedState(user) {
@@ -2221,19 +2237,49 @@
       txt.textContent = labels[score];
     }
 
-    function handleSignIn(e) {
+    async function handleSignIn(e) {
       e.preventDefault();
       const email = document.getElementById('signin-email').value.trim().toLowerCase();
       const pass = document.getElementById('signin-password').value;
-      const customUsers = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-      const found = BUILTIN_ACCOUNTS[email] || customUsers[email];
+      const allUsers = getAllStoredUsers();
+      let found = allUsers[email];
 
-      if (!found || found.password !== pass) {
+      if (found && found.password !== pass) {
+        found = null;
+      }
+
+      // Also check backend /api/login if available
+      if (!found) {
+        try {
+          const res = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: pass }),
+            signal: AbortSignal.timeout(2500)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const u = data.user || data;
+            if (u && (u.email || u.name)) {
+              found = {
+                email: (u.email || email).toLowerCase(),
+                name: u.name || u.full_name || email.split('@')[0],
+                role: u.role || 'tourist',
+                phone: u.phone || '',
+                district: u.district || 'Dhaka',
+                avatar: u.avatar || ''
+              };
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (!found) {
         const alertBox = document.getElementById('auth-alert');
         alertBox.className = 'mb-5 bg-red-50 border border-red-200 text-red-900 p-3.5 rounded-2xl text-xs flex items-start gap-3';
         document.getElementById('auth-alert-icon').className = 'fa-solid fa-circle-exclamation text-red-600 text-base mt-0.5';
         document.getElementById('auth-alert-title').textContent = 'Invalid Credentials';
-        document.getElementById('auth-alert-msg').textContent = 'Check your email/password or create a new account.';
+        document.getElementById('auth-alert-msg').textContent = 'No matching account found. Check your email/password or create an account.';
         return;
       }
 
@@ -2246,7 +2292,7 @@
       showToast(`Signed in as ${currentUser.name}`);
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
@@ -2254,8 +2300,8 @@
       const role = document.getElementById('reg-role').value;
       const password = document.getElementById('reg-password').value;
 
-      const customUsers = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-      if (BUILTIN_ACCOUNTS[email] || customUsers[email]) {
+      const allUsers = getAllStoredUsers();
+      if (allUsers[email]) {
         showToast('An account with this email already exists.');
         return;
       }
@@ -2296,8 +2342,18 @@
         updateAdminCounters();
       }
 
+      const customUsers = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
       customUsers[email] = newAccount;
       localStorage.setItem(USERS_KEY, JSON.stringify(customUsers));
+
+      try {
+        await fetch(`${API_BASE}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newAccount),
+          signal: AbortSignal.timeout(2500)
+        });
+      } catch (err) {}
 
       currentUser = { ...newAccount };
       delete currentUser.password;
@@ -2329,6 +2385,7 @@
     function signOut() {
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem('roambd_active_session_v2');
       document.getElementById('main-navbar').classList.add('hidden');
       openPage('auth');
     }
@@ -3443,8 +3500,7 @@
     function fetchAdminProfilesFromSupabase() {
       const tbody = document.getElementById('admin-users-tbody');
       if (!tbody) return;
-      const customUsers = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-      const all = [...Object.values(BUILTIN_ACCOUNTS), ...Object.values(customUsers)];
+      const all = Object.values(getAllStoredUsers());
       document.getElementById('admin-users-count').textContent = all.length;
       tbody.innerHTML = all.map(u => `
         <tr>
