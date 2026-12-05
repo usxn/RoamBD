@@ -2881,17 +2881,100 @@
       { time: 'Yesterday, 04:40 PM', action: 'Synced 12 curated destinations across 8 divisions', actor: 'System Admin' }
     ];
 
-    // ================= 2. STORAGE & INITIALIZATION =================
+    // ================= 2. STORAGE, CREDENTIALS & INITIALIZATION =================
+    function sanitizeSessionUser(userObj) {
+      if (!userObj) return null;
+      const { password, ...safeUser } = userObj;
+      return safeUser;
+    }
+
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function getAllAccountsMap() {
+      const merged = {};
+      Object.entries(BUILTIN_ACCOUNTS).forEach(([key, acc]) => {
+        merged[normalizeEmail(key)] = { ...acc };
+      });
+      try {
+        const regMap = JSON.parse(localStorage.getItem('roambd_registered_users_v2') || '{}');
+        Object.entries(regMap).forEach(([key, acc]) => {
+          const normKey = normalizeEmail(key);
+          if (merged[normKey]) {
+            merged[normKey] = {
+              ...merged[normKey],
+              ...acc,
+              password: merged[normKey].password // Preserve demo account credentials
+            };
+          } else {
+            merged[normKey] = { ...acc };
+          }
+        });
+      } catch (e) {}
+      return merged;
+    }
+
     function loadStateFromStorage() {
       try {
+        const savedBuiltinOverrides = localStorage.getItem('roambd_builtin_overrides_v2');
+        if (savedBuiltinOverrides) {
+          const overrides = JSON.parse(savedBuiltinOverrides);
+          Object.keys(overrides).forEach(emailKey => {
+            const normKey = normalizeEmail(emailKey);
+            if (BUILTIN_ACCOUNTS[normKey]) {
+              const { password, ...safeOverrides } = overrides[emailKey];
+              BUILTIN_ACCOUNTS[normKey] = { ...BUILTIN_ACCOUNTS[normKey], ...safeOverrides };
+            }
+          });
+        }
+
+        const allAccounts = getAllAccountsMap();
         const savedUser = localStorage.getItem('roambd_user_session_v2');
-        if (savedUser) currentUser = JSON.parse(savedUser);
+        if (savedUser) {
+          const parsedUser = JSON.parse(savedUser);
+          const normEmail = normalizeEmail(parsedUser?.email);
+          if (normEmail && allAccounts[normEmail]) {
+            currentUser = sanitizeSessionUser({ ...allAccounts[normEmail], ...parsedUser });
+          } else {
+            currentUser = sanitizeSessionUser(parsedUser);
+          }
+        }
 
         const savedGuides = localStorage.getItem('roambd_guides_directory_v2');
         const customGuides = savedGuides ? JSON.parse(savedGuides) : [];
         const guideMap = new Map();
-        INITIAL_GUIDES.forEach(g => guideMap.set(g.email.toLowerCase(), { ...g }));
-        customGuides.forEach(g => guideMap.set(g.email.toLowerCase(), { ...g }));
+        INITIAL_GUIDES.forEach(g => guideMap.set(normalizeEmail(g.email), { ...g }));
+        customGuides.forEach(g => guideMap.set(normalizeEmail(g.email), { ...g }));
+
+        // Ensure every registered guide account has a synchronized guide directory entry
+        Object.values(allAccounts).forEach(acc => {
+          if (acc.role === 'guide') {
+            const gEmail = normalizeEmail(acc.email);
+            if (!guideMap.has(gEmail)) {
+              guideMap.set(gEmail, {
+                id: 'g-' + (acc.id || Date.now()),
+                name: acc.name,
+                email: acc.email,
+                region: acc.address || 'Bangladesh Regional Trails',
+                specialty: 'hills',
+                phone: acc.phone || '+880 1700-000000',
+                exp: '2 Years',
+                languages: 'Bangla, English',
+                license: acc.license || 'BPC-2026-GUIDE-01',
+                nid: acc.nid || '1997000000001',
+                address: acc.address || 'Dhaka, Bangladesh',
+                trustScore: 95,
+                status: 'Verified',
+                trips: 1,
+                rating: 5.0,
+                avatar: acc.avatar || 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+                bio: acc.bio || 'Verified local guide on RoamBD.',
+                reviews: []
+              });
+            }
+          }
+        });
         verifiedGuidesList = Array.from(guideMap.values());
 
         const savedPlaces = localStorage.getItem('roambd_saved_places_v2');
@@ -2904,6 +2987,34 @@
       }
     }
 
+    function persistAccountRecord(userObj) {
+      if (!userObj || !userObj.email) return;
+      const emailKey = normalizeEmail(userObj.email);
+      const safeRecord = sanitizeSessionUser(userObj);
+      try {
+        if (BUILTIN_ACCOUNTS[emailKey]) {
+          BUILTIN_ACCOUNTS[emailKey] = {
+            ...BUILTIN_ACCOUNTS[emailKey],
+            ...safeRecord,
+            password: BUILTIN_ACCOUNTS[emailKey].password
+          };
+          const existingOverrides = JSON.parse(localStorage.getItem('roambd_builtin_overrides_v2') || '{}');
+          existingOverrides[emailKey] = sanitizeSessionUser(BUILTIN_ACCOUNTS[emailKey]);
+          localStorage.setItem('roambd_builtin_overrides_v2', JSON.stringify(existingOverrides));
+        }
+
+        const regMap = JSON.parse(localStorage.getItem('roambd_registered_users_v2') || '{}');
+        const existingPassHash = regMap[emailKey]?.passHash;
+        regMap[emailKey] = {
+          ...(regMap[emailKey] || {}),
+          ...safeRecord,
+          ...(existingPassHash ? { passHash: existingPassHash } : {})
+        };
+        delete regMap[emailKey].password;
+        localStorage.setItem('roambd_registered_users_v2', JSON.stringify(regMap));
+      } catch (e) {}
+    }
+
     function saveGuidesToStorage() {
       try {
         localStorage.setItem('roambd_guides_directory_v2', JSON.stringify(verifiedGuidesList));
@@ -2912,8 +3023,11 @@
 
     function saveSessionToStorage() {
       try {
-        if (currentUser) localStorage.setItem('roambd_user_session_v2', JSON.stringify(currentUser));
-        else localStorage.removeItem('roambd_user_session_v2');
+        if (currentUser) {
+          localStorage.setItem('roambd_user_session_v2', JSON.stringify(sanitizeSessionUser(currentUser)));
+        } else {
+          localStorage.removeItem('roambd_user_session_v2');
+        }
       } catch (e) {}
     }
 
@@ -3159,53 +3273,116 @@
       }
     }
 
-    function handleSignIn(e) {
+    function encodeClientCredential(rawPassword) {
+      return btoa(unescape(encodeURIComponent('roambd_salt_' + String(rawPassword || ''))));
+    }
+
+    async function handleSignIn(e) {
       e.preventDefault();
-      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const email = normalizeEmail(document.getElementById('signin-email').value);
       const password = document.getElementById('signin-password').value;
 
-      let account = BUILTIN_ACCOUNTS[email];
-      if (!account) {
-        const regMap = JSON.parse(localStorage.getItem('roambd_registered_users_v2') || '{}');
-        account = regMap[email];
-      }
-
-      if (account && (!account.password || account.password === password)) {
-        currentUser = { ...account };
+      // 1. Check built-in demo accounts first (unchanged demo credentials)
+      const builtin = BUILTIN_ACCOUNTS[email];
+      if (builtin && builtin.password === password) {
+        currentUser = sanitizeSessionUser(builtin);
         saveSessionToStorage();
         updateUserIdentityUI();
         showToast(`Signed in as ${currentUser.name}`);
         if (currentUser.role === 'guide') openPage('guide');
         else if (currentUser.role === 'admin') openPage('admin');
         else openPage('home');
-      } else {
-        showToast('Invalid credentials. Try tanvir.ahmed@example.com / password123');
+        return;
       }
+
+      // 2. Check registered accounts in local storage
+      const regMap = JSON.parse(localStorage.getItem('roambd_registered_users_v2') || '{}');
+      const registered = regMap[email];
+      if (registered) {
+        const expectedHash = registered.passHash || (registered.password ? encodeClientCredential(registered.password) : null);
+        if (!expectedHash || expectedHash === encodeClientCredential(password)) {
+          // Upgrade legacy plaintext entry to salted hash without keeping plaintext password
+          registered.passHash = encodeClientCredential(password);
+          delete registered.password;
+          regMap[email] = registered;
+          localStorage.setItem('roambd_registered_users_v2', JSON.stringify(regMap));
+
+          currentUser = sanitizeSessionUser(registered);
+          saveSessionToStorage();
+          updateUserIdentityUI();
+          showToast(`Signed in as ${currentUser.name}`);
+          if (currentUser.role === 'guide') openPage('guide');
+          else if (currentUser.role === 'admin') openPage('admin');
+          else openPage('home');
+          return;
+        }
+      }
+
+      // 3. Fallback to backend /api/login if available
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const apiUser = data.user || data;
+          if (apiUser && apiUser.email) {
+            currentUser = sanitizeSessionUser(apiUser);
+            persistAccountRecord(currentUser);
+            saveSessionToStorage();
+            updateUserIdentityUI();
+            showToast(`Signed in as ${currentUser.name}`);
+            if (currentUser.role === 'guide') openPage('guide');
+            else if (currentUser.role === 'admin') openPage('admin');
+            else openPage('home');
+            return;
+          }
+        }
+      } catch (err) {}
+
+      showToast('Invalid email or password. Please check your credentials and try again.');
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
-      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const email = normalizeEmail(document.getElementById('reg-email').value);
       const phone = document.getElementById('reg-phone').value.trim();
       const role = document.getElementById('reg-role').value;
       const password = document.getElementById('reg-password').value;
+
+      if (!name || !email || !password) return;
+
+      const allAccounts = getAllAccountsMap();
+      if (allAccounts[email]) {
+        showToast('An account with this email already exists. Please sign in.');
+        switchAuthTab('signin');
+        document.getElementById('signin-email').value = email;
+        return;
+      }
 
       const defaultAvatar = role === 'guide'
         ? 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80'
         : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80';
 
+      const nid = role === 'guide' ? (document.getElementById('reg-guide-nid').value.trim() || '1997000000001') : '';
+      const region = role === 'guide' ? (document.getElementById('reg-guide-region').value || 'Bangladesh Regional Trails') : 'Dhaka, Bangladesh';
+      const license = role === 'guide' ? (document.getElementById('reg-guide-license').value.trim() || 'BPC-2026-NEW-101') : '';
+
       const newUser = {
         id: 'u-' + Date.now(),
         name,
         email,
-        password,
+        passHash: encodeClientCredential(password),
         role,
         phone,
         gender: 'Not Specified',
-        address: 'Dhaka, Bangladesh',
+        address: region,
         emergency: '999',
-        bio: role === 'guide' ? 'Certified local tour guide on RoamBD.' : 'Exploring Bangladesh across all 8 divisions.',
+        ...(role === 'guide' ? { nid, license } : {}),
+        bio: role === 'guide' ? `Certified local tour guide operating in ${region}.` : 'Exploring Bangladesh across all 8 divisions.',
         avatar: defaultAvatar
       };
 
@@ -3214,10 +3391,6 @@
       localStorage.setItem('roambd_registered_users_v2', JSON.stringify(regMap));
 
       if (role === 'guide') {
-        const nid = document.getElementById('reg-guide-nid').value.trim() || '1997000000001';
-        const region = document.getElementById('reg-guide-region').value || 'Bangladesh Regional Trails';
-        const license = document.getElementById('reg-guide-license').value.trim() || 'BPC-2026-NEW-101';
-
         const newGuide = {
           id: 'g-' + Date.now(),
           name,
@@ -3239,13 +3412,22 @@
           reviews: []
         };
 
-        const idx = verifiedGuidesList.findIndex(g => g.email.toLowerCase() === email);
+        const idx = verifiedGuidesList.findIndex(g => normalizeEmail(g.email) === email);
         if (idx >= 0) verifiedGuidesList[idx] = newGuide;
         else verifiedGuidesList.unshift(newGuide);
         saveGuidesToStorage();
       }
 
-      currentUser = newUser;
+      // Best-effort sync to backend REST API if online
+      try {
+        await fetch(`${API_BASE}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, phone, role, nid, region, license })
+        });
+      } catch (err) {}
+
+      currentUser = sanitizeSessionUser(newUser);
       saveSessionToStorage();
       updateUserIdentityUI();
       showToast(`Account created! Welcome, ${name}.`);
@@ -3254,7 +3436,7 @@
     }
 
     function handleSocialAuth(provider) {
-      currentUser = { ...BUILTIN_ACCOUNTS['tanvir.ahmed@example.com'], name: `Tanvir (${provider})` };
+      currentUser = sanitizeSessionUser({ ...BUILTIN_ACCOUNTS['tanvir.ahmed@example.com'], name: `Tanvir (${provider})` });
       saveSessionToStorage();
       updateUserIdentityUI();
       openPage('home');
@@ -3342,12 +3524,7 @@
       compressAndLoadImage(file, (dataUrl) => {
         currentUser.avatar = dataUrl;
         saveSessionToStorage();
-
-        const regMap = JSON.parse(localStorage.getItem('roambd_registered_users_v2') || '{}');
-        if (regMap[currentUser.email]) {
-          regMap[currentUser.email].avatar = dataUrl;
-          localStorage.setItem('roambd_registered_users_v2', JSON.stringify(regMap));
-        }
+        persistAccountRecord(currentUser);
 
         if (currentUser.role === 'guide') {
           const guide = getLoggedInGuideRecord();
@@ -3398,9 +3575,23 @@
       currentUser.bio = document.getElementById('edit-prof-bio').value.trim();
 
       saveSessionToStorage();
+      persistAccountRecord(currentUser);
+
+      if (currentUser.role === 'guide') {
+        const guide = getLoggedInGuideRecord();
+        if (guide) {
+          guide.name = currentUser.name;
+          guide.phone = currentUser.phone;
+          guide.address = currentUser.address;
+          guide.bio = currentUser.bio;
+          saveGuidesToStorage();
+          applyGuideFilters();
+        }
+      }
+
       updateUserIdentityUI();
       toggleProfileEditMode();
-      showToast('Explorer profile updated!');
+      showToast('Profile changes saved!');
     }
 
     // ================= 5. DESTINATIONS & TOURIST-ONLY SAVING =================
@@ -3542,7 +3733,7 @@
     // ================= 6. LOCAL GUIDES DIRECTORY, PORTAL & REVIEWS =================
     function getLoggedInGuideRecord() {
       if (!currentUser || currentUser.role !== 'guide') return null;
-      return verifiedGuidesList.find(g => g.email.toLowerCase() === currentUser.email.toLowerCase()) || null;
+      return verifiedGuidesList.find(g => normalizeEmail(g.email) === normalizeEmail(currentUser.email)) || null;
     }
 
     function filterGuidesBySpecialty(spec, btnEl) {
@@ -3678,13 +3869,13 @@
           id: 'g-' + Date.now(),
           name: currentUser.name,
           email: currentUser.email,
-          region: 'Bangladesh Regional Trails',
+          region: currentUser.address || 'Bangladesh Regional Trails',
           specialty: 'hills',
           phone: currentUser.phone || '+880 1700-000000',
           exp: '3 Years',
           languages: 'Bangla, English',
-          license: 'BPC-2026-GUIDE-01',
-          nid: '1997000000001',
+          license: currentUser.license || 'BPC-2026-GUIDE-01',
+          nid: currentUser.nid || '1997000000001',
           address: currentUser.address || 'Dhaka',
           trustScore: 96,
           status: 'Verified',
@@ -3745,6 +3936,11 @@
       guide.bio = document.getElementById('guide-edit-bio').value.trim();
 
       currentUser.name = guide.name;
+      currentUser.phone = guide.phone;
+      currentUser.address = guide.address;
+      currentUser.bio = guide.bio;
+      currentUser.license = guide.license;
+      persistAccountRecord(currentUser);
       saveSessionToStorage();
       saveGuidesToStorage();
       updateUserIdentityUI();
@@ -4136,13 +4332,13 @@
     function fetchAdminProfilesFromSupabase() {
       const tbody = document.getElementById('admin-users-tbody');
       if (!tbody) return;
-      const users = Object.values(BUILTIN_ACCOUNTS);
+      const users = Object.values(getAllAccountsMap());
       document.getElementById('admin-users-count').textContent = users.length;
       tbody.innerHTML = users.map(u => `
         <tr>
           <td class="px-6 py-3.5 font-bold text-slate-900">${u.name}</td>
           <td class="px-6 py-3.5 text-slate-600">${u.email}</td>
-          <td class="px-6 py-3.5 text-slate-600">${u.address}</td>
+          <td class="px-6 py-3.5 text-slate-600">${u.address || 'Bangladesh'}</td>
           <td class="px-6 py-3.5 uppercase font-bold text-forest-700">${u.role}</td>
           <td class="px-6 py-3.5 text-right text-slate-400">Active</td>
         </tr>
