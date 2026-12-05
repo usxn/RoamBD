@@ -2288,6 +2288,11 @@
           <div id="guide-modal-reviews-list" class="space-y-2 max-h-36 overflow-y-auto custom-scrollbar pr-1"></div>
         </div>
 
+        <div id="guide-review-restricted-note" class="hidden p-3 bg-cream-100 border border-cream-300 rounded-2xl text-[11px] text-slate-600 flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-forest-700"></i>
+          <span>Reviewing other guides is restricted to Tourist accounts to maintain directory integrity.</span>
+        </div>
+
         <form id="guide-review-form" onsubmit="submitGuideReview(event)" class="p-3.5 bg-forest-100/70 border border-forest-200 rounded-2xl space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-extrabold text-forest-900">Write a Review for this Guide</span>
@@ -4805,6 +4810,18 @@
       document.getElementById('guide-modal-email').innerText = g.email;
       document.getElementById('guide-modal-license').innerText = `License ID: ${g.license}`;
 
+      const reviewForm = document.getElementById('guide-review-form');
+      const restrictedNote = document.getElementById('guide-review-restricted-note');
+      const isGuideUser = getActiveUserRole() === 'guide';
+      if (reviewForm) {
+        if (isGuideUser) reviewForm.classList.add('hidden');
+        else reviewForm.classList.remove('hidden');
+      }
+      if (restrictedNote) {
+        if (isGuideUser) restrictedNote.classList.remove('hidden');
+        else restrictedNote.classList.add('hidden');
+      }
+
       renderGuideModalReviews(g);
       setGuideRating(5);
       openModal('guide-contact-modal');
@@ -4842,6 +4859,10 @@
 
     async function submitGuideReview(e) {
       e.preventDefault();
+      if (getActiveUserRole() === 'guide') {
+        showToast('Tour Guide accounts cannot submit reviews for other guides.');
+        return;
+      }
       const g = verifiedGuidesList[selectedGuideIndex];
       const comment = document.getElementById('guide-review-comment').value.trim();
       const rating = parseInt(document.getElementById('guide-review-rating').value || '5', 10);
@@ -5098,6 +5119,11 @@
       document.getElementById('guide-modal-call-link').href = `tel:${phone.replace(/\s+/g, '')}`;
       document.getElementById('guide-modal-email').innerText = currentUser.email;
       document.getElementById('guide-modal-license').innerText = `License ID: ${currentUser.license || 'PENDING-LICENSE'} (Preview)`;
+
+      const reviewForm = document.getElementById('guide-review-form');
+      const restrictedNote = document.getElementById('guide-review-restricted-note');
+      if (reviewForm) reviewForm.classList.add('hidden');
+      if (restrictedNote) restrictedNote.classList.remove('hidden');
 
       renderGuideModalReviews({ reviews: [] });
       setGuideRating(5);
