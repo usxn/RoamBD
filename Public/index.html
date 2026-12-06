@@ -155,28 +155,28 @@
           <span class="font-serif font-bold text-xl tracking-tight text-forest-800">RoamBD</span>
         </a>
 
-        <!-- Desktop Navigation (Hidden on Login Page; Guests see Optional only; Roles see Respective Main Features) -->
+        <!-- Desktop Navigation -->
         <nav id="main-desktop-nav" class="hidden md:flex items-center gap-3.5 lg:gap-4 text-[13px] font-medium text-slate-600 overflow-x-auto no-scrollbar whitespace-nowrap">
-          <!-- Optional Discovery Links (Shown for Guest, Tourist, and Guide/Admin Tourist View — NEVER on Login page) -->
+          <!-- Optional Discovery Links -->
           <a href="#home" data-page="home" data-nav-group="optional" onclick="openPage('home'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0" data-i18n="nav_home">Home</a>
           <a href="#explore" data-page="explore" data-nav-group="optional" onclick="openPage('explore'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0" data-i18n="nav_explore">Explore</a>
           <a href="#planner" data-page="planner" data-nav-group="optional" onclick="openPage('planner'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0" data-i18n="nav_planner">Trip planner</a>
           <a href="#map" data-page="map" data-nav-group="optional" onclick="openPage('map'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0" data-i18n="nav_map">Nearby map</a>
 
-          <!-- Tourist Main Features (Shown ONLY for Logged-In Tourists) -->
+          <!-- Tourist Main Features -->
           <a href="#feature-permit" data-page="feature-permit" data-nav-group="tourist-main" onclick="openPage('feature-permit'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Permit pass</a>
           <a href="#feature-route" data-page="feature-route" data-nav-group="tourist-main" onclick="openPage('feature-route'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Route analyzer</a>
           <a href="#feature-passport" data-page="feature-passport" data-nav-group="tourist-main" onclick="openPage('feature-passport'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">8-Division passport</a>
 
-          <!-- Optional Local Guides Directory (Shown for Guest, Tourist, and Guide/Admin Tourist View) -->
+          <!-- Optional Local Guides Directory -->
           <a href="#guides" data-page="guides" data-nav-group="optional" onclick="openPage('guides'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0" data-i18n="nav_guides">Local guides</a>
 
-          <!-- Tour Guide Main Features (Shown ONLY for Logged-In Tour Guides) -->
+          <!-- Tour Guide Main Features -->
           <a href="#feature-briefing" data-page="feature-briefing" data-nav-group="guide-main" onclick="openPage('feature-briefing'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Safety briefing</a>
           <a href="#feature-verification" data-page="feature-verification" data-nav-group="guide-main" onclick="openPage('feature-verification'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Credential status</a>
           <a href="#guide-portal" data-page="guide" data-nav-group="guide-main" onclick="openPage('guide'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Guide Portal</a>
 
-          <!-- System Admin Main Features (Shown ONLY for Logged-In Admins) -->
+          <!-- System Admin Main Features -->
           <a href="#feature-verification" data-page="feature-verification" data-nav-group="admin-main" onclick="openPage('feature-verification'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Guide verification</a>
           <a href="#feature-coverage" data-page="feature-coverage" data-nav-group="admin-main" onclick="openPage('feature-coverage'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Coverage analyzer</a>
           <a href="#admin-desk" data-page="admin" data-nav-group="admin-main" onclick="openPage('admin'); return false;" class="nav-page-btn hidden hover:text-forest-700 py-5 border-b-2 border-transparent transition shrink-0">Admin Desk</a>
@@ -185,7 +185,7 @@
 
       <!-- Right Action Pills -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Tourist View Switcher Pill (Shown only when logged in as Guide or Admin) -->
+        <!-- Tourist View Switcher Pill -->
         <button id="tourist-view-toggle-btn" onclick="toggleTouristViewMode()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-cream-300 bg-white hover:bg-cream-50 text-forest-800 transition shadow-2xs" title="Switch between Role Workspace and Tourist View">
           <i class="fa-solid fa-compass text-forest-700 text-[11px]"></i>
           <span id="tourist-view-toggle-label">Tourist View</span>
@@ -353,13 +353,13 @@
       <div class="mt-6 bg-white rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-card flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input id="home-quick-search" type="text" placeholder="Search 64 districts, Cox's Bazar, Sajek, Sundarbans, Rangpur, Paharpur..." onkeydown="if(event.key==='Enter') runHomeQuickSearch()" class="w-full pl-11 pr-4 py-3 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-forest-700" />
+          <input id="home-quick-search" type="text" placeholder="Search 64 districts, Cox's Bazar, Sajek, Sundarbans, Nafakhum, Jaflong, Sonargaon..." onkeydown="if(event.key==='Enter') runHomeQuickSearch()" class="w-full pl-11 pr-4 py-3 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:border-forest-700" />
         </div>
         <button onclick="runHomeQuickSearch()" class="px-6 py-3 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition shrink-0">Explore Places</button>
       </div>
     </section>
 
-    <!-- Role-Filtered Smart Tools Launcher (Hidden for Guests — Guests only see Optional Features) -->
+    <!-- Role-Filtered Smart Tools Launcher -->
     <section id="home-role-tools-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex items-center justify-between mb-4">
         <h2 id="home-tools-heading" class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Your Explorer Travel Tools</h2>
@@ -373,16 +373,16 @@
       <div class="flex items-center justify-between mb-5">
         <div>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Featured Destinations Across 8 Divisions</h2>
-          <p class="text-xs text-slate-500 mt-1">Curated hills, coasts, mangroves, wetlands, and UNESCO heritage landmarks</p>
+          <p class="text-xs text-slate-500 mt-1">Curated hills, coasts, mangroves, wetlands, waterfalls, and UNESCO heritage landmarks</p>
         </div>
-        <button onclick="openPage('explore')" class="px-4 py-2 rounded-full bg-white hover:bg-cream-200/70 border border-cream-300 text-xs font-bold text-slate-800 transition">View All 16 Spots &rarr;</button>
+        <button id="home-view-all-spots-btn" onclick="openPage('explore')" class="px-4 py-2 rounded-full bg-white hover:bg-cream-200/70 border border-cream-300 text-xs font-bold text-slate-800 transition">View All 24 Spots &rarr;</button>
       </div>
       <div id="home-featured-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 3: EXPLORE DIRECTORY (16 DESTINATIONS, STAYS, FOOD, FIELD NOTES) -->
+  <!-- PAGE 3: EXPLORE DIRECTORY (24 DESTINATIONS, STAYS, FOOD, FIELD NOTES) -->
   <!-- ===================================================================== -->
   <main id="page-explore" class="page-section">
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -409,7 +409,7 @@
 
       <!-- Category Filter Pills -->
       <div id="explore-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
-        <button onclick="setExploreCategory('all', this)" class="explore-cat-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0">All Spots (16)</button>
+        <button id="explore-all-spots-pill" onclick="setExploreCategory('all', this)" class="explore-cat-pill px-4 py-2 rounded-full bg-forest-700 text-white text-xs font-bold shrink-0">All Spots (24)</button>
         <button onclick="setExploreCategory('Hills & Trekking', this)" class="explore-cat-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0">Hills &amp; Trekking</button>
         <button onclick="setExploreCategory('Coast & Islands', this)" class="explore-cat-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0">Coast &amp; Islands</button>
         <button onclick="setExploreCategory('Forest & Wetlands', this)" class="explore-cat-pill px-4 py-2 rounded-full bg-white text-slate-700 border border-cream-300 text-xs font-semibold shrink-0">Forest &amp; Wetlands</button>
@@ -438,7 +438,7 @@
           <span class="text-xs text-slate-500">Live updates from recent visitors</span>
         </div>
         <form onsubmit="submitFieldNote(event)" class="grid sm:grid-cols-4 gap-3 mb-5">
-          <input id="note-spot" type="text" required placeholder="Destination (e.g., Tanguar Haor)" class="px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs" />
+          <input id="note-spot" type="text" required placeholder="Destination (e.g., Tanguar Haor, Jaflong)" class="px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs" />
           <input id="note-text" type="text" required placeholder="Share road, boat, or weather condition..." class="sm:col-span-2 px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs" />
           <button type="submit" class="px-4 py-2.5 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition">Post Field Note</button>
         </form>
@@ -520,15 +520,15 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="map-region-select" onchange="switchMapRegion(this.value)" class="px-4 py-2 rounded-full bg-white border border-cream-300 text-xs font-bold text-slate-800">
-            <option value="coxs">Cox's Bazar &amp; Marine Drive (Chattogram)</option>
-            <option value="sylhet">Sylhet, Srimangal &amp; Ratargul (Sylhet)</option>
+            <option value="coxs">Cox's Bazar, Marine Drive &amp; Maheshkhali (Chattogram)</option>
+            <option value="sylhet">Sylhet, Srimangal, Jaflong &amp; Ratargul (Sylhet)</option>
             <option value="sajek">Sajek Valley &amp; Rangamati (CHT)</option>
-            <option value="bandarban">Bandarban &amp; Boga Lake (CHT)</option>
+            <option value="bandarban">Bandarban, Boga Lake &amp; Nafakhum (CHT)</option>
             <option value="sundarbans">Sundarbans &amp; Sixty Dome (Khulna)</option>
-            <option value="dhaka">Old Dhaka &amp; Sonargaon (Dhaka)</option>
-            <option value="rajshahi">Paharpur &amp; Mahasthangarh (Rajshahi)</option>
-            <option value="barishal">Kuakata &amp; Floating Market (Barishal)</option>
-            <option value="rangpur">Tajhat Palace &amp; Kantajew (Rangpur)</option>
+            <option value="dhaka">Old Dhaka, Sonargaon &amp; Nikli Haor (Dhaka)</option>
+            <option value="rajshahi">Paharpur, Mahasthangarh &amp; Puthia (Rajshahi)</option>
+            <option value="barishal">Kuakata, Swarupkathi &amp; Guthia (Barishal)</option>
+            <option value="rangpur">Tajhat Palace, Kantajew &amp; Tetulia (Rangpur)</option>
             <option value="mymensingh">Birishiri &amp; Garo Hills (Mymensingh)</option>
           </select>
           <button onclick="locateUserOnMap()" class="px-4 py-2 rounded-full bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition"><i class="fa-solid fa-location-crosshairs mr-1"></i> My GPS</button>
@@ -588,7 +588,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- PAGE 7: TOUR GUIDE PORTAL (AVG RATING ONLY — NO READABLE REVIEWS)     -->
+  <!-- PAGE 7: TOUR GUIDE PORTAL                                             -->
   <!-- ===================================================================== -->
   <main id="page-guide" class="page-section">
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -603,7 +603,7 @@
         </div>
       </div>
 
-      <!-- KPI Strip (Shows Average Rating only; individual traveler review comments are hidden from guides) -->
+      <!-- KPI Strip -->
       <div class="grid sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <p class="text-xs font-semibold text-slate-500">Verification Status</p>
@@ -698,11 +698,11 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <p class="text-xs text-slate-500">Curated Destinations</p>
-          <p id="admin-kpi-spots" class="font-serif text-2xl font-bold text-slate-900 mt-1">16</p>
+          <p id="admin-kpi-spots" class="font-serif text-2xl font-bold text-slate-900 mt-1">24</p>
         </div>
         <div class="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <p class="text-xs text-slate-500">Verified Guides</p>
-          <p id="admin-kpi-guides" class="font-serif text-2xl font-bold text-forest-800 mt-1">6</p>
+          <p id="admin-kpi-guides" class="font-serif text-2xl font-bold text-forest-800 mt-1">8</p>
         </div>
         <div class="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <p class="text-xs text-slate-500">Pending Guide Requests</p>
@@ -760,7 +760,7 @@
     <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="mb-6">
         <h1 class="font-serif text-3xl font-bold text-slate-900">Automated Permit &amp; Safety Readiness Pass</h1>
-        <p class="text-sm text-slate-600 mt-1">Verify seasonal monsoon closures, hill-tract convoy windows, and foreign clearance rules before departure.</p>
+        <p class="text-sm text-slate-600 mt-1">Verify seasonal monsoon closures, hill-tract convoy windows, forest passes, and foreign clearance rules before departure.</p>
       </div>
       <div class="grid lg:grid-cols-2 gap-6">
         <form onsubmit="generatePermitReadinessPass(event)" class="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-4">
@@ -772,7 +772,11 @@
                 <option value="Saint Martin's Island">Saint Martin's Island (Cox's Bazar)</option>
                 <option value="Sundarbans Reserve">Sundarbans Mangrove Reserve (Khulna)</option>
                 <option value="Boga Lake & Keokradong">Boga Lake &amp; Keokradong (Bandarban)</option>
-                <option value="Tanguar Haor">Tanguar Haor (Sunamganj)</option>
+                <option value="Nafakhum & Remakri">Nafakhum &amp; Remakri Waterfall (Bandarban)</option>
+                <option value="Tanguar Haor">Tanguar Haor &amp; Niladri Lake (Sunamganj)</option>
+                <option value="Jaflong & Bichanakandi">Jaflong &amp; Bichanakandi (Sylhet)</option>
+                <option value="Nijhum Dwip Sanctuary">Nijhum Dwip Deer Sanctuary (Noakhali)</option>
+                <option value="Sonargaon & Panam City">Sonargaon &amp; Panam City (Narayanganj)</option>
               </select>
             </div>
             <div>
@@ -823,7 +827,7 @@
     <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="mb-6">
         <h1 class="font-serif text-3xl font-bold text-slate-900">Smart Route &amp; Transit Feasibility Analyzer</h1>
-        <p class="text-sm text-slate-600 mt-1">Compare Rail, Coach, Launch, and Flight fares in BDT (৳) with a +20% highway/ferry congestion buffer.</p>
+        <p class="text-sm text-slate-600 mt-1">Compare Rail, Coach, Launch, and Flight fares in BDT (৳) across 10 major destinations with a +20% highway/ferry congestion buffer.</p>
       </div>
       <div class="grid lg:grid-cols-2 gap-6">
         <form onsubmit="analyzeRouteFeasibility(event)" class="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-4">
@@ -834,6 +838,8 @@
                 <option value="Dhaka">Dhaka</option>
                 <option value="Chattogram">Chattogram</option>
                 <option value="Sylhet">Sylhet</option>
+                <option value="Rajshahi">Rajshahi</option>
+                <option value="Khulna">Khulna</option>
               </select>
             </div>
             <div>
@@ -847,11 +853,17 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-2">Select Corridor Destinations</label>
-            <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="grid grid-cols-2 gap-2 text-xs max-h-48 overflow-y-auto pr-1">
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Cox's Bazar" checked class="accent-forest-700" /> Cox's Bazar</label>
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Saint Martin's" checked class="accent-forest-700" /> Saint Martin's</label>
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Sajek Valley" class="accent-forest-700" /> Sajek Valley</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Bandarban & Nafakhum" class="accent-forest-700" /> Bandarban &amp; Nafakhum</label>
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Srimangal" class="accent-forest-700" /> Srimangal</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Jaflong & Tanguar Haor" class="accent-forest-700" /> Jaflong &amp; Tanguar Haor</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Sundarbans" class="accent-forest-700" /> Sundarbans (Khulna)</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Kuakata" class="accent-forest-700" /> Kuakata Sea Beach</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Paharpur & Bogura" class="accent-forest-700" /> Paharpur &amp; Bogura</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200"><input type="checkbox" name="route-stop" value="Tetulia & Rangpur" class="accent-forest-700" /> Tetulia &amp; Rangpur</label>
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition shadow-sm">Analyze Corridor &amp; Compare Modes</button>
@@ -929,10 +941,13 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Expedition Zone</label>
               <select id="brief-zone" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs">
-                <option value="Sundarbans Waterway">Sundarbans Waterway</option>
-                <option value="Saint Martin's Coral Boat">Saint Martin's Coral Boat</option>
-                <option value="Sajek & Baghaihat Convoy">Sajek &amp; Baghaihat Convoy</option>
-                <option value="Keokradong High Trail">Keokradong High Trail</option>
+                <option value="Sundarbans Waterway">Sundarbans Waterway (Khulna)</option>
+                <option value="Saint Martin's Coral Boat">Saint Martin's Coral Boat (Teknaf)</option>
+                <option value="Sajek & Baghaihat Convoy">Sajek &amp; Baghaihat Convoy (Rangamati)</option>
+                <option value="Keokradong & Boga Lake Trail">Keokradong &amp; Boga Lake Trail (Bandarban)</option>
+                <option value="Nafakhum & Sangu River Boat">Nafakhum &amp; Sangu River Boat (Thanchi)</option>
+                <option value="Tanguar Haor Houseboat">Tanguar Haor Houseboat (Sunamganj)</option>
+                <option value="Nijhum Dwip Estuary Crossing">Nijhum Dwip Estuary Crossing (Noakhali)</option>
               </select>
             </div>
             <div>
@@ -1011,7 +1026,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODALS: PROFILE (EDITABLE FOR TOURIST/ADMIN, PLAIN + SIGN OUT FOR GUIDE), GUIDE DETAIL & 1-5 STAR REVIEW, SOS 999, DRAWER -->
+  <!-- MODALS                                                                -->
   <!-- ===================================================================== -->
   <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-cream-200 shadow-2xl relative">
@@ -1026,7 +1041,6 @@
         </div>
       </div>
 
-      <!-- Plain Profile Card for Tour Guides (with prominent Sign Out option) -->
       <div id="profile-guide-plain-note" class="hidden p-4 rounded-2xl bg-cream-50 border border-cream-300 text-xs text-slate-600 space-y-3.5">
         <p>Manage your public portrait, bio, contact details, and license credentials directly inside your <strong>Tour Guide Portal</strong>.</p>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-200">
@@ -1037,7 +1051,6 @@
         </div>
       </div>
 
-      <!-- Editable Profile Form for Tourist & Admin -->
       <form id="profile-editable-form" onsubmit="saveUserProfileDetails(event)" class="space-y-3.5">
         <div>
           <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-xs font-bold text-slate-800 cursor-pointer transition">
@@ -1130,7 +1143,6 @@
   <!-- COMPLETE APPLICATION ENGINE (JAVASCRIPT)                              -->
   <!-- ===================================================================== -->
   <script>
-    // Auto-detect Express/Render host when served over HTTP(S), or fallback to localhost:5000
     const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.port !== '5500'
       ? `${window.location.origin}/api`
       : 'http://localhost:5000/api';
@@ -1138,15 +1150,15 @@
     let isBackendLive = false;
 
     const STORAGE_KEYS = {
-      USERS: 'roambd_users_v3',
-      SESSION: 'roambd_session_v3',
-      GUIDES: 'roambd_guides_v3',
-      REVIEWS: 'roambd_guide_reviews_v3',
-      DESTINATIONS: 'roambd_destinations_v3',
-      SAVED: 'roambd_saved_spots_v3',
-      PASSPORT: 'roambd_passport_v3',
-      ITINERARY: 'roambd_itinerary_v3',
-      NOTES: 'roambd_notes_v3'
+      USERS: 'roambd_users_v4',
+      SESSION: 'roambd_session_v4',
+      GUIDES: 'roambd_guides_v4',
+      REVIEWS: 'roambd_guide_reviews_v4',
+      DESTINATIONS: 'roambd_destinations_v4',
+      SAVED: 'roambd_saved_spots_v4',
+      PASSPORT: 'roambd_passport_v4',
+      ITINERARY: 'roambd_itinerary_v4',
+      NOTES: 'roambd_notes_v4'
     };
 
     const BUILTIN_ACCOUNTS = {
@@ -1203,35 +1215,47 @@
       { id: 'd-13', name: 'Kantajew Temple', district: 'Dinajpur', division: 'Rangpur', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: '18th-century terracotta Navaratna temple.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kantajew_Temple_Dinajpur.jpg?width=800' },
       { id: 'd-14', name: 'Ratargul Swamp Forest', district: 'Sylhet', division: 'Sylhet', category: 'Forest & Wetlands', rating: 4.8, bestSeason: 'Jul–Oct', permitNote: 'Country-boat paddles only; motorized boats prohibited.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ratargul_Swamp_Forest,_Sylhet.jpg?width=800' },
       { id: 'd-15', name: 'Boga Lake & Keokradong', district: 'Bandarban', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.9, bestSeason: 'Nov–Feb', permitNote: 'Ruma Bazar Army checkpoint & registered guide required.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Boga_Lake,_Bandarban.jpg?width=800' },
-      { id: 'd-16', name: 'Mahasthangarh Citadel', district: 'Bogura', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: '3rd-century BCE ancient Pundranagara archaeological site.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mahasthangarh_Bogra.jpg?width=800' }
+      { id: 'd-16', name: 'Mahasthangarh Citadel', district: 'Bogura', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.7, bestSeason: 'Nov–Mar', permitNote: '3rd-century BCE ancient Pundranagara archaeological site.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mahasthangarh_Bogra.jpg?width=800' },
+      { id: 'd-17', name: 'Jaflong & Bichanakandi', district: 'Sylhet', division: 'Sylhet', category: 'Hills & Trekking', rating: 4.8, bestSeason: 'Jun–Nov', permitNote: 'Stay within marked river boundaries near Dawki border.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jaflong_Sylhet_Bangladesh_(5).JPG?width=800' },
+      { id: 'd-18', name: 'Nafakhum & Remakri Falls', district: 'Bandarban', division: 'Chattogram', category: 'Hills & Trekking', rating: 4.9, bestSeason: 'Oct–Feb', permitNote: 'Thanchi BGB registration & local boat/trekking guide required.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nafakhum_waterfall,_Bandarban.jpg?width=800' },
+      { id: 'd-19', name: 'Panam City & Sonargaon', district: 'Narayanganj', division: 'Dhaka', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Year-round', permitNote: '19th-century merchant street & Folk Art Museum; closed Thursday.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Panam_City,_Sonargaon.jpg?width=800' },
+      { id: 'd-20', name: 'Nijhum Dwip National Park', district: 'Noakhali', division: 'Chattogram', category: 'Coast & Islands', rating: 4.7, bestSeason: 'Nov–Feb', permitNote: 'Tidal boat crossing from Hatiya; spotted deer sanctuary.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nijhum_Dwip_Deer.jpg?width=800' },
+      { id: 'd-21', name: 'Puthia Temple Complex', district: 'Rajshahi', division: 'Rajshahi', category: 'Heritage & Culture', rating: 4.8, bestSeason: 'Nov–Mar', permitNote: 'Largest cluster of historic terracotta Hindu temples in Bangladesh.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Puthia_Temple_Complex_Rajshahi.jpg?width=800' },
+      { id: 'd-22', name: 'Swarupkathi Floating Guava Market', district: 'Jhalokati / Pirojpur', division: 'Barishal', category: 'Forest & Wetlands', rating: 4.8, bestSeason: 'Jul–Aug', permitNote: 'Early morning country-boat canals (6 AM–10 AM peak market).', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Floating_Guava_Market,_Barishal.jpg?width=800' },
+      { id: 'd-23', name: 'Tetulia Tea Estates & Kanchenjunga View', district: 'Panchagarh', division: 'Rangpur', category: 'Tea Gardens', rating: 4.8, bestSeason: 'Oct–Nov', permitNote: 'Clear autumn mornings offer views of Kanchenjunga peaks.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tetulia_Tea_Garden_Panchagarh.jpg?width=800' },
+      { id: 'd-24', name: 'Nikli Haor Freshwater Wetlands', district: 'Kishoreganj', division: 'Dhaka', category: 'Forest & Wetlands', rating: 4.7, bestSeason: 'Jul–Oct', permitNote: 'Life jackets recommended for open-water motorboat crossings.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nikli_Haor,_Kishoreganj.jpg?width=800' }
     ];
 
     const DEFAULT_GUIDES = [
       { id: 'g-1', email: 'mahmud.guide@example.com', name: 'Mahmudul Hasan', region: 'Sajek & Rangamati, Chattogram', specialty: 'Hill & Trekking', languages: 'Bangla, English, Chakma', phone: '+880 1819-445566', nid: '1991269401234', licenseId: 'BPC-CHT-2041', trustScore: 98, status: 'Verified', bio: '8+ years leading Sajek convoys, Kaptai boat trails, and CHT cultural homestays.', avatar: '' },
-      { id: 'g-2', email: 'farhana.sylhet@example.com', name: 'Farhana Yasmin', region: 'Srimangal & Tanguar Haor, Sylhet', specialty: 'Tea & Wetlands', languages: 'Bangla, English, Sylheti', phone: '+880 1712-889900', nid: '1994918203456', licenseId: 'BPC-SYL-1189', trustScore: 97, status: 'Verified', bio: 'Naturalist guide specializing in Lawachara rainforest walks and sustainable haor houseboats.', avatar: '' },
+      { id: 'g-2', email: 'farhana.sylhet@example.com', name: 'Farhana Yasmin', region: 'Srimangal, Jaflong & Tanguar Haor, Sylhet', specialty: 'Tea & Wetlands', languages: 'Bangla, English, Sylheti', phone: '+880 1712-889900', nid: '1994918203456', licenseId: 'BPC-SYL-1189', trustScore: 97, status: 'Verified', bio: 'Naturalist guide specializing in Lawachara rainforest walks, Jaflong, and sustainable haor houseboats.', avatar: '' },
       { id: 'g-3', email: 'rafiq.sundarbans@example.com', name: 'Rafiqul Islam', region: 'Mongla & Sundarbans, Khulna', specialty: 'Forest & Wildlife', languages: 'Bangla, English', phone: '+880 1911-334455', nid: '1988471209876', licenseId: 'BPC-KHL-0942', trustScore: 99, status: 'Verified', bio: 'Licensed Sundarbans eco-vessel captain and Royal Bengal Tiger habitat tracker.', avatar: '' },
-      { id: 'g-4', email: 'tanmoy.heritage@example.com', name: 'Tanmoy Barua', region: 'Paharpur & Mahasthangarh, Rajshahi', specialty: 'Heritage & Culture', languages: 'Bangla, English, Hindi', phone: '+880 1615-772211', nid: '1992811905432', licenseId: 'BPC-RAJ-1504', trustScore: 95, status: 'Verified', bio: 'Archaeology enthusiast guiding Varendra terracotta temples and Pala Buddhist monasteries.', avatar: '' },
-      { id: 'g-5', email: 'nusrat.coast@example.com', name: 'Nusrat Jahan', region: "Cox's Bazar & Saint Martin's, Chattogram", specialty: 'Coastal & Marine', languages: 'Bangla, English', phone: '+880 1511-664422', nid: '1995221407654', licenseId: 'BPC-COX-2218', trustScore: 96, status: 'Verified', bio: 'Marine conservation educator leading Chhera Dwip reef walks and Marine Drive cycling tours.', avatar: '' },
-      { id: 'g-6', email: 'shafiul.north@example.com', name: 'Shafiul Alam', region: 'Rangpur & Dinajpur, Rangpur', specialty: 'Heritage & Culture', languages: 'Bangla, English', phone: '+880 1718-990011', nid: '1990851403321', licenseId: 'BPC-RNG-1077', trustScore: 94, status: 'Verified', bio: 'Northern Bengal historian covering Kantajew Temple, Tajhat Palace, and Ramsagar.', avatar: '' }
+      { id: 'g-4', email: 'tanmoy.heritage@example.com', name: 'Tanmoy Barua', region: 'Paharpur, Puthia & Mahasthangarh, Rajshahi', specialty: 'Heritage & Culture', languages: 'Bangla, English, Hindi', phone: '+880 1615-772211', nid: '1992811905432', licenseId: 'BPC-RAJ-1504', trustScore: 95, status: 'Verified', bio: 'Archaeology enthusiast guiding Varendra terracotta temples and Pala Buddhist monasteries.', avatar: '' },
+      { id: 'g-5', email: 'nusrat.coast@example.com', name: 'Nusrat Jahan', region: "Cox's Bazar, Saint Martin's & Nijhum Dwip, Chattogram", specialty: 'Coastal & Marine', languages: 'Bangla, English', phone: '+880 1511-664422', nid: '1995221407654', licenseId: 'BPC-COX-2218', trustScore: 96, status: 'Verified', bio: 'Marine conservation educator leading Chhera Dwip reef walks and Marine Drive cycling tours.', avatar: '' },
+      { id: 'g-6', email: 'shafiul.north@example.com', name: 'Shafiul Alam', region: 'Rangpur, Dinajpur & Tetulia, Rangpur', specialty: 'Heritage & Culture', languages: 'Bangla, English', phone: '+880 1718-990011', nid: '1990851403321', licenseId: 'BPC-RNG-1077', trustScore: 94, status: 'Verified', bio: 'Northern Bengal historian covering Kantajew Temple, Tajhat Palace, and Tetulia tea trails.', avatar: '' },
+      { id: 'g-7', email: 'sumaiya.barishal@example.com', name: 'Sumaiya Akter', region: 'Kuakata & Swarupkathi Backwaters, Barishal', specialty: 'Coastal & Marine', languages: 'Bangla, English', phone: '+880 1716-554433', nid: '1993712408812', licenseId: 'BPC-BAR-1310', trustScore: 96, status: 'Verified', bio: 'Coastal & river-canal specialist guiding Kuakata sunrise beaches and floating guava markets.', avatar: '' },
+      { id: 'g-8', email: 'kamrul.garo@example.com', name: 'Kamrul Hasan', region: 'Birishiri & Garo Hills, Mymensingh', specialty: 'Hill & Trekking', languages: 'Bangla, English, Garo', phone: '+880 1814-229988', nid: '1991612904411', licenseId: 'BPC-MYM-1124', trustScore: 95, status: 'Verified', bio: 'Local Garo Hills & Someshwari River guide leading white-clay hillock and tribal heritage trails.', avatar: '' }
     ];
 
     const DEFAULT_REVIEWS = {
       'g-1': [{ author: 'Tanvir Ahmed', rating: 5, comment: 'Punctual at Baghaihat checkpoint and super knowledgeable about local trails.', date: '2026-11-18' }],
       'g-2': [{ author: 'Nadia Rahman', rating: 5, comment: 'Best tea-estate and Tanguar Haor sunset experience with zero plastic waste!', date: '2026-11-22' }],
-      'g-3': [{ author: 'Samiul Karim', rating: 5, comment: 'Very safety-conscious with life jackets and Forest Department permits.', date: '2026-11-10' }]
+      'g-3': [{ author: 'Samiul Karim', rating: 5, comment: 'Very safety-conscious with life jackets and Forest Department permits.', date: '2026-11-10' }],
+      'g-7': [{ author: 'Rashedul Islam', rating: 5, comment: 'Early morning floating market canal boat tour in Barishal was unforgettable!', date: '2026-11-26' }],
+      'g-8': [{ author: 'Mithila Chowdhury', rating: 5, comment: 'Great cultural insight into Birishiri clay hills and local Garo hospitality.', date: '2026-11-28' }]
     };
 
     const MAP_PRESETS = {
-      coxs: { center: [21.4272, 92.0058], zoom: 11, police: "+880 1320-158999 (Cox's Bazar Zone)", spots: [{ name: "Cox's Bazar Laboni Beach", lat: 21.4272, lng: 91.9702, type: 'Coast' }, { name: 'Himchari Waterfall', lat: 21.3563, lng: 92.0245, type: 'Nature' }, { name: 'Inani Coral Beach', lat: 21.2361, lng: 92.0475, type: 'Coast' }] },
-      sylhet: { center: [24.5300, 91.8300], zoom: 10, police: '+880 1320-149999 (Sylhet Zone)', spots: [{ name: 'Srimangal Tea Gardens', lat: 24.3065, lng: 91.7296, type: 'Tea' }, { name: 'Lawachara National Park', lat: 24.3248, lng: 91.7875, type: 'Forest' }, { name: 'Ratargul Swamp Forest', lat: 25.0029, lng: 91.9261, type: 'Wetland' }] },
+      coxs: { center: [21.4272, 92.0058], zoom: 10, police: "+880 1320-158999 (Cox's Bazar Zone)", spots: [{ name: "Cox's Bazar Laboni Beach", lat: 21.4272, lng: 91.9702, type: 'Coast' }, { name: 'Himchari Waterfall', lat: 21.3563, lng: 92.0245, type: 'Nature' }, { name: 'Inani Coral Beach', lat: 21.2361, lng: 92.0475, type: 'Coast' }, { name: 'Maheshkhali Adinath Island', lat: 21.5472, lng: 91.9469, type: 'Island' }] },
+      sylhet: { center: [24.6500, 91.8500], zoom: 9, police: '+880 1320-149999 (Sylhet Zone)', spots: [{ name: 'Srimangal Tea Gardens', lat: 24.3065, lng: 91.7296, type: 'Tea' }, { name: 'Lawachara National Park', lat: 24.3248, lng: 91.7875, type: 'Forest' }, { name: 'Ratargul Swamp Forest', lat: 25.0029, lng: 91.9261, type: 'Wetland' }, { name: 'Jaflong Zero Point', lat: 25.1636, lng: 92.0175, type: 'Hills' }, { name: 'Tanguar Haor Watchtower', lat: 25.1436, lng: 91.0956, type: 'Wetland' }] },
       sajek: { center: [23.3820, 92.2938], zoom: 11, police: '+880 1320-161999 (Rangamati Hill Zone)', spots: [{ name: 'Ruilui Para Ridge, Sajek', lat: 23.3820, lng: 92.2938, type: 'Hill' }, { name: 'Konglak Peak', lat: 23.3915, lng: 92.2889, type: 'Hill' }, { name: 'Kaptai Hanging Bridge', lat: 22.6413, lng: 92.1951, type: 'Lake' }] },
-      bandarban: { center: [21.9814, 92.3236], zoom: 11, police: '+880 1320-162999 (Bandarban Zone)', spots: [{ name: 'Boga Lake', lat: 21.9814, lng: 92.4701, type: 'Lake' }, { name: 'Nilgiri Hills', lat: 21.9167, lng: 92.3236, type: 'Hill' }] },
-      sundarbans: { center: [22.3500, 89.6500], zoom: 10, police: '+880 1320-142999 (Khulna & Sundarbans Zone)', spots: [{ name: 'Karamjal Wildlife Center', lat: 22.4281, lng: 89.5912, type: 'Forest' }, { name: 'Sixty Dome Mosque, Bagerhat', lat: 22.6744, lng: 89.7419, type: 'Heritage' }] },
-      dhaka: { center: [23.7189, 90.3882], zoom: 12, police: '+880 1320-136999 (Dhaka Metro Zone)', spots: [{ name: 'Lalbagh Fort', lat: 23.7189, lng: 90.3882, type: 'Heritage' }, { name: 'Ahsan Manzil', lat: 23.7086, lng: 90.4060, type: 'Heritage' }, { name: 'Panam City, Sonargaon', lat: 23.6447, lng: 90.6011, type: 'Heritage' }] },
-      rajshahi: { center: [24.9600, 89.1500], zoom: 10, police: '+880 1320-152999 (Rajshahi Zone)', spots: [{ name: 'Paharpur Buddhist Vihara', lat: 25.0310, lng: 88.9767, type: 'Heritage' }, { name: 'Mahasthangarh Citadel', lat: 24.9611, lng: 89.3428, type: 'Heritage' }] },
-      barishal: { center: [21.8167, 90.1167], zoom: 11, police: '+880 1320-146999 (Kuakata & Barishal Zone)', spots: [{ name: 'Kuakata Zero Point Beach', lat: 21.8167, lng: 90.1167, type: 'Coast' }, { name: 'Guthia Mosque', lat: 22.7561, lng: 90.2647, type: 'Heritage' }] },
-      rangpur: { center: [25.7300, 89.2600], zoom: 10, police: '+880 1320-155999 (Rangpur Zone)', spots: [{ name: 'Tajhat Palace', lat: 25.7294, lng: 89.2797, type: 'Heritage' }, { name: 'Kantajew Temple', lat: 25.7928, lng: 88.6656, type: 'Heritage' }] },
-      mymensingh: { center: [25.1250, 90.6750], zoom: 11, police: '+880 1320-157999 (Mymensingh Zone)', spots: [{ name: 'Birishiri Ceramic Hills', lat: 25.1250, lng: 90.6750, type: 'Hills' }, { name: 'Shashi Lodge', lat: 24.7564, lng: 90.4036, type: 'Heritage' }] }
+      bandarban: { center: [21.9000, 92.4200], zoom: 10, police: '+880 1320-162999 (Bandarban Zone)', spots: [{ name: 'Boga Lake', lat: 21.9814, lng: 92.4701, type: 'Lake' }, { name: 'Nilgiri Hills', lat: 21.9167, lng: 92.3236, type: 'Hill' }, { name: 'Nafakhum Waterfall, Thanchi', lat: 21.7247, lng: 92.5389, type: 'Waterfall' }] },
+      sundarbans: { center: [22.3500, 89.6500], zoom: 10, police: '+880 1320-142999 (Khulna & Sundarbans Zone)', spots: [{ name: 'Karamjal Wildlife Center', lat: 22.4281, lng: 89.5912, type: 'Forest' }, { name: 'Sixty Dome Mosque, Bagerhat', lat: 22.6744, lng: 89.7419, type: 'Heritage' }, { name: 'Harbaria Eco-Tourism Center', lat: 22.2967, lng: 89.6108, type: 'Forest' }] },
+      dhaka: { center: [23.7500, 90.5500], zoom: 10, police: '+880 1320-136999 (Dhaka Metro Zone)', spots: [{ name: 'Lalbagh Fort', lat: 23.7189, lng: 90.3882, type: 'Heritage' }, { name: 'Ahsan Manzil', lat: 23.7086, lng: 90.4060, type: 'Heritage' }, { name: 'Panam City, Sonargaon', lat: 23.6447, lng: 90.6011, type: 'Heritage' }, { name: 'Nikli Haor, Kishoreganj', lat: 24.3189, lng: 90.9278, type: 'Wetland' }] },
+      rajshahi: { center: [24.8500, 89.0500], zoom: 9, police: '+880 1320-152999 (Rajshahi Zone)', spots: [{ name: 'Paharpur Buddhist Vihara', lat: 25.0310, lng: 88.9767, type: 'Heritage' }, { name: 'Mahasthangarh Citadel', lat: 24.9611, lng: 89.3428, type: 'Heritage' }, { name: 'Puthia Temple Complex', lat: 24.3619, lng: 88.8364, type: 'Heritage' }] },
+      barishal: { center: [22.2500, 90.1800], zoom: 9, police: '+880 1320-146999 (Kuakata & Barishal Zone)', spots: [{ name: 'Kuakata Zero Point Beach', lat: 21.8167, lng: 90.1167, type: 'Coast' }, { name: 'Swarupkathi Floating Market', lat: 22.7483, lng: 90.1056, type: 'Wetland' }, { name: 'Guthia Mosque', lat: 22.7561, lng: 90.2647, type: 'Heritage' }] },
+      rangpur: { center: [25.9500, 88.9500], zoom: 9, police: '+880 1320-155999 (Rangpur Zone)', spots: [{ name: 'Tajhat Palace', lat: 25.7294, lng: 89.2797, type: 'Heritage' }, { name: 'Kantajew Temple', lat: 25.7928, lng: 88.6656, type: 'Heritage' }, { name: 'Tetulia Tea Gardens, Panchagarh', lat: 26.4833, lng: 88.3500, type: 'Tea' }] },
+      mymensingh: { center: [25.0000, 90.5500], zoom: 10, police: '+880 1320-157999 (Mymensingh Zone)', spots: [{ name: 'Birishiri Ceramic Hills', lat: 25.1250, lng: 90.6750, type: 'Hills' }, { name: 'Shashi Lodge', lat: 24.7564, lng: 90.4036, type: 'Heritage' }] }
     };
 
     const TRANSLATIONS = {
@@ -1290,7 +1314,9 @@
     let plannerItinerary = { 1: [], 2: [], 3: [] };
     let communityFieldNotes = safeJsonLoad(STORAGE_KEYS.NOTES, [
       { spot: 'Sajek Valley', author: 'Tanvir Ahmed', note: 'Morning Baghaihat convoy departed sharply at 10:30 AM; clear valley clouds!' },
-      { spot: 'Tanguar Haor', author: 'Farhana Yasmin', note: 'Water levels are calm; all houseboats enforcing strict zero-plastic bins.' }
+      { spot: 'Tanguar Haor', author: 'Farhana Yasmin', note: 'Water levels are calm; all houseboats enforcing strict zero-plastic bins.' },
+      { spot: 'Jaflong & Bichanakandi', author: 'Nadia Rahman', note: 'Crystal-clear Piyain river water this week; great morning boat ride.' },
+      { spot: 'Panam City & Sonargaon', author: 'Rashedul Islam', note: 'Visited at 9:30 AM before crowds—amazing photography light along the heritage street.' }
     ]);
 
     function getUserScopedKey(baseKey, userObj = currentUser) {
@@ -1361,6 +1387,7 @@
     function getAllStoredUsers() {
       const legacyKeys = [
         STORAGE_KEYS.USERS,
+        'roambd_users_v3',
         'roambd_registered_users_v2',
         'roambd_registered_users_v1',
         'roambd_users_v2',
@@ -1403,7 +1430,6 @@
       const email = document.getElementById('signin-email').value.trim().toLowerCase();
       const password = document.getElementById('signin-password').value;
 
-      // 1. Try FreeDB MySQL /api/login first when backend is live
       try {
         const res = await fetch(`${API_BASE}/login`, {
           method: 'POST',
@@ -1434,7 +1460,6 @@
         }
       } catch (err) {}
 
-      // 2. Fallback to Local Cache Accounts
       const users = getAllStoredUsers();
       const matched = users[email];
       if (!matched || matched.password !== password) {
@@ -1789,6 +1814,11 @@
       const toolsSection = document.getElementById('home-role-tools-section');
       const toolsGrid = document.getElementById('home-role-tools-grid');
       const toolsHeading = document.getElementById('home-tools-heading');
+      const viewAllBtn = document.getElementById('home-view-all-spots-btn');
+
+      if (viewAllBtn) {
+        viewAllBtn.textContent = `View All ${destinationsList.length} Spots →`;
+      }
 
       if (currentUser) {
         greetingEl.textContent = `Welcome back, ${currentUser.name.split(' ')[0]} — where to next?`;
@@ -1911,6 +1941,9 @@
     }
 
     function applyExploreFilters() {
+      const allPill = document.getElementById('explore-all-spots-pill');
+      if (allPill) allPill.textContent = `All Spots (${destinationsList.length})`;
+
       const q = (document.getElementById('explore-search-input')?.value || '').trim().toLowerCase();
       const div = document.getElementById('explore-division-filter')?.value || 'all';
       const filtered = destinationsList.filter(d => {
@@ -1934,15 +1967,19 @@
         staysEl.innerHTML = [
           { name: 'Ruilui Para Cloud Eco-Resort', loc: 'Sajek Valley, Rangamati', tag: 'Solar & Rainwater Harvested' },
           { name: 'Srimangal Tea Garden Bungalow', loc: 'Moulvibazar, Sylhet', tag: 'Heritage Estate Stay' },
-          { name: 'Sundarbans Eco-Houseboat', loc: 'Mongla, Khulna', tag: 'Forest Dept Certified' }
+          { name: 'Sundarbans Eco-Houseboat', loc: 'Mongla, Khulna', tag: 'Forest Dept Certified' },
+          { name: 'Boga Lake Hillside Tribal Homestay', loc: 'Ruma, Bandarban', tag: 'Community-Run Eco Stay' },
+          { name: 'Kuakata Mangrove & Beach Eco-Lodge', loc: 'Patuakhali, Barishal', tag: 'Zero-Plastic Certified' }
         ].map(s => `<div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs"><div><p class="font-bold text-slate-900">${s.name}</p><p class="text-slate-500">${s.loc}</p></div><span class="px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 font-bold text-[10px]">${s.tag}</span></div>`).join('');
       }
       const foodEl = document.getElementById('explore-food-list');
       if (foodEl) {
         foodEl.innerHTML = [
-          { name: 'Seven-Layer Spiced Tea (Srimangal)', desc: 'Signature layered tea infusion in Sylhet tea country.' },
-          { name: 'Mezbani Beef & Kala Bhuna (Chattogram)', desc: 'Slow-cooked traditional aromatic spice heritage.' },
-          { name: 'Bogura Doi & Mahasthangarh Kataktaki', desc: 'Famous earthen-pot sweet yogurt of northern Bengal.' }
+          { name: 'Seven-Layer Spiced Tea & Satkora Beef (Sylhet)', desc: 'Signature layered tea infusion and citrus-infused Sylheti specialty.' },
+          { name: 'Mezbani Beef & Bamboo Chicken (Chattogram & CHT)', desc: 'Slow-cooked traditional spice heritage and indigenous hill cuisine.' },
+          { name: 'Bogura Doi & Rajshahi Mango Delicacies (Rajshahi)', desc: 'Famous earthen-pot sweet yogurt and seasonal Varendra fruits.' },
+          { name: 'Chui Jhal Mutton & Bagerhat Coconut Pitha (Khulna)', desc: 'Aromatic wild pepper spice stew of southwestern Bengal.' },
+          { name: 'Barishal Amra & River Ilish Bhapa (Barishal)', desc: 'Steamed mustard hilsa from the Meghna-Tetulia river delta.' }
         ].map(f => `<div class="p-3.5 rounded-2xl bg-cream-50 border border-cream-200 text-xs"><p class="font-bold text-slate-900">${f.name}</p><p class="text-slate-500 mt-0.5">${f.desc}</p></div>`).join('');
       }
       renderFieldNotes();
@@ -2063,7 +2100,7 @@
     function initOrRefreshLeafletMap() {
       if (typeof L === 'undefined') return;
       if (!leafletMap) {
-        leafletMap = L.map('leaflet-map').setView([21.4272, 92.0058], 11);
+        leafletMap = L.map('leaflet-map').setView([21.4272, 92.0058], 10);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap contributors'
         }).addTo(leafletMap);
@@ -2120,15 +2157,15 @@
     }
 
     // -----------------------------------------------------------------------
-    // LOCAL GUIDES DIRECTORY (SEARCH + 1-5 STAR REVIEWS)
+    // LOCAL GUIDES DIRECTORY
     // -----------------------------------------------------------------------
     function getGuideAverageRating(guideId) {
       const list = guideReviewsMap[guideId] || [];
       const guideObj = verifiedGuidesList.find(g => g.id === guideId);
-      const isDefaultGuide = guideId === 'g-1' || guideId === 'g-2' || guideId === 'g-3';
+      const isSeededTopGuide = ['g-1', 'g-2', 'g-3', 'g-7', 'g-8'].includes(guideId);
       const userObj = currentUser && currentUser.email === guideObj?.email ? currentUser : null;
       if (!list.length) {
-        if (userObj?.isFreshAccount || !isDefaultGuide) return { avg: '0.0', count: 0 };
+        if (userObj?.isFreshAccount || !isSeededTopGuide) return { avg: '0.0', count: 0 };
         return { avg: '4.9', count: 0 };
       }
       const sum = list.reduce((acc, r) => acc + Number(r.rating || 5), 0);
@@ -2269,7 +2306,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // TOUR GUIDE PORTAL (AVG RATING ONLY — NO READABLE REVIEWS)
+    // TOUR GUIDE PORTAL
     // -----------------------------------------------------------------------
     function getSignedInGuideRecord() {
       if (!currentUser) return verifiedGuidesList[0];
@@ -2443,18 +2480,36 @@
       const month = Number((dateVal || '2026-12-16').split('-')[1]);
       const isMonsoon = month >= 6 && month <= 9;
       const warnings = [];
-      if (isMonsoon && dest.includes("Saint Martin's")) {
-        warnings.push('MONSOON MARITIME SUSPENSION: Teknaf–Saint Martin’s ships do not operate June–Sept due to rough sea.');
+      let readiness = 98;
+
+      if (isMonsoon && (dest.includes("Saint Martin's") || dest.includes('Nijhum Dwip'))) {
+        warnings.push('MONSOON MARITIME SUSPENSION: Bay of Bengal tourist vessels do not operate June–Sept due to rough sea.');
+        readiness = 60;
+      }
+      if (isMonsoon && dest.includes('Nafakhum')) {
+        warnings.push('FLASH-FLOOD ADVISORY: Sangu River & Remakri rapids surge rapidly during June–Sept monsoon; BGB clearance strictly monitored.');
+        readiness = 68;
       }
       if (dest === 'Sajek Valley') {
         warnings.push('Baghaihat Army Escort Convoy departs strictly at 10:30 AM & 03:00 PM. Carry original Smart NID.');
+      }
+      if (dest === 'Boga Lake & Keokradong' || dest === 'Nafakhum & Remakri') {
+        warnings.push('Ruma / Thanchi Upazila & Army/BGB camp registration with a licensed local guide is mandatory.');
+      }
+      if (dest === 'Sundarbans Reserve') {
+        warnings.push('Forest Department entry permit & armed forest guard escort required from Mongla / Khulna.');
+      }
+      if (dest === 'Jaflong & Bichanakandi') {
+        warnings.push('Do not cross red marker buoys near the international Dawki river border.');
+      }
+      if (dest === 'Tanguar Haor') {
+        warnings.push('Coast Guard approved life jackets mandatory for all houseboat passengers; zero-plastic rule enforced.');
       }
       if (nationality === 'Foreign National') {
         warnings.push('Foreign Nationals require 7-day prior DC Office / Home Ministry clearance for CHT & Sundarbans.');
       }
 
       const passId = `RBD-PASS-${Math.floor(100000 + Math.random() * 900000)}`;
-      const readiness = (isMonsoon && dest.includes("Saint Martin's")) ? 60 : 98;
 
       document.getElementById('permit-pass-output').innerHTML = `
         <div class="w-full text-left space-y-3">
@@ -2655,10 +2710,10 @@
       if (s.includes('sylhet') || s.includes('sunamganj') || s.includes('moulvibazar') || s.includes('habiganj')) return 'Sylhet';
       if (s.includes('khulna') || s.includes('bagerhat') || s.includes('satkhira')) return 'Khulna';
       if (s.includes('rajshahi') || s.includes('naogaon') || s.includes('bogura')) return 'Rajshahi';
-      if (s.includes('barishal') || s.includes('patuakhali')) return 'Barishal';
-      if (s.includes('rangpur') || s.includes('dinajpur')) return 'Rangpur';
+      if (s.includes('barishal') || s.includes('patuakhali') || s.includes('jhalokati') || s.includes('pirojpur')) return 'Barishal';
+      if (s.includes('rangpur') || s.includes('dinajpur') || s.includes('panchagarh')) return 'Rangpur';
       if (s.includes('mymensingh') || s.includes('netrokona')) return 'Mymensingh';
-      if (s.includes('dhaka') || s.includes('narayanganj')) return 'Dhaka';
+      if (s.includes('dhaka') || s.includes('narayanganj') || s.includes('kishoreganj')) return 'Dhaka';
       return 'Chattogram';
     }
 
@@ -2738,14 +2793,12 @@
       }
     }
 
-    // Close open modals on Escape key
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         ['profile-modal', 'guide-detail-modal', 'sos-modal', 'mobile-drawer'].forEach(closeModal);
       }
     });
 
-    // Always start on Login Page (#page-auth) when website opens
     document.addEventListener('DOMContentLoaded', () => {
       const dateEl = document.getElementById('home-live-date');
       if (dateEl) {

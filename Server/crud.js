@@ -12,7 +12,7 @@ router.get('/api/health', (req, res) => {
   });
 });
 
-// Initial curated Bangladesh destinations across all 8 administrative divisions
+// Initial curated Bangladesh destinations across all 8 administrative divisions (24 spots)
 const INITIAL_BD_DESTINATIONS = [
   {
     title: "Cox's Bazar Sea Beach",
@@ -25,8 +25,8 @@ const INITIAL_BD_DESTINATIONS = [
     description: "The world's longest natural sandy sea beach stretching 120 km along the Bay of Bengal, framed by Marine Drive, Inani coral stones, and Himchari waterfalls."
   },
   {
-    title: "Sundarbans",
-    district: "Khulna",
+    title: "Sundarbans Mangrove Reserve",
+    district: "Khulna / Bagerhat",
     category: "forest",
     season: "winter",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=900",
@@ -40,12 +40,12 @@ const INITIAL_BD_DESTINATIONS = [
     category: "hill",
     season: "monsoon",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Sajek_Valley_2.jpg?width=900",
-    rating: 4.7,
+    rating: 4.8,
     subtitle: "Cloud-kissed hills & mountain stays",
     description: "High-altitude ridge valley 1,800 feet above sea level surrounded by Lusai peaks, drifting morning clouds, and Konglak Hill."
   },
   {
-    title: "Srimangal",
+    title: "Srimangal Tea Estates",
     district: "Moulvibazar, Sylhet",
     category: "tea",
     season: "year-round",
@@ -63,16 +63,6 @@ const INITIAL_BD_DESTINATIONS = [
     rating: 4.8,
     subtitle: "15th-century terracotta mosque city",
     description: "Built by Khan Jahan Ali in the 1450s, this UNESCO World Heritage monument features 60 stone pillars and 77 domes."
-  },
-  {
-    title: "Kaptai Lake & Shuvolong",
-    district: "Rangamati, Chattogram",
-    category: "hill",
-    season: "monsoon",
-    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Kaptai_Lake_(19833365911).jpg?width=900",
-    rating: 4.8,
-    subtitle: "Lakeside mornings & boat rides",
-    description: "Serene turquoise lake channels surrounded by green hill islands, hanging bridges, and cascading Shuvolong waterfalls."
   },
   {
     title: "Saint Martin's Island",
@@ -173,10 +163,99 @@ const INITIAL_BD_DESTINATIONS = [
     rating: 4.9,
     subtitle: "High-altitude crater lake & ridge trails",
     description: "Serene natural mountain lake nestled 1,246 feet above sea level in Ruma, serving as the basecamp for Keokradong peak treks."
+  },
+  {
+    title: "Mahasthangarh Citadel",
+    district: "Bogura, Rajshahi",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Mahasthangarh_Bogra.jpg?width=900",
+    rating: 4.7,
+    subtitle: "3rd-century BCE ancient Pundranagara",
+    description: "The earliest urban archaeological site in Bangladesh along the Karatoya River, revealing fortified ramparts and museum relics."
+  },
+  {
+    title: "Jaflong & Bichanakandi",
+    district: "Sylhet",
+    category: "hill",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Jaflong_Sylhet_Bangladesh_(5).JPG?width=900",
+    rating: 4.8,
+    subtitle: "Crystal river stones & Meghalaya waterfalls",
+    description: "Scenic foothills along the Piyain River where clear mountain streams cascade over smooth river boulders beneath misty hills."
+  },
+  {
+    title: "Nafakhum & Remakri Falls",
+    district: "Bandarban, Chattogram",
+    category: "hill",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Nafakhum_waterfall,_Bandarban.jpg?width=900",
+    rating: 4.9,
+    subtitle: "Thanchi river rapids & cascading falls",
+    description: "One of Bangladesh's largest waterfalls by volume, reached via scenic engine-boat rides up the Sangu River and jungle trails."
+  },
+  {
+    title: "Panam City & Sonargaon",
+    district: "Narayanganj, Dhaka",
+    category: "historical",
+    season: "year-round",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Panam_City,_Sonargaon.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Historic merchant street & Folk Art Museum",
+    description: "Preserved 19th-century architectural street of Bengal's ancient capital paired with the Sardar Bari Folk Arts and Crafts Museum."
+  },
+  {
+    title: "Nijhum Dwip National Park",
+    district: "Noakhali, Chattogram",
+    category: "beach",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Nijhum_Dwip_Deer.jpg?width=900",
+    rating: 4.7,
+    subtitle: "Estuary island & spotted deer sanctuary",
+    description: "Tranquil mangrove-fringed island at the mouth of the Meghna estuary home to thousands of spotted deer and migratory shorebirds."
+  },
+  {
+    title: "Puthia Temple Complex",
+    district: "Rajshahi",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Puthia_Temple_Complex_Rajshahi.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Lakeside terracotta temples & Rajbari",
+    description: "A picturesque cluster of 16th-to-19th-century terracotta temples including Pancharatna Govinda Temple surrounding Rajshahi lakes."
+  },
+  {
+    title: "Swarupkathi Floating Guava Market",
+    district: "Jhalokati / Pirojpur, Barishal",
+    category: "forest",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Floating_Guava_Market,_Barishal.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Centuries-old backwater canal boat market",
+    description: "Hundreds of wooden dinghy boats gather in the lush backwater canals of Bhimruli and Atghar Kuriana to trade fresh orchard guavas."
+  },
+  {
+    title: "Tetulia Tea Estates & Kanchenjunga View",
+    district: "Panchagarh, Rangpur",
+    category: "tea",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Tetulia_Tea_Garden_Panchagarh.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Northern plains tea gardens & Himalayan views",
+    description: "Plain-land organic tea gardens along the Mahananda River at Bangladesh's northernmost tip with clear autumn views of Kanchenjunga."
+  },
+  {
+    title: "Nikli Haor Freshwater Wetlands",
+    district: "Kishoreganj, Dhaka",
+    category: "forest",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Nikli_Haor,_Kishoreganj.jpg?width=900",
+    rating: 4.7,
+    subtitle: "Expansive monsoon horizon & submerged villages",
+    description: "Vast freshwater wetland basin where flooded swamp trees, fishing boats, and tranquil island villages create a sea-like horizon."
   }
 ];
 
-// Ensure the `destinations` table exists and auto-seed FreeDB MySQL if empty or only 1 sample row
 function ensureDestinationsSeeded(callback) {
   const createSql = `
     CREATE TABLE IF NOT EXISTS destinations (
@@ -200,7 +279,7 @@ function ensureDestinationsSeeded(callback) {
     }
 
     db.query('SELECT COUNT(*) AS total FROM destinations WHERE is_active = 1', (err, rows) => {
-      if (err || !rows || rows[0].total > 1) return callback();
+      if (err || !rows || rows[0].total >= INITIAL_BD_DESTINATIONS.length) return callback();
 
       db.query('DELETE FROM destinations', () => {
         const values = INITIAL_BD_DESTINATIONS.map(d => [
@@ -216,7 +295,7 @@ function ensureDestinationsSeeded(callback) {
   });
 }
 
-// 1. READ: Fetch all active destinations (auto-creating & seeding table if needed)
+// 1. READ: Fetch all active destinations
 router.get('/api/destinations', (req, res) => {
   ensureDestinationsSeeded(() => {
     const query = 'SELECT * FROM destinations WHERE is_active = 1 ORDER BY id ASC';
