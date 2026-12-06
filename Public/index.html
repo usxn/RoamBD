@@ -883,29 +883,37 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 class="font-serif text-3xl font-bold text-slate-900">Bangladesh 8-Division Travel Passport</h1>
-          <p class="text-sm text-slate-600 mt-1">Stamp every administrative division you explore and track your Eco-Steward points and carbon impact.</p>
+          <p class="text-sm text-slate-600 mt-1">Stamp every administrative division and district you explore, and track your Eco-Steward points and carbon impact.</p>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <div class="px-4 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Divisions: <strong id="passport-div-count" class="text-forest-800">0 / 8</strong></div>
-          <div class="px-4 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Eco-Steward: <strong id="passport-eco-pts" class="text-emerald-700">0 pts</strong></div>
-          <div class="px-4 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Est. Carbon: <strong id="passport-carbon-kg" class="text-slate-900">0 kg CO₂</strong></div>
+        <div class="flex flex-wrap gap-2.5">
+          <div class="px-3.5 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Divisions: <strong id="passport-div-count" class="text-forest-800">0 / 8</strong></div>
+          <div class="px-3.5 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Explored: <strong id="passport-explored-pct" class="text-emerald-700">0%</strong> • Unexplored: <strong id="passport-unexplored-pct" class="text-amber-700">100%</strong></div>
+          <div class="px-3.5 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Eco-Steward: <strong id="passport-eco-pts" class="text-emerald-700">0 pts</strong></div>
+          <div class="px-3.5 py-2 rounded-2xl bg-white border border-cream-200 text-xs">Est. Carbon: <strong id="passport-carbon-kg" class="text-slate-900">0 kg CO₂</strong></div>
         </div>
       </div>
 
       <div id="passport-divisions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6"></div>
 
-      <form onsubmit="logTravelPassportVisit(event)" class="bg-white rounded-3xl p-6 border border-cream-200 shadow-card grid sm:grid-cols-4 gap-3 items-end">
+      <form onsubmit="logTravelPassportVisit(event)" class="bg-white rounded-3xl p-6 border border-cream-200 shadow-card grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Division Visited</label>
-          <select id="passport-div-select" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs">
+          <select id="passport-div-select" onchange="updatePassportDistrictDropdown()" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs">
+            <option value="">-- Select Division --</option>
+            <option value="Dhaka">Dhaka Division</option>
+            <option value="Chattogram">Chattogram Division</option>
             <option value="Sylhet">Sylhet Division</option>
             <option value="Khulna">Khulna Division</option>
             <option value="Rajshahi">Rajshahi Division</option>
             <option value="Barishal">Barishal Division</option>
             <option value="Rangpur">Rangpur Division</option>
             <option value="Mymensingh">Mymensingh Division</option>
-            <option value="Dhaka">Dhaka Division</option>
-            <option value="Chattogram">Chattogram Division</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">District Visited</label>
+          <select id="passport-district-select" disabled class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-50 border border-cream-300 text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+            <option value="">Select a division first</option>
           </select>
         </div>
         <div>
@@ -1199,6 +1207,17 @@
 
     const ALL_DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'];
 
+    const DIVISION_DISTRICTS = {
+      Dhaka: ['Dhaka', 'Faridpur', 'Gazipur', 'Gopalganj', 'Kishoreganj', 'Madaripur', 'Manikganj', 'Munshiganj', 'Narayanganj', 'Narsingdi', 'Rajbari', 'Shariatpur', 'Tangail'],
+      Chattogram: ['Bandarban', 'Brahmanbaria', 'Chandpur', 'Chattogram', 'Cumilla', "Cox's Bazar", 'Feni', 'Khagrachhari', 'Lakshmipur', 'Noakhali', 'Rangamati'],
+      Sylhet: ['Habiganj', 'Moulvibazar', 'Sunamganj', 'Sylhet'],
+      Khulna: ['Bagerhat', 'Chuadanga', 'Jashore', 'Jhenaidah', 'Khulna', 'Kushtia', 'Magura', 'Meherpur', 'Narail', 'Satkhira'],
+      Rajshahi: ['Bogura', 'Chapainawabganj', 'Joypurhat', 'Naogaon', 'Natore', 'Pabna', 'Rajshahi', 'Sirajganj'],
+      Barishal: ['Barguna', 'Barishal', 'Bhola', 'Jhalokati', 'Patuakhali', 'Pirojpur'],
+      Rangpur: ['Dinajpur', 'Gaibandha', 'Kurigram', 'Lalmonirhat', 'Nilphamari', 'Panchagarh', 'Rangpur', 'Thakurgaon'],
+      Mymensingh: ['Jamalpur', 'Mymensingh', 'Netrokona', 'Sherpur']
+    };
+
     const DEFAULT_DESTINATIONS = [
       { id: 'd-1', name: "Cox's Bazar Sea Beach", district: "Cox's Bazar", division: 'Chattogram', category: 'Coast & Islands', rating: 4.9, bestSeason: 'Nov–Mar', permitNote: 'Open year-round; observe red flag rip-current zones.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=800' },
       { id: 'd-2', name: 'Sundarbans Mangrove Reserve', district: 'Khulna / Bagerhat', division: 'Khulna', category: 'Forest & Wetlands', rating: 4.8, bestSeason: 'Nov–Feb', permitNote: 'Forest Department transit pass & armed guard mandatory.', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Boat,_trees_and_water_in_Sundarbans.jpg?width=800' },
@@ -1310,7 +1329,7 @@
     let guideReviewsMap = safeJsonLoad(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS);
 
     let savedSpotIds = [];
-    let passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+    let passportData = { visitedDivisions: [], visitedDistricts: {}, ecoPoints: 0, carbonKg: 0 };
     let plannerItinerary = { 1: [], 2: [], 3: [] };
     let communityFieldNotes = safeJsonLoad(STORAGE_KEYS.NOTES, [
       { spot: 'Sajek Valley', author: 'Tanvir Ahmed', note: 'Morning Baghaihat convoy departed sharply at 10:30 AM; clear valley clouds!' },
@@ -1327,12 +1346,18 @@
     function loadUserWorkspaceState(userObj = currentUser) {
       if (!userObj) {
         savedSpotIds = [];
-        passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+        passportData = { visitedDivisions: [], visitedDistricts: {}, ecoPoints: 0, carbonKg: 0 };
         plannerItinerary = { 1: [], 2: [], 3: [] };
         return;
       }
       savedSpotIds = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.SAVED, userObj), []);
-      passportData = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.PASSPORT, userObj), { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 });
+      const loadedPassport = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.PASSPORT, userObj), { visitedDivisions: [], visitedDistricts: {}, ecoPoints: 0, carbonKg: 0 });
+      passportData = {
+        visitedDivisions: Array.isArray(loadedPassport.visitedDivisions) ? loadedPassport.visitedDivisions : [],
+        visitedDistricts: loadedPassport.visitedDistricts && typeof loadedPassport.visitedDistricts === 'object' ? loadedPassport.visitedDistricts : {},
+        ecoPoints: Number(loadedPassport.ecoPoints || 0),
+        carbonKg: Number(loadedPassport.carbonKg || 0)
+      };
       plannerItinerary = safeJsonLoad(getUserScopedKey(STORAGE_KEYS.ITINERARY, userObj), { 1: [], 2: [], 3: [] });
     }
 
@@ -1556,7 +1581,7 @@
       touristViewOverride = false;
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
       savedSpotIds = [];
-      passportData = { visitedDivisions: [], ecoPoints: 0, carbonKg: 0 };
+      passportData = { visitedDivisions: [], visitedDistricts: {}, ecoPoints: 0, carbonKg: 0 };
       plannerItinerary = { 1: [], 2: [], 3: [] };
       persistUserWorkspaceState(currentUser);
       routeAfterLogin();
@@ -2572,8 +2597,34 @@
       `;
     }
 
+    function updatePassportDistrictDropdown() {
+      const divSelect = document.getElementById('passport-div-select');
+      const distSelect = document.getElementById('passport-district-select');
+      if (!divSelect || !distSelect) return;
+
+      const selectedDiv = divSelect.value;
+      const districts = DIVISION_DISTRICTS[selectedDiv] || [];
+
+      if (!selectedDiv || !districts.length) {
+        distSelect.disabled = true;
+        distSelect.innerHTML = '<option value="">Select a division first</option>';
+        return;
+      }
+
+      distSelect.disabled = false;
+      distSelect.innerHTML = districts
+        .map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)} District</option>`)
+        .join('');
+    }
+
     function renderTravelPassport() {
-      document.getElementById('passport-div-count').textContent = `${passportData.visitedDivisions.length} / 8`;
+      const exploredCount = passportData.visitedDivisions.length;
+      const exploredPct = Math.round((exploredCount / ALL_DIVISIONS.length) * 100);
+      const unexploredPct = 100 - exploredPct;
+
+      document.getElementById('passport-div-count').textContent = `${exploredCount} / 8`;
+      document.getElementById('passport-explored-pct').textContent = `${exploredPct}%`;
+      document.getElementById('passport-unexplored-pct').textContent = `${unexploredPct}%`;
       document.getElementById('passport-eco-pts').textContent = `${passportData.ecoPoints} pts`;
       document.getElementById('passport-carbon-kg').textContent = `${passportData.carbonKg} kg CO₂`;
 
@@ -2581,11 +2632,22 @@
       if (!grid) return;
       grid.innerHTML = ALL_DIVISIONS.map(div => {
         const stamped = passportData.visitedDivisions.includes(div);
+        const districtsVisited = (passportData.visitedDistricts && passportData.visitedDistricts[div]) || [];
+        const hoverInfo = stamped
+          ? (districtsVisited.length
+              ? `Visited District${districtsVisited.length > 1 ? 's' : ''}: ${districtsVisited.join(', ')}`
+              : `${div} Division stamped`)
+          : `No districts visited in ${div} yet`;
+
         return `
-          <div class="p-4 rounded-2xl border ${stamped ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-200'} shadow-2xs text-center">
+          <div title="${escapeHTML(hoverInfo)}" class="relative group p-4 rounded-2xl border ${stamped ? 'bg-forest-700 text-white border-forest-800' : 'bg-white text-slate-600 border-cream-200'} shadow-2xs text-center transition hover:shadow-md cursor-default">
             <i class="fa-solid ${stamped ? 'fa-stamp text-amber-300' : 'fa-lock text-slate-300'} text-lg mb-1.5"></i>
             <p class="font-serif font-bold text-sm">${div}</p>
-            <p class="text-[10px] opacity-80 mt-0.5">${stamped ? 'Stamped & Verified' : 'Unexplored'}</p>
+            <p class="text-[10px] opacity-80 mt-0.5">${stamped ? `${districtsVisited.length ? `${districtsVisited.length} District${districtsVisited.length > 1 ? 's' : ''} • ` : ''}Stamped` : 'Unexplored'}</p>
+            <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 px-3 py-2 rounded-xl bg-slate-900 text-white text-[11px] leading-snug shadow-lg z-20">
+              <p class="font-bold text-amber-300 mb-0.5">${div} Division</p>
+              <p>${escapeHTML(hoverInfo)}</p>
+            </div>
           </div>
         `;
       }).join('');
@@ -2594,19 +2656,39 @@
     function logTravelPassportVisit(event) {
       event.preventDefault();
       const div = document.getElementById('passport-div-select').value;
+      const district = document.getElementById('passport-district-select').value;
       const mode = document.getElementById('passport-mode-select').value;
       const ecoPledge = document.getElementById('passport-eco-pledge').checked;
+
+      if (!div) {
+        showToast('Please select a division first.');
+        return;
+      }
+      if (!district) {
+        showToast('Please select a district visited.');
+        return;
+      }
 
       if (!passportData.visitedDivisions.includes(div)) {
         passportData.visitedDivisions.push(div);
       }
+      if (!passportData.visitedDistricts || typeof passportData.visitedDistricts !== 'object') {
+        passportData.visitedDistricts = {};
+      }
+      if (!Array.isArray(passportData.visitedDistricts[div])) {
+        passportData.visitedDistricts[div] = [];
+      }
+      if (!passportData.visitedDistricts[div].includes(district)) {
+        passportData.visitedDistricts[div].push(district);
+      }
+
       const carbonMap = { Train: 12, Launch: 18, Bus: 24, Flight: 65 };
       passportData.carbonKg += carbonMap[mode] || 20;
       passportData.ecoPoints += (ecoPledge ? 35 : 15) + (mode === 'Train' ? 15 : 0);
 
       persistUserWorkspaceState(currentUser);
       renderTravelPassport();
-      showToast(`Stamped ${div} Division in your Travel Passport!`);
+      showToast(`Stamped ${district} (${div} Division) in your Travel Passport!`);
     }
 
     function generateGuideExpeditionBriefing(event) {
