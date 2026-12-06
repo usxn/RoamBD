@@ -2,10 +2,21 @@ const express = require('express');
 const router = express.Router();
 const db = require('./connection');
 
+// 0. HEALTH CHECK: Lightweight FreeDB MySQL check for Render & frontend badge
+router.get('/api/health', (req, res) => {
+  db.query('SELECT 1 AS ok', (err) => {
+    if (err) {
+      return res.status(500).json({ connected: false, error: err.message });
+    }
+    res.json({ connected: true, database: 'FreeDB MySQL' });
+  });
+});
+
+// Initial curated Bangladesh destinations across all 8 administrative divisions
 const INITIAL_BD_DESTINATIONS = [
   {
     title: "Cox's Bazar Sea Beach",
-    district: "Chattogram",
+    district: "Cox's Bazar, Chattogram",
     category: "beach",
     season: "winter",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Cox%27s_Bazar_Beach.JPG?width=900",
@@ -35,7 +46,7 @@ const INITIAL_BD_DESTINATIONS = [
   },
   {
     title: "Srimangal",
-    district: "Sylhet",
+    district: "Moulvibazar, Sylhet",
     category: "tea",
     season: "year-round",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Srimangal_Tea_garden.jpg?width=900",
@@ -122,28 +133,90 @@ const INITIAL_BD_DESTINATIONS = [
     rating: 4.7,
     subtitle: "White kaolin clay hills & emerald lakes",
     description: "Striking white-and-pink ceramic clay hillocks, turquoise quarry lagoons, and Garo cultural villages along the Someshwari River."
+  },
+  {
+    title: "Tajhat Palace",
+    district: "Rangpur",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Tajhat_Palace,_Rangpur.jpg?width=900",
+    rating: 4.7,
+    subtitle: "Early 20th-century heritage palace & museum",
+    description: "Grand Indo-Saracenic palace in Rangpur featuring a sweeping marble staircase, landscaped gardens, and Varendra archaeological artifacts."
+  },
+  {
+    title: "Kantajew Temple",
+    district: "Dinajpur, Rangpur",
+    category: "historical",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Kantajew_Temple_Dinajpur.jpg?width=900",
+    rating: 4.8,
+    subtitle: "18th-century terracotta Navaratna temple",
+    description: "Masterpiece of late-medieval Bengali terracotta art adorned with thousands of intricate narrative plaques depicting epic scenes."
+  },
+  {
+    title: "Ratargul Swamp Forest",
+    district: "Sylhet",
+    category: "forest",
+    season: "monsoon",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Ratargul_Swamp_Forest,_Sylhet.jpg?width=900",
+    rating: 4.8,
+    subtitle: "Freshwater submerged forest waterways",
+    description: "One of the few freshwater swamp forests in the world where silent wooden country boats glide beneath submerged Koroch and Hijol canopies."
+  },
+  {
+    title: "Boga Lake & Keokradong",
+    district: "Bandarban, Chattogram",
+    category: "hill",
+    season: "winter",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boga_Lake,_Bandarban.jpg?width=900",
+    rating: 4.9,
+    subtitle: "High-altitude crater lake & ridge trails",
+    description: "Serene natural mountain lake nestled 1,246 feet above sea level in Ruma, serving as the basecamp for Keokradong peak treks."
   }
 ];
 
-// Auto-seed FreeDB MySQL if it only has the 1 initial sample row
+// Ensure the `destinations` table exists and auto-seed FreeDB MySQL if empty or only 1 sample row
 function ensureDestinationsSeeded(callback) {
-  db.query('SELECT COUNT(*) AS total FROM destinations WHERE is_active = 1', (err, rows) => {
-    if (err || !rows || rows[0].total > 1) return callback();
+  const createSql = `
+    CREATE TABLE IF NOT EXISTS destinations (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(255) NOT NULL,
+      district VARCHAR(255),
+      category VARCHAR(100),
+      season VARCHAR(100) DEFAULT 'winter',
+      image_url TEXT,
+      rating DECIMAL(3,1) DEFAULT 4.8,
+      subtitle VARCHAR(255),
+      description TEXT,
+      is_active TINYINT(1) DEFAULT 1
+    )
+  `;
 
-    db.query('DELETE FROM destinations', () => {
-      const values = INITIAL_BD_DESTINATIONS.map(d => [
-        d.title, d.district, d.category, d.season, d.image_url, d.rating, d.subtitle, d.description, 1
-      ]);
-      const insertSql = `
-        INSERT INTO destinations (title, district, category, season, image_url, rating, subtitle, description, is_active)
-        VALUES ?
-      `;
-      db.query(insertSql, [values], () => callback());
+  db.query(createSql, (createErr) => {
+    if (createErr) {
+      console.error('Failed ensuring destinations table:', createErr.message);
+      return callback();
+    }
+
+    db.query('SELECT COUNT(*) AS total FROM destinations WHERE is_active = 1', (err, rows) => {
+      if (err || !rows || rows[0].total > 1) return callback();
+
+      db.query('DELETE FROM destinations', () => {
+        const values = INITIAL_BD_DESTINATIONS.map(d => [
+          d.title, d.district, d.category, d.season, d.image_url, d.rating, d.subtitle, d.description, 1
+        ]);
+        const insertSql = `
+          INSERT INTO destinations (title, district, category, season, image_url, rating, subtitle, description, is_active)
+          VALUES ?
+        `;
+        db.query(insertSql, [values], () => callback());
+      });
     });
   });
 }
 
-// 1. READ: Fetch all active destinations (auto-seeding if needed)
+// 1. READ: Fetch all active destinations (auto-creating & seeding table if needed)
 router.get('/api/destinations', (req, res) => {
   ensureDestinationsSeeded(() => {
     const query = 'SELECT * FROM destinations WHERE is_active = 1 ORDER BY id ASC';
@@ -158,13 +231,17 @@ router.get('/api/destinations', (req, res) => {
 router.post('/api/destinations', (req, res) => {
   const { title, district, category, image_url, description } = req.body;
   const query = `
-    INSERT INTO destinations (title, district, category, image_url, description, subtitle)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO destinations (title, district, category, image_url, description, subtitle, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, 1)
   `;
-  db.query(query, [title, district, category, image_url, description, `${district} • Curated Spot`], (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.status(201).json({ id: result.insertId, message: 'Destination created' });
-  });
+  db.query(
+    query,
+    [title, district, category, image_url, description, `${district} • Curated Spot`],
+    (err, result) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.status(201).json({ id: result.insertId, message: 'Destination created' });
+    }
+  );
 });
 
 // 3. UPDATE: Edit destination details (Admin Desk)
@@ -190,11 +267,23 @@ router.delete('/api/destinations/:id', (req, res) => {
   });
 });
 
-// 5. READ & CREATE: Community Field Notes & Guide Reviews
+// 5. READ & CREATE: Community Field Notes & Trail Conditions
 router.get('/api/field-notes', (req, res) => {
-  db.query('SELECT * FROM field_notes ORDER BY created_at DESC LIMIT 15', (err, results) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results);
+  const createNotesSql = `
+    CREATE TABLE IF NOT EXISTS field_notes (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      author_name VARCHAR(255),
+      author_role VARCHAR(50),
+      region VARCHAR(255),
+      content TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+  db.query(createNotesSql, () => {
+    db.query('SELECT * FROM field_notes ORDER BY created_at DESC LIMIT 20', (err, results) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json(results);
+    });
   });
 });
 
@@ -211,15 +300,30 @@ router.post('/api/field-notes', (req, res) => {
 router.post('/api/register', (req, res) => {
   const { full_name, email, password, phone, role } = req.body;
   const safeRole = role === 'guide' ? 'guide' : 'tourist';
-  const query = 'INSERT INTO users (full_name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)';
-  db.query(query, [full_name, email, password, phone, safeRole], (err, result) => {
-    if (err) {
-      if (err.code === 'ER_DUP_ENTRY') {
-        return res.status(409).json({ error: 'An account with this email already exists.' });
+
+  const createUsersSql = `
+    CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      full_name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      password VARCHAR(255) NOT NULL,
+      phone VARCHAR(50),
+      role VARCHAR(50) DEFAULT 'tourist',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
+  db.query(createUsersSql, () => {
+    const query = 'INSERT INTO users (full_name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)';
+    db.query(query, [full_name, email, password, phone, safeRole], (err, result) => {
+      if (err) {
+        if (err.code === 'ER_DUP_ENTRY') {
+          return res.status(409).json({ error: 'An account with this email already exists.' });
+        }
+        return res.status(500).json({ error: err.message });
       }
-      return res.status(500).json({ error: err.message });
-    }
-    res.status(201).json({ id: result.insertId, full_name, email, phone, role: safeRole });
+      res.status(201).json({ id: result.insertId, full_name, email, phone, role: safeRole });
+    });
   });
 });
 
